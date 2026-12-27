@@ -17,3 +17,4 @@
 | READ-011 | מיוז | מלעיל ומלרע: שיטת סימון הטעמה לכל מילה ב־`content/pronunciation/stress.json` | הושלם, ממתין לשילוב של קלמן |
 | READ-012 | מיוז | תיקוני שמע: ואו נשמעת ווֹב, כל הכבוד נשמע כּוֹל הַכּוֹבוֹיְד, ב־`content/pronunciation/ashkenazi.json` | הושלם, ממתין לשילוב של קלמן |
 | READ-013 | מיוז | שמות כל האותיות לשמע, הא נשמעת הֵי, ב־`content/pronunciation/ashkenazi.json` | הושלם, ממתין לשילוב של קלמן |
+| READ-014 | מיוז | פסוקי תורה לפי רמה ב־`content/verses/by-level.json` | הושלם, ממתין לשילוב של קלמן |
