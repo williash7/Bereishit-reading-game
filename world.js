@@ -97,8 +97,8 @@ var HOLY={sefer:1,tefilin:1,chumash:1,mezuza:1,mikdash:1},FX={dvash:'🍯',etrog
 var react=[],parts=[],pool=[];
 function burst(x,y,z,e,n){for(var i=0;i<n;i++){var s=pool.pop();if(!s){if(parts.length>40)return;s=makeBare(e)}else s.material=bare(e);
   s.position.set(x,y,z);s.scale.setScalar(1.2);scene.add(s);var a=i/n*6.283+Math.random();parts.push({s:s,vx:Math.cos(a)*(1.5+Math.random()*2),vy:5+Math.random()*3,vz:Math.sin(a)*(1.5+Math.random()*2),t:0})}}
-var bareC={};function bare(e){if(bareC[e])return bareC[e];var cv=document.createElement('canvas');cv.width=cv.height=96;var c=cv.getContext('2d');c.font='72px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(e,48,54);
- var t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return bareC[e]=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false})}
+var bareC={};function bare(e){if(bareC[e])return bareC[e];var cv=document.createElement('canvas');cv.width=cv.height=96;var c=cv.getContext('2d');c.font='72px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';
+ var t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;if(!(window.drawIcon&&drawIcon(cv,e,6,6,84,t)))c.fillText(e,48,54);return bareC[e]=new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false})}
 function makeBare(e){return new THREE.Sprite(bare(e))}
 /* צלילים שנוצרים במכשיר */
 function tone(f,t0,d,type,v,to){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.linearRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.setValueAtTime(v,t+d*.8);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}

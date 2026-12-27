@@ -248,10 +248,15 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
 @media(max-width:640px){.menuGrid{grid-template-columns:repeat(3,1fr)}.menuGrid button{min-height:80px;font-size:15px}.menuGrid .ic{font-size:32px}}
 @media(max-width:640px) and (max-height:720px){.menuGrid button{min-height:76px}.menuGrid .ic{font-size:30px}}
 /* ===== פתיחה ואלף שמראה איפה ללחוץ ===== */
-#ov-start{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:space-evenly;padding:20px}
+#ov-start{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:18px;padding:20px 20px calc(5vh + env(safe-area-inset-bottom,0px))}
 body.splash #ov-start{display:flex}
+#film{position:fixed;inset:0;z-index:20;display:none;background:#f6c9c0 50% 40%/cover no-repeat url(assets/hero-p.jpg)}
+body.splash #film,body.intro.film #film,body.fresh #film{display:block}
+#film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0}#film video.on{opacity:1}
+@media(orientation:landscape){#film{background-image:url(assets/hero-l.jpg)}}
+body.fresh #ov-menu .card{background:#fffdf4e0;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #ov-start h1{font-family:"Frank Ruhl Libre","Heebo",serif;font-weight:900;font-size:clamp(56px,16vw,120px);line-height:1.35;margin:0;color:#fffdf4;text-shadow:0 3px 0 #17324a,0 8px 20px #17324a99}
-#startBtn{width:150px;height:150px;border-radius:50%;background:#ffd75e;border:5px solid #17324a;box-shadow:0 9px 0 #17324a;font-size:70px;line-height:1;color:#17324a;padding:0 0 0 12px;animation:bounce 1.2s ease-in-out infinite}
+#startBtn{width:132px;height:132px;border-radius:50%;background:#ffd75e;border:5px solid #17324a;box-shadow:0 9px 0 #17324a;font-size:70px;line-height:1;color:#17324a;padding:0 0 0 12px;animation:bounce 1.2s ease-in-out infinite}
 #startParentBtn{background:#fffdf4;border:3px solid #17324a;border-radius:999px;font-size:18px;font-weight:900;padding:10px 24px;color:#17324a;min-height:54px}
 #introUI{position:fixed;inset:0;z-index:94;display:none;pointer-events:none}
 body.intro #introUI{display:block}
@@ -315,7 +320,8 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
 
 <div id="introUI"><button id="skipBtn" data-act="skipIntro" aria-label="דילוג">⏭</button></div>
 <div id="coach"><span id="coachHand">👆</span></div>
-<div id="ov-start"><h1>בְּרֵאשִׁית</h1>
+<div id="film" aria-hidden="true"><video id="vLoop" muted loop playsinline preload="auto"></video><video id="vFilm" muted playsinline preload="auto"></video></div>
+<div id="ov-start">
  <button id="startBtn" data-act="intro" aria-label="מתחילים">▶</button>
  <button id="startParentBtn" data-act="parentOpen">👨‍👩‍👧 הורה</button></div>
 
@@ -1028,12 +1034,14 @@ function makeAlef(){var g=new THREE.Group(),body=new THREE.Group();body.position
    if(!gate)add(new THREE.CapsuleGeometry(.11,.2,6,14),dot,0,-1.54,.05)}
   else (gate===2?[[-.26,-1.38],[.26,-1.38]]:[[-.28,-1.28],[.28,-1.28],[0,-1.6]]).forEach(function(p){
    add(new THREE.SphereGeometry(.16,18,14),dot,p[0],p[1],.05)})}
- [[-.5,.62],[.02,.5]].forEach(function(p){
-  sph(.25,0xffffff,p[0],p[1],.26,body).castShadow=false;
-  var pu=sph(.125,0x17324a,p[0]+.03,p[1],.44,body);pu.castShadow=false;pu.material=new THREE.MeshStandardMaterial({color:0x17324a,roughness:.3});
-  sph(.04,0xffffff,p[0]+.08,p[1]+.06,.55,body).castShadow=false});
- var smile=add(new THREE.TorusGeometry(.2,.05,10,20,Math.PI),new THREE.MeshStandardMaterial({color:0x7a2b20,roughness:.5}),-.08,.14,.36);
- smile.rotation.z=Math.PI-.12;
+ var eyes=[];[[-.5,.62],[.06,.5]].forEach(function(p){
+  var ey=new THREE.Group();ey.position.set(p[0],p[1],.24);body.add(ey);eyes.push(ey);
+  sph(.29,0xffffff,0,0,.02,ey).castShadow=false;var ir=sph(.17,0x2a6fd6,.02,0,.19,ey);ir.castShadow=false;ir.scale.z=.7;ir.material=new THREE.MeshStandardMaterial({color:0x2f7be0,roughness:.2});
+  var pu=sph(.105,0x14213d,.03,0,.27,ey);pu.castShadow=false;pu.material=new THREE.MeshStandardMaterial({color:0x17324a,roughness:.3});
+  sph(.045,0xffffff,.08,.07,.36,ey).castShadow=false});
+ var ms=new THREE.Shape();ms.moveTo(-.24,0);ms.quadraticCurveTo(0,-.06,.24,0);for(var mi=1;mi<=16;mi++)ms.lineTo(Math.cos(mi/16*Math.PI)*.24,-Math.sin(mi/16*Math.PI)*.23);
+ var smile=add(new THREE.ShapeGeometry(ms,12),new THREE.MeshStandardMaterial({color:0x8a2433,roughness:.5,side:THREE.DoubleSide}),-.12,.17,.42);smile.castShadow=false;
+ var tg=add(new THREE.SphereGeometry(.11,14,10),new THREE.MeshStandardMaterial({color:0xff8fa3,roughness:.5}),-.12,.01,.41);tg.scale.set(1,.5,.25);tg.castShadow=false;
  [[-.62,.26],[.32,.12]].forEach(function(p){sph(.11,0xf4a9c0,p[0],p[1],.26,body).castShadow=false});
  var armL=new THREE.Group(),armR=new THREE.Group(),legL=new THREE.Group(),legR=new THREE.Group();
  armL.position.set(-1.12,2.85,0);armR.position.set(1.16,2.8,0);armL.rotation.z=-.45;armR.rotation.z=.45;
@@ -1041,9 +1049,14 @@ function makeAlef(){var g=new THREE.Group(),body=new THREE.Group();body.position
  legL.position.set(-.9,.9,0);legR.position.set(.92,.9,0);
  [legL,legR].forEach(function(l){cyl(.13,.13,.62,0x2e7fc2,0,-.36,0,l);
   var sh=sph(.26,0xe2574c,0,-.72,.12,l);sh.scale.set(.9,.62,1.35);g.add(l)});
- g.userData={armL:armL,armR:armR,legL:legL,legR:legR};
+ g.userData={armL:armL,armR:armR,legL:legL,legR:legR,body:body,eyes:eyes};
  scene.add(g);return g}
 
+/* אלף חיה: ממצמצת, נושמת, מנתרת, מנופפת ומסתכלת סביב */
+function liveAlef(g,go,t){var u=g.userData,b=(t+.4)%3.6,bl=b<.18?Math.max(.08,Math.abs(b-.09)/.09):1,h=go?Math.abs(Math.sin(t*10)):0,n=Math.sin(t*2.2);
+ u.eyes.forEach(function(e){e.scale.y=bl;e.rotation.y=Math.sin(t*.7)*.22});
+ u.body.scale.set(1-(go?.06*h:.012*n),1+(go?.08*h:.018*n),1);u.body.rotation.z=go?Math.sin(t*10)*.07:Math.sin(t*1.1)*.03;u.body.position.y=2.12+(go?.08*h:.02*n);
+ u.armL.rotation.z=-.45-(go?.25*h:0);u.armR.rotation.z=.45+(go?.25*h:Math.sin(t*.9)>.55?1.9+Math.sin(t*9)*.35:0)}
 var player=null,friend=null;
 playerPos=new THREE.Vector3(0,0,12);var playerAngle=Math.PI,walkPhase=0,moving=false;
 friendPos=new THREE.Vector3(2.4,0,13.4);
@@ -1092,8 +1105,8 @@ function makeOrb(it,p){
   orbs.push({g:g,x:p[0],z:p[1],hx:p[0],hz:p[1],item:it,taken:false,baseY:2.3})}
 function makePic(e){var cv=document.createElement('canvas');cv.width=cv.height=256;var c=cv.getContext('2d');
  c.beginPath();c.arc(128,128,120,0,7);c.fillStyle='#ffffff';c.fill();c.lineWidth=12;c.strokeStyle='#f6c95c';c.stroke();
- c.font='140px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(e,128,138);
- var t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+ c.font='140px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';
+ var t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;if(!(window.drawIcon&&drawIcon(cv,e,40,40,176,t)))c.fillText(e,128,138);
  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,toneMapped:false}));sp.scale.set(3.4,3.4,1);return sp}
 function clearOrbs(){orbs.forEach(function(o){scene.remove(o.g)});orbs=[]}
 MISSIONS=[];
@@ -1311,7 +1324,7 @@ function openVerse(){
   '<p class="feedback" id="verseFb"></p>');
  speak('קִרְאוּ וְלַחֲצוּ!');coach('#panelCard .verse','verse')}
 function versePhonetic(){return VERSE.map(function(v){return v.a[pron]}).join(' ')}
-function tapVerse(){if($('verseFb').textContent)return;speak(pron==='chabad'?'בּוֹרוֹ':'בָּרָא');
+function tapVerse(){if($('verseFb').innerHTML)return;speak(pron==='chabad'?'בּוֹרוֹ':'בָּרָא');
  $('verseFb').textContent='⭐';chime([523,659,784]);
  setTimeout(function(){closePanel();
   if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key==='verse')completeMission('verse',5);
@@ -1389,6 +1402,7 @@ function showMenu(){menuOpen=true;panelOpen=false;autoWalk=false;walkTarget=null
  $('ov-panel').classList.remove('on');$('ov-parent').classList.remove('on');$('ov-friend').classList.remove('on');
  $('hud').style.display='none';$('joy').style.display='none';
  $('prompt').style.display='none';$('bubbleWrap').style.display='none';
+ if(!started&&!intro){document.body.classList.add('fresh');filmSetup();playLoop()}
  updateMenu();$('ov-menu').classList.add('on')}
 
 function goMenu(){
@@ -1399,7 +1413,7 @@ function goMenu(){
  showMenu();chime([659,523]);speak('תַּפְרִיט!')}
 
 
-function resumeWorld(){menuOpen=false;
+function resumeWorld(){menuOpen=false;if(started){document.body.classList.remove('fresh');$('vLoop').pause()}
  $('ov-menu').classList.remove('on');$('ov-parent').classList.remove('on');$('ov-friend').classList.remove('on');
  if(!renderer){showMenu();return}
  if(started){$('hud').style.display='flex';$('joy').style.display='block'}}
@@ -1622,6 +1636,29 @@ document.addEventListener('click',function(e){if(coachEl&&coachEl.contains(e.tar
 
 /* ===== סיפור הפתיחה: זריחה, רכבת האותיות, אלף מברכת ומדגימה ===== */
 var intro=null,introRun=0,tuneGain=null;
+/* סרטון הפתיחה: הופק בבלנדר במיוחד למשחק (מקור: tools/opening.py) */
+var film={ok:true,mode:''};
+function filmSetup(){var land=innerWidth>innerHeight,L=$('vLoop'),V=$('vFilm'),k=land?'l':'p';if(film.mode===k)return;film.mode=k;
+ L.classList.remove('on');L.src='assets/loop-'+k+'.mp4';if(!land)V.src='assets/film-p.mp4';
+ L.onplaying=function(){L.classList.add('on')};playLoop()}
+function playLoop(){var p=$('vLoop').play();if(p&&p.catch)p.catch(function(){})}
+addEventListener('resize',function(){if(/splash|fresh/.test(document.body.className))filmSetup()});
+function sfx(f0,f1,t0,d,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.6);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function toot(){[740,932].forEach(function(f){sfx(f,f,0,.24,.07);sfx(f,f,.32,.55,.07)})}
+function filmIntro(){var run=introRun,V=$('vFilm'),L=$('vLoop'),B=document.body,land=film.mode==='l',said=0;
+ intro={film:true};B.classList.add('film');introTune();
+ function live(){return run===introRun&&intro}
+ function line(t,min,next){var t0=Date.now(),gone=false;function go(){if(gone||!live())return;gone=true;next()}
+  speak(t,function(){setTimeout(go,Math.max(300,min-(Date.now()-t0)))});setTimeout(go,Math.max(min,t.length*150)+2500)}
+ function meet(){if(said||!live())return;said=1;line('שָׁלוֹם! אֲנִי אָלֶף. בְּרוּכִים הַבָּאִים לְעִיר מִצְווֹת!',3600,function(){
+  line('כָּאן גָּרִים בְּתוֹךְ בָּתִּים שֶׁל מִצְווֹת, וְנוֹסְעִים בְּרַכֶּבֶת הָאוֹתִיּוֹת. בּוֹאוּ אִתִּי, נִמְצָא אֶת הָאוֹתִיּוֹת וְנִלְמַד לִקְרֹא!',4000,function(){endIntro()})})}
+ if(land){playLoop();setTimeout(meet,500);return}
+ var ev=[[2.4,toot],[5.4,function(){sfx(190,520,0,.4,.2)}],[6,function(){chime([523,659,784,1046])}],[6.6,meet]];
+ V.onplaying=function(){V.classList.add('on')};V.currentTime=0;V.ontimeupdate=function(){while(ev.length&&V.currentTime>=ev[0][0]){var f=ev.shift()[1];if(live())f()}};
+ V.onended=function(){L.currentTime=0;playLoop();V.classList.remove('on');meet()};
+ V.onerror=function(){V.classList.remove('on');playLoop();meet()};
+ var p=V.play();if(p&&p.catch)p.catch(function(){if(live())V.onerror()});
+ speak('בֹּקֶר טוֹב! הַשֶּׁמֶשׁ זוֹרַחַת, וְרַכֶּבֶת הָאוֹתִיּוֹת יוֹצֵאת לַדֶּרֶךְ!')}
 /* מנגינה רכה מקורית לפתיחה, נוצרת במכשיר ונשמעת חלש מתחת לקול */
 function introTune(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
  var G=tuneGain=AC.createGain();G.gain.value=.5;G.connect(AC.destination);
@@ -1657,8 +1694,9 @@ function startIntro(){
  introRun++;speak(' ');coachOff();
  document.body.classList.remove('splash');document.body.classList.add('intro');
  ['ov-menu','ov-panel','ov-parent','ov-friend'].forEach(function(i){$(i).classList.remove('on')});
- menuOpen=true;panelOpen=false;$('hud').style.display=$('joy').style.display=$('prompt').style.display=$('bubbleWrap').style.display='none';
+ menuOpen=true;panelOpen=false;document.body.classList.remove('fresh');$('hud').style.display=$('joy').style.display=$('prompt').style.display=$('bubbleWrap').style.display='none';
  try{localStorage.setItem('bereishit.intro','1')}catch(e){}
+ if(film.ok){filmSetup();filmIntro();return}
  var save=startAt;startAt='letters';var a=makeAlef();startAt=save;a.visible=false;
  var orb=new THREE.Group();orb.position.set(4,2.3,55);scene.add(orb);
  var disc=cyl(1.18,1.18,.2,0xfff6dd,0,0,0,orb);disc.rotation.x=Math.PI/2;
@@ -1669,12 +1707,12 @@ function startIntro(){
  introTune()}
 function endIntro(){if(!intro)return;var I=intro;intro=null;introRun++;stopTune();
  try{speechSynthesis.cancel()}catch(e){}
- scene.remove(I.alef);scene.remove(I.orb);setDawn(1);
+ if(I.film){$('vFilm').pause();$('vFilm').classList.remove('on');document.body.classList.remove('film')}else{scene.remove(I.alef);scene.remove(I.orb)}setDawn(1);
  document.body.classList.remove('intro');
  if(player)player.visible=true;if(friend)friend.visible=true;
  orbs.forEach(function(o){o.g.visible=!o.taken});var cm=MISSIONS[missionIdx];marker.visible=started&&!!cm&&(cm.type!=='find'||findHint);
  showMenu();if(!started)coach('#continueBtn','play')}
-function animateIntro(dt){var I=intro,now=performance.now();I.t+=Math.min(.5,(now-(I.last||now))/1000);I.last=now;var t=I.t,p=I.phase,a=I.alef,u=a.userData,tall=innerWidth<innerHeight;
+function animateIntro(dt){if(intro.film)return;var I=intro,now=performance.now();I.t+=Math.min(.5,(now-(I.last||now))/1000);I.last=now;var t=I.t,p=I.phase,a=I.alef,u=a.userData,tall=innerWidth<innerHeight;
  var from,to,look;
  if(p===0){var k=smooth(t/5);setDawn(k);
   camera.position.set(26-20*k,20-9*k,74-4*k);camera.lookAt(-10+8*k,9-3*k,0);
@@ -1781,6 +1819,9 @@ function animate(){requestAnimationFrame(animate);
   var fu=friend.userData,fswing=fd>.4?Math.sin(elapsed*10)*.7:Math.sin(elapsed*2)*.12;
   fu.armL.rotation.x=fswing;fu.armR.rotation.x=-fswing;
   fu.legL.rotation.x=-fswing;fu.legR.rotation.x=fswing;
+  if(fu.body)liveAlef(friend,fd>.4,elapsed);
+  /* גוף שזז עם ההליכה: נטייה, מעיכה ומתיחה רכה */
+  var sq=moving&&!uiBlocked()?Math.abs(Math.sin(walkPhase)):Math.abs(Math.sin(elapsed*1.6))*.18;player.scale.set(1-.035*sq,1+.05*sq,1-.035*sq);player.rotation.z=moving&&!uiBlocked()?Math.sin(walkPhase)*.05:0;
   var m=MISSIONS[missionIdx];
   if(m&&!uiBlocked()){
    if(m.type==='collect'||m.type==='find'){
@@ -1844,7 +1885,7 @@ function animate(){requestAnimationFrame(animate);
   camera.lookAt(0,3,-4)}
  }
  frameNo++;
- if(intro||!uiBlocked()||frameNo%3===0)renderer.render(scene,camera);
+ if(!/splash|fresh|film/.test(document.body.className)&&(intro||!uiBlocked()||frameNo%3===0))renderer.render(scene,camera);
  }catch(err){var el=$('err');el.style.display='block';el.textContent='אופס: '+err.message}
 }
 animate();
@@ -1854,8 +1895,10 @@ updateMenu();
 setInterval(saveState,2000);
 addEventListener('pagehide',saveState);
 if(shabbatLocked(new Date()))showRest(true);
-else if(!introSeen()){document.body.classList.add('splash');setDawn(.7)}
+else if(!introSeen()){document.body.classList.add('splash');setDawn(.7);filmSetup()}
+else{document.body.classList.add('fresh');filmSetup()}
 </script>
+<script src="icons.js"></script>
 <script src="games.js"></script>
 <script src="world.js"></script>
 </body>
