@@ -716,7 +716,7 @@ function makeLetter3D(text,color,size,plaque){
   while(grp.children.length)grp.remove(grp.children[0]);
   if(plaque!==false){
    var pm=new THREE.Mesh(roundedPlaque(size*(text.length>2?1.75:1.5),size*1.52,size*.34,size*.1),
-    new THREE.MeshStandardMaterial({color:0xfff6dd,roughness:.85}));
+    new THREE.MeshStandardMaterial({color:0xfff6dd,roughness:.7,emissive:0xffe9b8,emissiveIntensity:.28}));
    pm.position.z=-size*.17;pm.receiveShadow=true;grp.add(pm)}
   var face=new THREE.MeshStandardMaterial({color:color,roughness:.5});
   var sideCol=new THREE.Color(color);sideCol.multiplyScalar(.68);
@@ -770,7 +770,8 @@ var sunBall=sph(4,0xffd75e,-58,42,-70);sunBall.material=new THREE.MeshBasicMater
 var sunHalo=sph(7.5,0xffedb5,-58,42,-70);
 sunHalo.material=new THREE.MeshBasicMaterial({color:0xffedb5,transparent:true,opacity:.28,fog:false,depthWrite:false});
 sunHalo.castShadow=false;
-function tree(x,z,s){var g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+var treeNo=0;
+function tree(x,z,s){var g=new THREE.Group();g.position.set(x,0,z);g.userData={what:'tree',s:s,i:treeNo++};scene.add(g);
  cyl(.22*s,.3*s,1.8*s,0x8a5a33,0,.9*s,0,g);
  sph(1.35*s,0x3f9e4d,0,2.7*s,0,g);sph(.95*s,0x57b368,-.85*s,2.1*s,.3*s,g);sph(.95*s,0x2e8b47,.85*s,2.2*s,-.25*s,g);
  collide(x,z,.7*s);occluders.push({g:g,x:x,z:z,r:1.9*s});return g}
@@ -781,10 +782,10 @@ for(var ci=0;ci<7;ci++){var cg=new THREE.Group();
  [[0,0,0,3.4],[3,-.4,.4,2.4],[-3,-.5,-.3,2.6],[1.2,.8,-.5,2.2]].forEach(function(p){
   var cm=sph(p[3],0xffffff,p[0],p[1],p[2],cg);cm.material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.88});cm.castShadow=false});
  clouds.push(cg)}
-function lamp(x,z){cyl(.09,.12,3.4,0x17324a,x,1.7,z);
- var bulb=sph(.34,0xffe98a,x,3.6,z);bulb.material=new THREE.MeshStandardMaterial({color:0xffe98a,emissive:0xffc93c,emissiveIntensity:.85});bulb.castShadow=false}
+function lamp(x,z){var g=new THREE.Group();g.position.set(x,0,z);g.userData.what='lamp';scene.add(g);cyl(.09,.12,3.4,0x17324a,0,1.7,0,g);
+ var bulb=sph(.34,0xffe98a,0,3.6,0,g);bulb.material=new THREE.MeshStandardMaterial({color:0xffe98a,emissive:0xffc93c,emissiveIntensity:.85});bulb.castShadow=false}
 [[-6,-6],[6,-6],[-6,6],[6,6],[-6,22],[6,22],[-22,6],[22,6]].forEach(function(p){lamp(p[0],p[1])});
-(function mikdash(){var g=new THREE.Group();g.position.set(0,0,-19);scene.add(g);
+(function mikdash(){var g=new THREE.Group();g.userData.what='mikdash';g.position.set(0,0,-19);scene.add(g);
  box(20,1.1,13,0xe8dcc0,0,.55,0,g);box(17,.9,11,0xf2e6c8,0,1.5,0,g);
  box(12,5.4,8,0xfff8e6,0,4.6,-1,g);
  box(13,.7,9,0xd9a400,0,7.6,-1,g);
@@ -905,7 +906,7 @@ SHOP.forEach(function(it){
  var sg=makeLetter3D(it.letter,letterColor(it.letter),2.1);sg.position.set(it.x,3.2,it.z);scene.add(floatSign(sg));
  plotMarkers[it.id]={ring:ring,sign:sg}});
 shopPos={x:-10,z:8};
-(function stall(){var g=new THREE.Group();g.position.set(shopPos.x,0,shopPos.z);g.rotation.y=.6;scene.add(g);
+(function stall(){var g=new THREE.Group();g.userData.what='stall';g.position.set(shopPos.x,0,shopPos.z);g.rotation.y=.6;scene.add(g);
  box(5.4,1.5,2.4,0x8a5a33,0,.75,0,g);
  [[-2.5,-1],[2.5,-1],[-2.5,1],[2.5,1]].forEach(function(p){cyl(.11,.11,3.6,0x5a3a1e,p[0],1.8,p[1],g)});
  for(var i=0;i<6;i++){var stripe=box(1.05,.16,3.4,i%2?0xffffff:0xe2574c,-2.65+i*1.06,3.85,0,g);stripe.rotation.x=.22}
@@ -929,7 +930,7 @@ versePos={x:7.5,z:5};var paintBoard=null;
  board.position.y=4.4;board.castShadow=true;g.add(board);
  collide(versePos.x,versePos.z,2.2);occluders.push({g:g,x:versePos.x,z:versePos.z,r:4.2})})();
 stationPos={x:0,z:37};
-(function alefStation(){var g=new THREE.Group();g.position.set(0,0,stationPos.z);scene.add(g);
+(function alefStation(){var g=new THREE.Group();g.userData.what='station';g.position.set(0,0,stationPos.z);scene.add(g);
  box(13,.7,5,0xe8dcc0,0,.35,0,g);
  box(13,.25,5.4,0xd9a400,0,.82,0,g);
  cyl(.16,.2,6.4,0x17324a,-4.6,3.2,-1.4,g);cyl(.16,.2,6.4,0x17324a,4.6,3.2,-1.4,g);
@@ -1841,5 +1842,6 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="icons.js"></script>
 <script src="games.js"></script>
 <script src="world.js"></script>
+<script src="models.js"></script>
 </body>
 </html>

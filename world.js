@@ -35,7 +35,7 @@ var petalG=new THREE.SphereGeometry(.17,10,8),coreG=new THREE.SphereGeometry(.13
   dummy.position.set(ax?t:o,.03,ax?o:t);dummy.rotation.set(0,i,0);dummy.scale.set(.5+rnd(i+.2)*.5,1,.5+rnd(i+.6)*.4);dummy.updateMatrix();m.setMatrixAt(n,dummy.matrix);m.setColorAt(n++,c.set([0xf4dfb0,0xe6cc97,0xfff0cd][i%3]))});
  m.count=n;m.receiveShadow=true;scene.add(m)})();
 /* --- מזרקה בכיכר --- */
-var fountain=new THREE.Group(),drops,FN=90;fountain.position.set(0,0,-3);scene.add(fountain);
+var fountain=new THREE.Group(),drops,FN=90;fountain.position.set(0,0,-3);fountain.userData.what='fountain';scene.add(fountain);
 (function(){cyl(2.6,2.8,.75,0xfff3da,0,.38,0,fountain,32);var w=cyl(2.3,2.3,.1,0x5cc8f2,0,.76,0,fountain,32);w.material=std(0x5cc8f2,.08);
  cyl(.32,.5,1.7,0xfff3da,0,1.3,0,fountain);cyl(1.15,.5,.35,0xfff3da,0,2.2,0,fountain,28);var w2=cyl(1,1,.08,0x5cc8f2,0,2.4,0,fountain,28);w2.material=w.material;sph(.26,0xf6c95c,0,2.6,0,fountain);
  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(FN*3),3));
@@ -59,7 +59,7 @@ var pond=new THREE.Group(),jump=[];pond.position.set(-22,0,-31);scene.add(pond);
  [0xff9a62,0xffd34d,0x8fcbf5].forEach(function(c,i){var g=new THREE.Group(),b=sph(.5,c,0,0,0,g);b.scale.set(1.35,.8,.55);var t=new THREE.Mesh(new THREE.ConeGeometry(.42,.6,4),std(c));t.rotation.z=-Math.PI/2;t.position.x=-.85;t.scale.z=.35;g.add(t);sph(.09,0x17324a,.42,.12,.22,g);sph(.09,0x17324a,.42,.12,-.22,g);
   var l=makeLetter3D(['א','ב','ג'][i],0xffffff,.62,false);l.position.set(-.05,0,.3);g.add(l);pond.add(g);jump.push(g)});
  var pole=cyl(.07,.09,4,0x8a5a33,4.6,2.1,1.6,pond);pole.rotation.z=.55;var s=makePic('🎣');s.position.set(0,6,0);pond.add(s)})();
-var orchard=new THREE.Group();orchard.position.set(24,0,-29);scene.add(orchard);
+var orchard=new THREE.Group();orchard.position.set(24,0,-29);orchard.userData.what='orchard';scene.add(orchard);
 [[-2.2,-1.6],[2.2,-1.6],[0,1.8]].forEach(function(p,i){cyl(.28,.4,2,0x8a5a33,p[0],1,p[1],orchard);sph(1.7,0x57b368,p[0],3.1,p[1],orchard);
  for(var k=0;k<6;k++){var q=k*1.05+i;var f=sph(.27,[0xff6f5e,0xffd34d,0xffa04d][k%3],p[0]+Math.cos(q)*1.5,2.7+k%3*.5,p[1]+Math.sin(q)*1.5,orchard);f.material=std([0xff6f5e,0xffd34d,0xffa04d][k%3],.25)}});
 (function(){var s=makePic('🍎');s.position.set(0,6.8,0);orchard.add(s)})();

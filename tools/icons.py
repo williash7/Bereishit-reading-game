@@ -103,7 +103,7 @@ def d_scroll(p):
     for i in range(3):box(1.15,.04,.11,NV,(0,-.08,1.62-i*.36),p,bev=.02)
 def d_mic(p):
     ball(.62,'8FA3C8',(0,0,1.95),p,(1,1,1.1),ro=.25);cone(.4,.28,1.4,NV,(0,0,.85),p);cone(.6,.6,.17,YL,(0,0,1.5),p)
-def d_ask(p):text('?',2.6,'FF6F9C',(0,0,1.25),p,depth=.12,bevel=.05,font='rubik')
+def d_ask(p):tube([(-.62,0,2.35),(-.55,0,2.95),(0,0,3.2),(.62,0,2.95),(.66,0,2.3),(.3,0,1.85),(.02,0,1.55),(0,0,1.15)],.27,'FF6F9C',p,ro=.25);ball(.27,'FF6F9C',(-.62,0,2.35),p,ro=.25);ball(.27,'FF6F9C',(0,0,1.12),p,ro=.25);ball(.34,'FF6F9C',(0,0,.35),p,ro=.25)
 def d_play(p):poly([(-.8,1.05),(1.05,0),(-.8,-1.05)],.16,'FFFFFF',p,bev=.2).location=(0,0,1.2)
 def d_map(p):
     for i,c in enumerate(('9ADB58','7CCBF2','FFE08A')):o=box(.85,.1,1.9,c,(-.82+i*.82,0,1.1),p,bev=.03);o.rotation_euler.z=[.35,-.35,.35][i]

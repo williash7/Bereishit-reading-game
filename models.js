@@ -1,0 +1,29 @@
+/* ===== מודלי העיר מבלנדר: צללים ועומק אפויים בתוך המודל (מקור: tools/models.py) =====
+   הבתים הפשוטים נבנים מיד, ומוחלפים כשהמודלים נטענים. אם הטעינה נכשלת, הכול ממשיך לעבוד. */
+(function(){
+if(!window.THREE||!renderer||!window.DecompressionStream||!window.fetch)return;
+var G={},M=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.46,metalness:0});M.envMapIntensity=1;
+function mesh(n,s){var m=new THREE.Mesh(G[n],M);m.castShadow=m.receiveShadow=true;if(s)m.scale.setScalar(s);return m}
+function strip(g,keep){g.children.slice().forEach(function(c){if(c.isMesh&&!(keep&&keep(c)))g.remove(c)})}
+function parse(b){var n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o0=4+n;
+ Object.keys(h).forEach(function(k){var a=h[k],o=o0+a[0],v=a[1],g=new THREE.BufferGeometry(),q=a[3]/32760;
+  var P=new Int16Array(b,o,v*4),p=new Float32Array(v*3);for(var i=0;i<v;i++){p[i*3]=P[i*4]*q;p[i*3+1]=P[i*4+1]*q;p[i*3+2]=P[i*4+2]*q}o+=v*8;
+  var N=new Int8Array(b,o,v*4),nn=new Int8Array(v*4);nn.set(N);o+=v*4;var C=new Uint16Array(b,o,v*4),c=new Uint16Array(v*4);c.set(C);o+=v*8;
+  g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,4,true));
+  var c3=new Uint16Array(v*3);for(i=0;i<v;i++){c3[i*3]=c[i*4];c3[i*3+1]=c[i*4+1];c3[i*3+2]=c[i*4+2]}g.setAttribute('color',new THREE.BufferAttribute(c3,3,true));
+  var n3=new Int8Array(v*3);for(i=0;i<v;i++){n3[i*3]=nn[i*4];n3[i*3+1]=nn[i*4+1];n3[i*3+2]=nn[i*4+2]}g.setAttribute('normal',new THREE.BufferAttribute(n3,3,true));
+  g.setIndex(new THREE.BufferAttribute(v>65535?new Uint32Array(b,o,a[2]):new Uint16Array(b,o,a[2]),1));g.computeBoundingSphere();G[k]=g})}
+function apply(){
+ Object.keys(BUILDERS).forEach(function(k){if(G[k])BUILDERS[k]=function(g){g.add(mesh(k))}});
+ houses.forEach(function(h){if(!G[h.kind])return;strip(h.g);h.g.add(mesh(h.kind))});
+ scene.children.slice().forEach(function(g){if(!g.isGroup)return;var t=g.userData.what;if(!t)return;
+  if(t==='mikdash'||t==='stall'||t==='station'||t==='lamp'){strip(g);g.add(mesh(t));if(t==='stall')g.children.slice().forEach(function(c){if(c.isSprite){g.remove(c);var p=makePic('🛒');p.position.set(0,6,0);g.add(p)}})}
+  else if(t==='tree'){var s=g.userData.s;strip(g);var m=mesh(g.userData.i%3===1?'pine':'tree',s*.92);m.rotation.y=g.userData.i*1.7;g.add(m)}
+  else if(t==='fountain'){strip(g,function(c){return c.material.roughness<.1});g.add(mesh('fountain'))}
+  else if(t==='orchard'){strip(g);[[-2.2,-1.6],[2.2,-1.6],[0,1.8]].forEach(function(p,i){var m=mesh('fruit',1.05);m.position.set(p[0],0,p[1]);m.rotation.y=i*2;g.add(m)})}});
+ trainCars.forEach(function(c,i){strip(c,function(x){return x.material.transparent});c.add(mesh(i?'wagon'+i:'loco'))});
+ /* צל מתעדכן פעם בשתי תמונות: חוסך עבודה בטלפון */
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;var n=0,r=renderer.render.bind(renderer);
+ renderer.render=function(s,c){if(!(n++%2))renderer.shadowMap.needsUpdate=true;r(s,c)};window.modelsReady=true}
+fetch('assets/models.dat').then(function(r){if(!r.ok)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(function(b){parse(b);apply()}).catch(function(e){try{console.warn('models',e)}catch(_){}});
+})();
