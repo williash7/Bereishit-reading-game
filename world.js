@@ -88,7 +88,8 @@ window.onLearn=function(l){grow(l)};collected.concat(Object.keys(learnedSyl)).fo
 var PATHS=[[[3,14],[3,31.5],[-3,31.5],[-3,14]],[[14,-1.3],[37,-1.3],[37,-3.2],[14,-3.2]],[[-14,-1.3],[-37,-1.3],[-37,-3.2],[-14,-3.2]],[[9,9.5],[-6,10],[-9.5,2],[9.5,1]]];
 var kids=PATHS.map(function(p,i){var kind=i%2?'girl':'boy',g=makeChild(kind,[0xff9d5c,0x9b6fe0,0x35b37e,0xe2578c][i],[0x2b3a67,0,0x5a3a1e,0][i]);g.scale.setScalar(.86);
  var b=makePicS('❓');b.position.y=4.7;b.scale.set(1.7,1.7,1);g.add(b);
- return{g:g,kind:kind,p:p,k:0,x:p[0][0],z:p[0][1],b:b,wait:0,rest:0,joy:0,i:i,done:function(){this.rest=45;this.joy=2.2;this.b.visible=false}}});
+ return{g:g,kind:kind,shirt:[0xff9d5c,0x9b6fe0,0x35b37e,0xe2578c][i],p:p,k:0,x:p[0][0],z:p[0][1],b:b,wait:0,rest:0,joy:0,i:i,done:function(){this.rest=45;this.joy=2.2;this.b.visible=false}}});
+window.LIVE={kids:kids,sheep:sheep};
 function makePicS(e){return makePic(e)}
 /* --- שמות הבתים --- */
 var NAME={kipa:['כִּפָּה','כִּפּוֹ'],chumash:['חֻמָּשׁ','חֻמַּשׁ'],sefer:['סֵפֶר תּוֹרָה','סֵייפֶר תּוֹירוֹ'],tefilin:['תְּפִלִּין','תְּפִלִּין'],etrog:['אֶתְרוֹג','אֶסְרוֹיג'],gavia:['גָּבִיעַ','גּוֹבִיעַ'],dvash:['דְּבַשׁ','דְּבַשׁ'],raashan:['רַעֲשָׁן','רַעֲשׁוֹן']};
@@ -142,7 +143,7 @@ window.worldTick=function(dt){T+=dt;tune();gush=Math.max(0,gush-dt*.5);tickFount
   k.g.visible=!intro;var near=playing&&Math.hypot(playerPos.x-k.x,playerPos.z-k.z)<4.2,u=k.g.userData,mv=false;
   if(near){k.g.rotation.y=Math.atan2(playerPos.x-k.x,playerPos.z-k.z);if(!k.rest){KI.kid=k;KI.x=k.x;KI.z=k.z;KI.r=4.2}}
   else{var q=k.p[(k.k+1)%k.p.length],dx=q[0]-k.x,dz=q[1]-k.z,d=Math.hypot(dx,dz);if(d<.3)k.k++;else{mv=true;k.x+=dx/d*dt*2.1;k.z+=dz/d*dt*2.1;k.g.rotation.y=Math.atan2(dx,dz)}}
-  var s=mv?Math.sin(T*8+k.i)*.6:0;u.armL.rotation.x=s;u.armR.rotation.x=-s;u.legL.rotation.x=-s;u.legR.rotation.x=s;u.armR.rotation.z=near?2.5+Math.sin(T*8)*.35:0;
+  var s=mv?Math.sin(T*8+k.i)*.6:0;u.armL.rotation.x=s;u.armR.rotation.x=-s;u.legL.rotation.x=-s;u.legR.rotation.x=s;u.armR.rotation.z=near?2.5+Math.sin(T*8)*.35:.16;
   k.g.position.set(k.x,k.joy?Math.abs(Math.sin(k.joy*7))*1.1:(mv?Math.abs(Math.sin(T*8+k.i))*.1:0),k.z);k.b.position.y=4.7+Math.sin(T*3+k.i)*.15});
  for(var i=react.length-1;i>=0;i--){var r=react[i];r.t+=dt*1.3;if(r.t>=1){r.g.scale.set(1,1,1);r.g.rotation.z=0;react.splice(i,1);continue}
   var w=Math.sin(r.t*18)*(1-r.t);if(r.k==='raashan'||r.k==='shofar')r.g.rotation.z=w*.13;else r.g.scale.set(1+w*.09,1-w*.12,1+w*.09)}

@@ -13,6 +13,10 @@ function parse(b){var n=new DataView(b).getUint32(0,true),h=JSON.parse(new TextD
   var c3=new Uint16Array(v*3);for(i=0;i<v;i++){c3[i*3]=c[i*4];c3[i*3+1]=c[i*4+1];c3[i*3+2]=c[i*4+2]}g.setAttribute('color',new THREE.BufferAttribute(c3,3,true));
   var n3=new Int8Array(v*3);for(i=0;i<v;i++){n3[i*3]=nn[i*4];n3[i*3+1]=nn[i*4+1];n3[i*3+2]=nn[i*4+2]}g.setAttribute('normal',new THREE.BufferAttribute(n3,3,true));
   g.setIndex(new THREE.BufferAttribute(v>65535?new Uint32Array(b,o,a[2]):new Uint16Array(b,o,a[2]),1));g.computeBoundingSphere();G[k]=g})}
+var VAR={0x2e7fc2:'1',0x2e9e5b:'2',0xff9d5c:'3',0x35b37e:'2',0xe2578c:'1',0x9b59b6:'2',0x9b6fe0:'2'};
+function dress(g,kind,shirt){if(!G.boy1||g.userData.dressed)return g;var v=VAR[shirt]||'1',b=kind==='girl'?'girl':'boy',u=g.userData;if(!G[b+v])v='1';u.dressed=1;
+ strip(g);g.add(mesh(b+v));[u.armL,u.armR].forEach(function(a){strip(a);a.add(mesh(b+'arm'+v))});[u.legL,u.legR].forEach(function(a){strip(a);a.add(mesh(b+'leg'))});
+ u.armL.position.set(-.58,1.98,0);u.armR.position.set(.58,1.98,0);u.armL.rotation.z=-.16;u.armR.rotation.z=.16;return g}
 function apply(){
  Object.keys(BUILDERS).forEach(function(k){if(G[k])BUILDERS[k]=function(g){g.add(mesh(k))}});
  houses.forEach(function(h){if(!G[h.kind])return;strip(h.g);h.g.add(mesh(h.kind))});
@@ -22,6 +26,10 @@ function apply(){
   else if(t==='fountain'){strip(g,function(c){return c.material.roughness<.1});g.add(mesh('fountain'))}
   else if(t==='orchard'){strip(g);[[-2.2,-1.6],[2.2,-1.6],[0,1.8]].forEach(function(p,i){var m=mesh('fruit',1.05);m.position.set(p[0],0,p[1]);m.rotation.y=i*2;g.add(m)})}});
  trainCars.forEach(function(c,i){strip(c,function(x){return x.material.transparent});c.add(mesh(i?'wagon'+i:'loco'))});
+ /* ילדים וכבשים */
+ var mk0=makeChild;makeChild=function(kind,shirt,pants){return dress(mk0(kind,shirt,pants),kind,shirt)};
+ [[player,gender],[friend,friendKind]].forEach(function(q){if(q[0]&&q[1]!=='alef')dress(q[0],q[1])});
+ if(window.LIVE){LIVE.kids.forEach(function(k){dress(k.g,k.kind,k.shirt)});LIVE.sheep.forEach(function(s){strip(s.g);s.g.add(mesh('sheep',1.05))})}
  /* צל מתעדכן פעם בשתי תמונות: חוסך עבודה בטלפון */
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;var n=0,r=renderer.render.bind(renderer);
  renderer.render=function(s,c){if(!(n++%2))renderer.shadowMap.needsUpdate=true;r(s,c)};window.modelsReady=true}

@@ -199,6 +199,60 @@ def m_station(p):
     for x in(-5.2,5.2):cone(.24,.2,6.6,NV,(x,1.4,3.5),p,seg=14);ball(.34,YL,(x,1.4,6.9),p,seg=14);tube([(x,1.4,5.6),(x*.93,1.4,6.2),(x*.82,1.4,6.4)],.09,YL,p)
     for x in(-2.8,2.8):
         box(3.2,1,.22,WL,(x,-.6,1.65),p,bev=.08);o=box(3.2,.2,.95,WL,(x,-.12,2.25),p,bev=.08);o.rotation_euler.x=-.15;[box(.22,.85,.8,NV,(x+q*1.2,-.6,1.25),p,bev=.06) for q in(-1,1)]
+SK='FFD9B8';HB='6B4226'
+def face(p,z,s=1):
+    for q in(-1,1):
+        ball(.215*s,WH,(q*.27*s,-.66*s,z+.05*s),p,(1,.55,1.18),seg=16);ball(.135*s,'4A7BD0' if s>.99 else '6B4226',(q*.255*s,-.755*s,z+.04*s),p,(1,.45,1.15),seg=14);ball(.085*s,'16203A',(q*.25*s,-.795*s,z+.04*s),p,(1,.45,1.15),seg=12);ball(.04*s,WH,(q*.25*s+.05*s,-.835*s,z+.11*s),p,seg=8)
+        tube([(q*.4*s,-.7*s,z+.35*s),(q*.28*s,-.77*s,z+.42*s),(q*.14*s,-.78*s,z+.385*s)],.032*s,HB,p);ball(.14*s,'FF9FA8',(q*.5*s,-.6*s,z-.2*s),p,(1,.4,.75),seg=12);ball(.16*s,SK,(q*.8*s,-.02,z-.02),p,(.55,.9,1.15),seg=12)
+    ball(.085*s,'FFC49E',(0,-.83*s,z-.1*s),p,seg=10);tube([(-.2*s,-.75*s,z-.22*s),(-.1*s,-.79*s,z-.32*s),(.1*s,-.79*s,z-.32*s),(.2*s,-.75*s,z-.22*s)],.036*s,'A33B3B',p)
+def boyb(c,v):
+    def f(p):
+        z=2.62;ball(.82,SK,(0,0,z),p,(1,.97,.98),seg=30);ball(.86,HB,(0,.12,z+.12),p,(1,.98,.98),seg=26)
+        for i in range(6):a=-.75+i*.3;ball(.2,HB,(math.sin(a)*.62,-math.cos(a)*.56,z+.6),p,(1.1,.8,.7),seg=10)
+        ball(.7,NV,(0,.1,z+.62),p,(1,1,.6),seg=26);ring_=[(math.cos(i*math.pi/10)*.69,.1+math.sin(i*math.pi/10)*.69,z+.64) for i in range(21)];tube(ring_,.045,YL,p);ball(.07,YL,(0,.1,z+1.04),p,seg=8)
+        face(p,z)
+        for q in(-1,1):tube([(q*.77,-.22,z-.02),(q*.84,-.28,z-.3),(q*.76,-.28,z-.5),(q*.82,-.26,z-.68)],.085,HB,p)
+        cone(.62,.44,1.2,c,(0,0,1.42),p,seg=24);ball(.46,c,(0,0,1.94),p,(1.15,.95,.55),seg=18);cone(.635,.62,.3,'39456B',(0,0,.92),p,seg=24)
+        poly([(-.2,.0),(.2,0),(0,-.24)],.03,WH,p,bev=.03).location=(0,-.44,2.02)
+        for i in range(3):ball(.055,WH,(0,-.5-.05*i,1.75-i*.27),p,seg=8)
+        for x in(-.52,.52):
+            for y in(-.3,.3):
+                for k in range(3):tube([(x+(k-1)*.05,y,1),(x+(k-1)*.09,y,.7),(x+(k-1)*.12,y,.42)],.022,WH,p)
+    return f
+def girlb(c,v):
+    def f(p):
+        z=2.62;ball(.82,SK,(0,0,z),p,(1,.97,.98),seg=30);ball(.9,HB,(0,.14,z+.1),p,(1,.97,1),seg=26)
+        for i in range(7):a=-.9+i*.3;ball(.24,HB,(math.sin(a)*.66,-math.cos(a)*.55,z+.55),p,(1.1,.7,.8),seg=10)
+        face(p,z)
+        for q in(-1,1):
+            for k in range(4):ball(.24-.03*k,HB,(q*(.88+.03*k),.1,z-.28-k*.3),p,(1,1,.95),seg=12)
+            ball(.13,c,(q*.97,.05,z-1.36),p,seg=10)
+            o=ball(.24,c,(q*.24,-.3,z+.9),p,(1,.5,.72),seg=12);o.rotation_euler.y=q*.35
+        ball(.11,YL,(0,-.36,z+.88),p,seg=10);cone(1.08,.42,1.75,c,(0,0,1.18),p,seg=30);ball(.45,c,(0,0,1.95),p,(1.1,.95,.5),seg=18)
+        tube([(math.cos(i*math.pi/12)*1.07,math.sin(i*math.pi/12)*1.07,.36) for i in range(25)],.075,WH,p);tube([(math.cos(i*math.pi/12)*.68,math.sin(i*math.pi/12)*.68,1.42) for i in range(25)],.065,v,p)
+        for q in(-1,1):o=ball(.2,WH,(q*.17,-.36,2.06),p,(1,.4,.6),seg=12)
+        for i in range(8):a=i*math.pi/4+.2;ball(.09,WH,(math.cos(a)*.93,math.sin(a)*.93,.75),p,seg=8)
+    return f
+def arm(c):
+    def f(p):tube([(0,0,0),(0,-.03,-.4),(0,-.05,-.82)],.16,c,p);cone(.185,.185,.12,WH,(0,-.05,-.82),p,seg=14);ball(.17,SK,(0,-.06,-1),p,seg=14);ball(.18,c,(0,0,0),p,seg=14)
+    return f
+def leg(c,sh):
+    def f(p):tube([(0,0,.05),(0,0,-.45),(0,0,-.85)],.18,c,p);o=ball(.27,sh,(0,-.12,-.93),p,(.85,1.4,.62),seg=16);box(.42,.7,.1,WH,(0,-.1,-1.03),p,bev=.04)
+    return f
+BC={'1':BL,'2':'3DB87A','3':'FF9A4D'};GC={'1':'FF7FA6','2':PU}
+for k,c in BC.items():globals()['m_boy'+k]=boyb(c,0);globals()['m_boyarm'+k]=arm(c)
+for k,c in GC.items():globals()['m_girl'+k]=girlb(c,YL);globals()['m_girlarm'+k]=arm(c)
+m_boyleg=leg('39456B','2B3350');m_girlleg=leg('FFFFFF','C9486B')
+def m_sheep(p):
+    for i in range(34):
+        z=1-2*(i+.5)/34;a=i*2.4;r_=math.sqrt(1-z*z);ball(.36,['FFFFFF','FBF6EC'][i%2],(math.cos(a)*r_*.62,math.sin(a)*r_*.85+.05,1.12+z*.55),p,seg=12)
+    ball(.4,'F6DCC2',(0,-1.02,1.42),p,(.88,.95,1.05),seg=18);ball(.3,WH,(0,-.9,1.78),p,(1.1,.9,.7),seg=12);ball(.2,WH,(.18,-.98,1.76),p,seg=10)
+    for q in(-1,1):ball(.17,'F6DCC2',(q*.45,-.92,1.5),p,(1.3,.6,.55),seg=10);ball(.075,'16203A',(q*.16,-1.38,1.5),p,(1,.6,1.2),seg=10);ball(.025,WH,(q*.16+.03,-1.43,1.54),p,seg=6);ball(.08,'FFA9B4',(q*.24,-1.34,1.34),p,(1,.5,.7),seg=8)
+    tube([(-.09,-1.4,1.27),(0,-1.42,1.22),(.09,-1.4,1.27)],.022,'A35B5B',p);ball(.06,'E9A7A0',(0,-1.42,1.36),p,(1.2,.6,.8),seg=8)
+    for x in(-.33,.33):
+        for y in(-.45,.5):cone(.11,.12,.62,'F6DCC2',(x,y,.34),p,seg=12);ball(.13,'5A4A42',(x,y-.02,.08),p,(1,1.1,.7),seg=10)
+    ball(.2,WH,(0,.95,1.2),p,seg=10)
+LIMB={'boyleg','girlleg'}|{'boyarm'+k for k in BC}|{'girlarm'+k for k in GC}
 ALL={k[2:]:v for k,v in list(globals().items()) if k.startswith('m_')}
 def bake(name):
     """AO לכל קודקוד בעזרת קרניים, צבע אפוי, ונרמול לקובץ קטן"""
@@ -225,7 +279,7 @@ def bake(name):
                 tri.append(cm[k])
             I.append(tri)
         ev.to_mesh_clear();bm.free()
-    g=60;b=len(V);bv=BVHTree.FromPolygons([Vector(v) for v in V]+[Vector((-g,-g,0)),Vector((g,-g,0)),Vector((g,g,0)),Vector((-g,g,0))],I+[[b,b+1,b+2],[b,b+2,b+3]]);dirs=[]
+    g=60;b=len(V);bv=BVHTree.FromPolygons([Vector(v) for v in V]+[Vector((-g,-g,0)),Vector((g,-g,0)),Vector((g,g,0)),Vector((-g,g,0))],I+([] if name in LIMB else [[b,b+1,b+2],[b,b+2,b+3]]));dirs=[]
     for i in range(26):z=1-(i+.5)/26;a=i*2.39996;r_=math.sqrt(1-z*z);dirs.append(Vector((r_*math.cos(a),r_*math.sin(a),z)))
     D=6 if name=='mikdash' else 3.2;out=[];cache={}
     for v,n,c in zip(V,N,Cc):
