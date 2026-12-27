@@ -1,15 +1,5 @@
 /* ===== משחקי הקריאה =====
    כל משחק משתמש רק באותיות ובנקודות שכבר נלמדו. טעות = רמז עדין, אף פעם לא עונש. */
-/* מילים לכל שער: w מילה, s הברות, pic תמונה. נבחרו מתוך content/wordlists ונבדקו */
-var WORDS=[
- [{w:'דָּג',s:['דָּג'],pic:'🐟'},{w:'יָד',s:['יָד']},{w:'עָנָן',s:['עָ','נָן'],pic:'☁️'},{w:'חָלָב',s:['חָ','לָב'],pic:'🥛'},
-  {w:'תָּמָר',s:['תָּ','מָר'],pic:'🌴'},{w:'נָהָר',s:['נָ','הָר']},{w:'בָּרָא',s:['בָּ','רָא']},{w:'לָבָן',s:['לָ','בָן']},{w:'חָכָם',s:['חָ','כָם']}],
- [{w:'חַלָּה',s:['חַ','לָּה'],pic:'🍞'},{w:'סַפָּה',s:['סַ','פָּה'],pic:'🛋️'},{w:'סַל',s:['סַל'],pic:'🧺'},{w:'דַּף',s:['דַּף'],pic:'📄'},
-  {w:'כַּף',s:['כַּף'],pic:'🥄'},{w:'אַף',s:['אַף']},{w:'שַׁבָּת',s:['שַׁ','בָּת'],pic:'🕯️'},{w:'אַבָּא',s:['אַ','בָּא']},{w:'סַבָּא',s:['סַ','בָּא']},{w:'מַצָּה',s:['מַ','צָּה']}],
- [{w:'עֵץ',s:['עֵץ'],pic:'🌳'},{w:'לֵב',s:['לֵב'],pic:'💛'},{w:'נֵר',s:['נֵר'],pic:'🕯️'},{w:'אֵשׁ',s:['אֵשׁ'],pic:'🔥'},
-  {w:'תֵּבָה',s:['תֵּ','בָה'],pic:'🚢'},{w:'עֵנָב',s:['עֵ','נָב'],pic:'🍇'},{w:'מֵאָה',s:['מֵ','אָה']}],
- [{w:'סֵפֶר',s:['סֵ','פֶר'],pic:'📖'},{w:'שֶׁמֶשׁ',s:['שֶׁ','מֶשׁ'],pic:'☀️'},{w:'לֶחֶם',s:['לֶ','חֶם'],pic:'🍞'},{w:'גֶּשֶׁם',s:['גֶּ','שֶׁם'],pic:'🌧️'},
-  {w:'וֶרֶד',s:['וֶ','רֶד'],pic:'🌹'},{w:'דֶּגֶל',s:['דֶּ','גֶל'],pic:'🚩'},{w:'בֶּגֶד',s:['בֶּ','גֶד'],pic:'👕'},{w:'רֶגֶל',s:['רֶ','גֶל']}]];
 var GAMES=(function(){
 var css=document.createElement('style');css.textContent=
 '.sky{position:relative;height:min(58vh,470px);overflow:hidden;border-radius:24px;border:3px solid #17324a;background:linear-gradient(#6fcdf5,#c9f0ff 60%,#b6e89a 60%,#8fd66f);touch-action:manipulation}'+
@@ -54,12 +44,8 @@ document.head.appendChild(css);
 var COL=['#ffd75e','#ff9db5','#8fe0a5','#8fcbf5','#c9a7ee','#ffb07a'],st=null,run=0;
 function mission(){return MISSIONS[missionIdx]}
 /* מה שהילד כבר למד */
-function syllables(){var m=mission(),p;
- if(startAt==='letters'){p=LETTERS.map(function(l){return{label:l[0],say:letterSay(l)}}).slice(0,Math.max(6,m&&m.upto||collected.length))}
- else p=SYL.filter(function(x){return x[2]!==2}).map(function(x){return{label:x[0],say:phon(x)}});
- return p}
-function words(){var a=[];for(var i=0;i<=gate;i++)a=a.concat(WORDS[i].map(function(w){return{w:w.w,s:w.s,pic:w.pic,g:i}}));
- return shuffle(a).sort(function(x,y){return y.g-x.g})}
+function syllables(){return listenPool()}
+function words(){var n=stageWords(gate).map(function(w){return{w:w.w,s:w.s,pic:w.pic,isNew:gate>0&&!allowedWord(w.w,gate-1)}});return shuffle(n).sort(function(a,b){return (b.isNew?1:0)-(a.isNew?1:0)})}
 function distinct(pool,target,n){var u={};u[soundKey(target.say)]=1;
  return shuffle(pool).filter(function(x){var k=soundKey(x.say);if(u[k])return false;u[k]=1;return true}).slice(0,n)}
 function dots(n,t){var s='';for(var i=0;i<t;i++)s+=i<n?'⭐':'☆';return s}
@@ -90,7 +76,7 @@ function doCatch(ok,b){if(b.classList.contains('pop')||st.lock)return;
  else{b.classList.add('no');st.miss++;badAnswer(st.t.label);sayT();
   if(st.miss>=2)[].forEach.call(document.querySelectorAll('.bal[data-arg="1"]'),function(x){x.style.outline='7px solid #ffd75e'})}}
 
-/* 2. בונים מילה ברכבת  3. מסדרים את הפסוק */
+/* 2. בונים מילה ברכבת */
 function train(){open('train','🚂','<div class="bigpic" id="gPic"></div><div class="center"><button class="listen" data-act="gSay">🔊</button></div><div class="track" id="gTr" dir="rtl"></div><div class="pcs" id="gPc" dir="rtl"></div>',
   'שִׁמְעוּ אֶת הַמִּלָּה, וּבְנוּ אוֹתָהּ בַּקְּרוֹנוֹת!',function(){sayT()});
  st.list=words().filter(function(w){return w.s.length>1}).slice(0,3);trainRound()}
@@ -113,17 +99,10 @@ function piece(i,b){if(st.lock)return;i=+i;
    after(3100,function(){if(st.kind==='order'||st.n>=st.list.length)finish(st.kind==='order'?8:6);else{st.lock=false;trainRound();sayT()}})}}
  else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');st.miss++;badAnswer();speak(st.parts[st.at].say);
   if(st.miss>=2){var h=document.querySelector('.pc[data-arg="'+st.at+'"]');if(h)h.classList.add('coached')}}}
-function order(){open('order','📜','<div class="center"><button class="listen" data-act="gSay">🔊</button></div><div class="track" id="gTr" dir="rtl" style="flex-wrap:wrap;row-gap:26px"></div><div class="pcs" id="gPc" dir="rtl"></div>',
-  'שִׁמְעוּ אֶת הַפָּסוּק, וְסַדְּרוּ אֶת הַמִּלִּים!',function(){sayT()});
- st.at=0;st.miss=0;st.list=[1];st.t={label:'',say:versePhonetic()};
- /* השם נמצא תמיד במקומו: לא מזיזים אותו ולא משחקים בו */
- st.parts=VERSE.map(function(v){return{t:v.w,say:v.a[pron],fixed:v.w==='אֱלֹהִים'}});cars();
- pieces(shuffle(st.parts.map(function(x,i){return{t:x.t,i:i,f:x.fixed}}).filter(function(x){return !x.f})))}
-
 /* 4. זיכרון */
 function memory(){open('memory','🧠','<div class="mem" id="gMem"></div>','הִפְכוּ קְלָפִים, וּמִצְאוּ זוּגוֹת!',function(){});
  var c=[];
- if(startAt==='letters'){var p=syllables(),t=pickWeak(p);[t].concat(distinct(p.filter(function(x){return x!==t}),t,3)).forEach(function(x,i){c.push({k:i,h:x.label,say:x.say},{k:i,h:x.label,say:x.say})})}
+ if(words().filter(function(w){return w.pic}).length<4){var p=syllables(),t=pickWeak(p);[t].concat(distinct(p.filter(function(x){return x!==t}),t,3)).forEach(function(x,i){c.push({k:i,h:x.label,say:x.say},{k:i,h:x.label,say:x.say})})}
  else{var seen={};words().filter(function(w){if(!w.pic||seen[w.pic])return false;return seen[w.pic]=1}).slice(0,4).forEach(function(w,i){c.push({k:i,h:w.w,say:wordSay(w.w)},{k:i,h:w.pic,say:wordSay(w.w)})})}
  st.c=shuffle(c);st.up=[];
  $('gMem').innerHTML=st.c.map(function(x,i){return '<button class="mc" data-act="gFlip" data-arg="'+i+'">⭐</button>'}).join('');coach('#gMem .mc','memory')}
@@ -176,10 +155,10 @@ function gather(kind,tg){var fish=kind==='fish';
  open(kind,fish?'🎣':'🍎','<div class="center" style="display:flex;gap:14px;justify-content:center;align-items:center"><span class="want" id="gWant"></span><button class="listen" data-act="gSay">🔊</button></div><div class="'+(fish?'pond':'orch')+'" id="gA">'+(fish?'<span class="rod" id="gRod"></span>':'<i class="tr"></i><i class="cr c1"></i><i class="cr c2"></i><i class="cr c3"></i>')+'</div>',
   fish?'דּוּגוּ רַק אֶת הָאוֹת שֶׁאֲנִי אוֹמֶרֶת!':'קִטְפוּ רַק מָה שֶׁאֲנִי אוֹמֶרֶת!',function(){sayT()});
  st.n=0;st.fix=tg&&tg.say?tg:null;gatherRound()}
-function gatherRound(){var fish=st.kind==='fish',p=syllables(),byMark=!fish&&startAt!=='letters'&&!st.fix&&st.n===1,all=[],t;
+function gatherRound(){var fish=st.kind==='fish',p=syllables(),byMark=!fish&&gate>0&&!st.fix&&st.n===1,all=[],t;
  if(byMark){ /* אוספים לפי הנקודה: אותיות שונות, אותה נקודה */
-  var ms=gate?GATE_CFG.slice(0,gate+1).map(function(g){return g.m}):[GATE_CFG[0].m,''],m=mk(),nm=GATE_CFG[gate].say[pron==='chabad'?0:1],L=shuffle(LETTERS.filter(function(l){return !/[ךםןףץ]/.test(l[0])}));
-  t={label:'◌'+m,say:nm};for(var i=0;i<4;i++)all.push({h:L[i][0]+m,ok:1});var o=ms.filter(function(x){return x!==m});for(i=4;i<8;i++)all.push({h:L[i][0]+o[i%o.length],ok:0})}
+  var K=stagePoints(gate).filter(function(q){return 'kpesiu'.indexOf(q)>-1&&q.length===1}),kk=STAGES[gate].p.filter(function(q){return K.indexOf(q)>-1})[0]||K[Math.floor(Math.random()*K.length)],ms=K.map(function(q){return POINTS[q][0]}),m=POINTS[kk][0],nm=POINTS[kk][pron==='chabad'?1:2],L=shuffle(stageLetters(gate).filter(function(l){return !/[ךםןףץ]/.test(l)}));while(L.length<8)L=L.concat(L);
+  t={label:'◌'+m,say:nm};for(var i=0;i<4;i++)all.push({h:L[i]+m,ok:1});var o=ms.filter(function(x){return x!==m});for(i=4;i<8;i++)all.push({h:L[i]+o[i%o.length],ok:0})}
  else{t=target(p);for(i=0;i<4;i++)all.push({h:t.label,ok:1});var d=distinct(p.filter(function(x){return x!==t}),t,4);for(i=0;i<4&&d.length;i++)all.push({h:d[i%d.length].label,say:d[i%d.length].say,ok:0})}
  st.t=t;st.miss=0;st.got=0;st.lock=false;$('gWant').textContent=t.label;all=shuffle(all);
  [].forEach.call($('gA').querySelectorAll('.fi,.fr'),function(x){x.remove()});
@@ -229,8 +208,8 @@ window.openTreasure=function(){if(document.body.classList.contains('intro')||men
 function openChest(){if(ch.className!=='on')return;clearTimeout(chT);ch.className='on open';earn(5);confetti();setTimeout(function(){ch.className=''},1500)}
 
 function hub(){hubOpen=true;var g=[['gFishing','🎣'],['gFruit','🍎'],['gKatch','🎈'],['gTrain','🚂'],['gMemory','🧠'],['gPics','🖼️'],['gListen','👂']];
- if(startAt!=='letters'){g.push(['gNikud','🎯']);if(gate>0)g.push(['gOrder','📜']);if(micOK)g.push(['gRecord','🎙️'])}
- else g=g.filter(function(x){return x[0]!=='gTrain'&&x[0]!=='gPics'});
+ var ww=stageWords(gate);if(gate>0)g.push(['gNikud','🎯']);if(micOK)g.push(['gRecord','🎙️']);
+ g=g.filter(function(x){return(x[0]!=='gTrain'||ww.filter(function(w){return w.s.length>1}).length>1)&&(x[0]!=='gPics'||ww.filter(function(w){return w.pic}).length>2)});
  openPanel(panelHead('🎮')+'<div class="hub">'+g.map(function(x,i){return '<button data-act="'+x[0]+'" style="background:'+COL[i%6]+'">'+x[1]+'</button>'}).join('')+'</div>','menu');
  speak('בְּמָה נְשַׂחֵק?')}
 function act(a,arg,b){
@@ -238,7 +217,7 @@ function act(a,arg,b){
  if(a==='garden'){goPlace(0,21,Math.PI,'🌷','גַּן הָאוֹתִיּוֹת!');return true}
  if(a==='home'){home();return true}
  if(a==='hBuy'||a==='hThing'){homeAct(a,arg,b);return true}
- var starts={gFishing:function(){gather('fish')},gFruit:function(){gather('pick')},gKatch:katch,gTrain:train,gMemory:memory,gPics:pics,gOrder:order,gRecord:record,gListen:openListen,gNikud:openNikud};
+ var starts={gFishing:function(){gather('fish')},gFruit:function(){gather('pick')},gKatch:katch,gTrain:train,gMemory:memory,gPics:pics,gRecord:record,gListen:openListen,gNikud:openNikud};
  if(starts[a]){starts[a]();if(a==='gListen'||a==='gNikud')panelReturn='menu';return true}
  if(a==='gChest'){openChest();return true}
  if(!/^g[A-Z]/.test(a)||!st)return false;
@@ -247,4 +226,4 @@ function act(a,arg,b){
 /* יציאה מכל משחק עוצרת אותו */
 var _cp=closePanel;closePanel=function(){st=null;hubOpen=false;wipe();_cp()};
 var _sm=showMenu;showMenu=function(){st=null;hubOpen=false;wipe();_sm()};
-return{fish:function(t){gather('fish',t)},fruit:function(t){gather('pick',t)},home:home,catch:katch,train:train,memory:memory,pics:pics,order:order,record:record,help:help,act:act,hub:hub,state:function(){return st}}})();
+return{fish:function(t){gather('fish',t)},fruit:function(t){gather('pick',t)},home:home,catch:katch,train:train,memory:memory,pics:pics,record:record,help:help,act:act,hub:hub,state:function(){return st}}})();

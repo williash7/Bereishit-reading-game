@@ -77,7 +77,7 @@ beds.forEach(function(b,i){dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);du
 function setFlower(i,s){var b=beds[i],h=1.5*s+.001;dummy.rotation.set(0,0,0);dummy.position.set(b[0],h/2,b[1]);dummy.scale.set(1.6,h,1.6);dummy.updateMatrix();gStem.setMatrixAt(i,dummy.matrix);
  for(var k=0;k<7;k++){var a=k/7*6.283;dummy.position.set(b[0]+Math.cos(a)*.56*s,h+.6*s+Math.sin(a)*.56*s,b[1]-.2);dummy.scale.set(1.7*s+.001,1.7*s+.001,.6*s+.001);dummy.updateMatrix();gPet.setMatrixAt(i*7+k,dummy.matrix)}
  gStem.instanceMatrix.needsUpdate=gPet.instanceMatrix.needsUpdate=true}
-function baseIdx(label){var b=label.replace(/[\u05b0-\u05bb]/g,'');for(var i=0;i<LETTERS.length;i++)if(LETTERS[i][0]===b)return i;return -1}
+function baseIdx(label){var b=label.replace(/[\u05b0-\u05b8\u05bb]/g,'').replace(/ו[\u05b9\u05bc]$/,'')||'ו';for(var i=0;i<LETTERS.length;i++)if(LETTERS[i][0]===b)return i;return -1}
 function grow(label,quiet){var i=baseIdx(label);if(i<0||grown[i])return;grown[i]=1;var c=new THREE.Color(PASTEL[i%PASTEL.length]).lerp(new THREE.Color(0xffffff),.45);
  for(var k=0;k<7;k++)gPet.setColorAt(i*7+k,c);if(gPet.instanceColor)gPet.instanceColor.needsUpdate=true;
  var l=makeLetter3D(LETTERS[i][0],PASTEL[i%PASTEL.length],1.3,false);l.position.set(beds[i][0],2.1,beds[i][1]+.12);l.userData.i=i;scene.add(l);
