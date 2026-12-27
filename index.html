@@ -1754,7 +1754,7 @@ function animate(){requestAnimationFrame(animate);
    playerAngle+=da*Math.min(1,dt*12);
    walkPhase+=dt*11;
    var rr=Math.hypot(playerPos.x,playerPos.z);
-   if(rr>53){playerPos.x*=53/rr;playerPos.z*=53/rr}
+   if(rr>41.5){playerPos.x*=41.5/rr;playerPos.z*=41.5/rr} /* לא עולים על המסילה */
    colliders.forEach(function(c){var cx=playerPos.x-c.x,cz=playerPos.z-c.z;
     var cd=Math.hypot(cx,cz);
     if(cd<c.r&&cd>.001){playerPos.x=c.x+cx/cd*c.r;playerPos.z=c.z+cz/cd*c.r;

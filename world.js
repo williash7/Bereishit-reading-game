@@ -64,7 +64,7 @@ var orchard=new THREE.Group();orchard.position.set(24,0,-29);scene.add(orchard);
  for(var k=0;k<6;k++){var q=k*1.05+i;var f=sph(.27,[0xff6f5e,0xffd34d,0xffa04d][k%3],p[0]+Math.cos(q)*1.5,2.7+k%3*.5,p[1]+Math.sin(q)*1.5,orchard);f.material=std([0xff6f5e,0xffd34d,0xffa04d][k%3],.25)}});
 (function(){var s=makePic('🍎');s.position.set(0,6.8,0);orchard.add(s)})();
 /* --- כבשים במרעה --- */
-var sheep=[[-33,-22],[-9,-39],[33,-27],[31,33],[-32,32]].map(function(p,i){var g=new THREE.Group();g.position.set(p[0],0,p[1]);
+var sheep=[[-30,-26],[31,-24],[38,38],[-39,38],[12,-54]].map(function(p,i){var g=new THREE.Group();g.position.set(p[0],0,p[1]);
  [[0,1,0,.72],[.45,1.05,.1,.5],[-.45,1.05,.1,.5],[0,1.3,-.35,.5],[0,1.05,.5,.5],[0,1.4,.2,.45]].forEach(function(q){sph(q[3],0xffffff,q[0],q[1],q[2],g)});
  sph(.32,0xf3d9c0,0,1.3,.98,g).scale.set(.85,1,1.1);[-.13,.13].forEach(function(x){sph(.055,0x17324a,x,1.4,1.27,g).castShadow=false});
  [[-.35,-.35],[.35,-.35],[-.35,.45],[.35,.45]].forEach(function(q){cyl(.09,.09,.6,0xf3d9c0,q[0],.3,q[1],g)});scene.add(g);return{g:g,x:p[0],z:p[1],i:i,hop:0}});
@@ -85,7 +85,7 @@ function grow(label,quiet){var i=baseIdx(label);if(i<0||grown[i])return;grown[i]
 (function(){for(var i=0;i<32*7;i++)gPet.setColorAt(i,new THREE.Color(0xffffff))})();
 window.onLearn=function(l){grow(l)};collected.concat(Object.keys(learnedSyl)).forEach(function(l){grow(l,true)});
 /* --- ילדים ברחוב --- */
-var PATHS=[[[3,20],[3,40],[-3,40],[-3,20]],[[14,3],[38,3],[38,-2.6],[14,-2.6]],[[-14,2.6],[-38,2.6],[-38,-3],[-14,-3]],[[9,9.5],[-6,10],[-9.5,2],[9.5,1]]];
+var PATHS=[[[3,14],[3,31.5],[-3,31.5],[-3,14]],[[14,-1.3],[37,-1.3],[37,-3.2],[14,-3.2]],[[-14,-1.3],[-37,-1.3],[-37,-3.2],[-14,-3.2]],[[9,9.5],[-6,10],[-9.5,2],[9.5,1]]];
 var kids=PATHS.map(function(p,i){var kind=i%2?'girl':'boy',g=makeChild(kind,[0xff9d5c,0x9b6fe0,0x35b37e,0xe2578c][i],[0x2b3a67,0,0x5a3a1e,0][i]);g.scale.setScalar(.86);
  var b=makePicS('❓');b.position.y=4.7;b.scale.set(1.7,1.7,1);g.add(b);
  return{g:g,kind:kind,p:p,k:0,x:p[0][0],z:p[0][1],b:b,wait:0,rest:0,joy:0,i:i,done:function(){this.rest=45;this.joy=2.2;this.b.visible=false}}});
