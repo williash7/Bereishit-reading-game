@@ -42,6 +42,17 @@ var css=document.createElement('style');css.textContent=
 '@media(max-height:500px){.pond,.orch,.room{height:230px}.fr{width:62px;height:62px;font-size:34px}.fi{transform:scale(.8)}.want{height:56px;min-width:60px;font-size:36px}.sky{height:210px}.bal{width:78px;height:92px;font-size:42px}.bal.w3{font-size:30px}.bigpic{font-size:48px;min-height:54px}.mem{grid-template-columns:repeat(8,1fr)}.car{height:66px}.pick button{font-size:46px}.pcs{margin-top:8px}.hub button{aspect-ratio:auto;height:86px}}';
 document.head.appendChild(css);
 var COL=['#ffd75e','#ff9db5','#8fe0a5','#8fcbf5','#c9a7ee','#ffb07a'],st=null,run=0;
+/* רקעים וחלקים שרונדרו בבלנדר (tools/bg.py) */
+function pic3(n){return 'url(assets/bg/'+n+'.webp)'}
+var css3=document.createElement('style');css3.textContent=['sky','pond','orch','room'].map(function(n){
+ return '.'+n+'{background:#9bdcf7 '+pic3(n+'-p')+' center bottom/cover no-repeat}@media(min-aspect-ratio:1/1){.'+n+'{background-image:'+pic3(n+'-l')+'}}'}).join('')+
+'.sky:after,.room:before,.fi:before,.fr:before,.bal:after,.lid:after,.car:before,.car:after{display:none}'+
+'.bal{background:var(--s) center top/100% 100% no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 8px 8px #17324a33);padding-bottom:16px}'+
+'.pond{--fh:104px}.fi{width:138px;height:var(--fh)}.fi b,.fr{font-size:54px!important}@media(max-height:500px){.pond{--fh:80px}.fi{width:106px}.fi b,.fr{font-size:44px!important}.fr{width:76px}}.fi b,.fi.rv b{inset:0;background:var(--s) center/100% 100% no-repeat;box-shadow:none;border-radius:0;filter:drop-shadow(0 6px 5px #0b4a7a55);padding:0 14px 0 0}.fi.rv b{background:none;padding:0 0 0 14px}'+
+'.fi.rv:before{display:block;content:"";inset:0;width:auto;height:auto;clip-path:none;transform:scaleX(-1);background:var(--s) center/100% 100% no-repeat;filter:drop-shadow(0 6px 5px #0b4a7a55)}.fi.lit b,.fr.lit{outline:0;filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 12px #ffd000)}'+
+'.fr{width:92px;height:auto;aspect-ratio:1;background:var(--s) center/contain no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 7px 6px #17324a66);padding-top:16px}'+
+'.car,.car.empty,.car.loco{border:0;border-radius:0;box-shadow:none;background:var(--s,'+pic3('carE')+') center/100% 100% no-repeat;padding-bottom:14px;height:104px}.car.loco{flex:0 0 104px;min-width:84px;background:'+pic3('loco')+' center bottom/contain no-repeat;height:128px}.track{padding-bottom:12px;gap:2px}.track:after{bottom:4px;left:0;right:0}.car{font-size:clamp(34px,9.6vw,58px)}'+
+'.lid,.bod{border:0;border-radius:0}.bod{height:126px;background:'+pic3('chest')+' center/100% 100% no-repeat}.lid{background:'+pic3('lid')+' center/100% 100% no-repeat;bottom:108px;height:76px}';document.head.appendChild(css3);
 function mission(){return MISSIONS[missionIdx]}
 /* מה שהילד כבר למד */
 function syllables(){return listenPool()}
@@ -65,7 +76,7 @@ function katch(tg){open('catch','🎈','<div class="center"><button class="liste
  'אֲנִי אוֹמֶרֶת, וְאַתֶּם תּוֹפְסִים אֶת הַבַּלּוֹן!',function(){sayT()});st.fix=tg&&tg.say?tg:null;st.goal=st.fix?4:6;katchRound();coach('#panelCard .listen','catch')}
 function katchRound(){var p=syllables(),t=target(p),o=shuffle([t].concat(distinct(p.filter(function(x){return x!==t}),t,3)));st.t=t;st.miss=0;
  var W=$('sky').clientWidth||320,bw=innerHeight<=500?78:104,gap=(W-bw)/Math.max(1,o.length-1);
- $('sky').innerHTML=o.map(function(x,i){return '<button class="bal'+(x.label.length>4?' w3':'')+'" data-act="gCatch" data-arg="'+(x===t?1:0)+'" style="left:'+Math.round(Math.min(gap,bw+30)*i+Math.max(0,(W-bw-Math.min(gap,bw+30)*(o.length-1))/2))+'px;background:'+COL[(i+st.n)%6]+';animation-duration:'+(11+i%3*1.6)+'s;animation-delay:-'+(2.2+[1.6,0,2.4,.8][i%4])+'s">'+x.label+'</button>'}).join('');
+ $('sky').innerHTML=o.map(function(x,i){return '<button class="bal'+(x.label.length>4?' w3':'')+'" data-act="gCatch" data-arg="'+(x===t?1:0)+'" style="left:'+Math.round(Math.min(gap,bw+30)*i+Math.max(0,(W-bw-Math.min(gap,bw+30)*(o.length-1))/2))+'px;--s:'+pic3('balloon'+(i+st.n)%6)+';animation-duration:'+(11+i%3*1.6)+'s;animation-delay:-'+(2.2+[1.6,0,2.4,.8][i%4])+'s">'+x.label+'</button>'}).join('');
  $('gFb').textContent=dots(st.n,st.goal)}
 /* כשהמשימה היא אות מסוימת — דווקא היא המטרה */
 function target(p){if(!st.fix)return pickWeak(p);var h=p.filter(function(x){return x.label===st.fix.label})[0];if(!h){h=st.fix;p.push(h)}return h}
@@ -86,8 +97,8 @@ function trainRound(){var w=st.list[st.n];st.t={label:w.w,say:wordSay(w.w)};st.w
  var extra=words().filter(function(q){return q.w!==w.w&&q.s.length>1&&w.s.indexOf(q.s[0])<0&&soundKey(wordSay(q.s[0]))!==soundKey(st.parts[0].say)})[0];
  var pcs=st.parts.map(function(x,i){return{t:x.t,i:i}});if(extra)pcs.push({t:extra.s[0],i:-1});
  cars();pieces(shuffle(pcs));$('gFb').textContent=dots(st.n,3)}
-function cars(){$('gTr').className='track';$('gTr').innerHTML='<div class="car loco">🚂</div>'+st.parts.map(function(x,i){
-  return '<div class="car'+(i<st.at||x.fixed?(i===st.at-1?' on':''):' empty')+'" style="'+(i<st.at||x.fixed?'background:'+COL[i%6]:'')+(st.parts.length>3?';flex-basis:auto;min-width:'+(i<st.at||x.fixed?0:46)+'px;padding:0 8px;height:76px;font-size:clamp(17px,4.6vw,34px)':'')+'">'+(i<st.at||x.fixed?x.t:'')+'</div>'}).join('')}
+function cars(){$('gTr').className='track';$('gTr').innerHTML='<div class="car loco"></div>'+st.parts.map(function(x,i){
+  return '<div class="car'+(i<st.at||x.fixed?(i===st.at-1?' on':''):' empty')+'" style="'+(i<st.at||x.fixed?'--s:'+pic3('car'+i%6):'')+(st.parts.length>3?';flex-basis:auto;min-width:'+(i<st.at||x.fixed?0:46)+'px;padding:0 8px;height:76px;font-size:clamp(17px,4.6vw,34px)':'')+'">'+(i<st.at||x.fixed?x.t:'')+'</div>'}).join('')}
 function pieces(p){$('gPc').innerHTML=p.map(function(x,i){return '<button class="pc'+(x.t.length>7?' small':'')+'" style="background:'+COL[(i+2)%6]+'" data-act="gPiece" data-arg="'+x.i+'">'+x.t+'</button>'}).join('')}
 function piece(i,b){if(st.lock)return;i=+i;
  if(i===st.at){b.disabled=true;b.classList.remove('hint');st.at++;st.miss=0;var x=st.parts[i];chime([523+90*i,659+90*i]);speak(x.say);
@@ -152,7 +163,7 @@ function helped(ok,b){if(st.lock)return;
 
 /* 8. דגים את האות  9. קוטפים בפרדס: אוספים דווקא אות אחת, או דווקא נקודה אחת */
 function gather(kind,tg){var fish=kind==='fish';
- open(kind,fish?'🎣':'🍎','<div class="center" style="display:flex;gap:14px;justify-content:center;align-items:center"><span class="want" id="gWant"></span><button class="listen" data-act="gSay">🔊</button></div><div class="'+(fish?'pond':'orch')+'" id="gA">'+(fish?'<span class="rod" id="gRod"></span>':'<i class="tr"></i><i class="cr c1"></i><i class="cr c2"></i><i class="cr c3"></i>')+'</div>',
+ open(kind,fish?'🎣':'🍎','<div class="center" style="display:flex;gap:14px;justify-content:center;align-items:center"><span class="want" id="gWant"></span><button class="listen" data-act="gSay">🔊</button></div><div class="'+(fish?'pond':'orch')+'" id="gA">'+(fish?'<span class="rod" id="gRod"></span>':'')+'</div>',
   fish?'דּוּגוּ רַק אֶת הָאוֹת שֶׁאֲנִי אוֹמֶרֶת!':'קִטְפוּ רַק מָה שֶׁאֲנִי אוֹמֶרֶת!',function(){sayT()});
  st.n=0;st.fix=tg&&tg.say?tg:null;gatherRound()}
 function gatherRound(){var fish=st.kind==='fish',p=syllables(),byMark=!fish&&gate>0&&!st.fix&&st.n===1,all=[],t;
@@ -164,8 +175,8 @@ function gatherRound(){var fish=st.kind==='fish',p=syllables(),byMark=!fish&&gat
  [].forEach.call($('gA').querySelectorAll('.fi,.fr'),function(x){x.remove()});
  var pos=[[20,15],[43,7],[66,15],[10,36],[33,30],[56,33],[78,37],[45,53]];
  $('gA').insertAdjacentHTML('beforeend',all.map(function(x,i){
-  return fish?'<button class="fi'+(i%2?' rv':'')+'" data-act="gTake" data-arg="'+x.ok+'" data-say="'+(x.say||'')+'" style="top:'+(18+i*9.6)+'%;--c:'+COL[i%6]+';animation-duration:'+(13+i%4*2.2)+'s;animation-delay:-'+(i*3.7%13)+'s"><b>'+x.h+'</b></button>'
-   :'<button class="fr" data-act="gTake" data-arg="'+x.ok+'" data-say="'+(x.say||'')+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;--c:'+['#ff8a7a','#ffd34d','#ffab5c'][i%3]+';animation-delay:-'+i*.4+'s">'+x.h+'</button>'}).join(''));
+  return fish?'<button class="fi'+(i%2?' rv':'')+'" data-act="gTake" data-arg="'+x.ok+'" data-say="'+(x.say||'')+'" style="top:calc((100% - var(--fh))*'+(.02+i*.137).toFixed(3)+');--s:'+pic3('fish'+i%6)+';animation-duration:'+(13+i%4*2.2)+'s;animation-delay:-'+(i*3.7%13)+'s"><b>'+x.h+'</b></button>'
+   :'<button class="fr" data-act="gTake" data-arg="'+x.ok+'" data-say="'+(x.say||'')+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;--s:'+pic3('fruit'+i%3)+';animation-delay:-'+i*.4+'s">'+x.h+'</button>'}).join(''));
  basket()}
 function basket(){$('gFb').textContent=(st.kind==='fish'?'🪣 ':'🧺 ')+dots(st.got,4)}
 function take(ok,b){if(st.lock||b.classList.contains('got'))return;var fish=st.kind==='fish';
@@ -183,7 +194,7 @@ var SPOT={'🗄️':[80,52],'🎈':[60,22],'🏆':[44,50],'🚪':[92,48],'🌿':
 function has(b){return collected.concat(Object.keys(learnedSyl)).some(function(l){var c=l.charAt(0);return ({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c]||c)===b})}
 function thingSay(x){return pron==='chabad'&&x[3]?x[3]:x[1]}
 function home(sel){st=null;var mine=room.map(function(o){return o.e});
- openPanel(panelHead('🏡')+'<div class="room" id="gRoom"><i class="win"></i><i class="rug"></i>'+room.map(function(o,i){return '<button class="th" data-act="hThing" data-arg="'+i+'" style="left:'+o.x+'%;top:'+o.y+'%;font-size:'+(/🛏️|🛋️|🗄️|🚪|🪟/.test(o.e)?'clamp(58px,17vw,96px)':'clamp(42px,11vw,64px)')+'">'+o.e+'</button>'}).join('')+'</div>'+
+ openPanel(panelHead('🏡')+'<div class="room" id="gRoom">'+room.map(function(o,i){return '<button class="th" data-act="hThing" data-arg="'+i+'" style="left:'+o.x+'%;top:'+o.y+'%;font-size:'+(/🛏️|🛋️|🗄️|🚪|🪟/.test(o.e)?'clamp(58px,17vw,96px)':'clamp(42px,11vw,64px)')+'">'+o.e+'</button>'}).join('')+'</div>'+
   '<p class="center" style="margin:10px 0 0"><span class="pill" style="display:inline-flex">🪙 <span id="hCoins">'+coins+'</span></span></p><div class="keys">'+STUFF.map(function(x,i){var h=has(x[0]),o=mine.indexOf(x[2])>-1;
    return '<button data-act="hBuy" data-arg="'+i+'" class="'+(h?'':'lock')+(o?' own':'')+'" style="background:'+(h?COL[i%6]:'')+'"><b>'+x[0]+'</b><span>'+(h?x[2]:'🔒')+'</span><small>'+(o?'✓':h?'🪙 '+x[4]:'')+'</small></button>'}).join('')+'</div>',started?'world':'menu');
  if(!sel)speak(collected.length||Object.keys(learnedSyl).length?'הַבַּיִת שֶׁלָּכֶם! כָּל אוֹת שֶׁאֲסַפְתֶּם פּוֹתַחַת חֵפֶץ!':'אִסְפוּ אוֹתִיּוֹת, וְתִפְתְּחוּ חֲפָצִים לַבַּיִת!')}
