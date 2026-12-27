@@ -289,7 +289,7 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
   <fieldset><legend>בן או בת</legend><div class="seg" id="seg-gender">
     <button data-v="boy" class="sel">בן</button><button data-v="girl">בת</button></div></fieldset>
   <fieldset><legend>נקודת פתיחה</legend><div class="seg" id="seg-start">
-    <button data-v="letters">מהאותיות</button><button data-v="points" class="sel">מהנקודות</button></div></fieldset>
+    <button data-v="letters" class="sel">מהאותיות</button><button data-v="points">מהנקודות</button></div></fieldset>
   <fieldset><legend>הגייה</legend><div class="seg" id="seg-pron">
     <button data-v="chabad" class="sel">אשכנזית־חב״דית</button><button data-v="standard">הגייה נוספת</button></div>
     <button class="back" style="margin-top:10px" data-act="speakExample">🔊 בָּרָא</button></fieldset>
@@ -299,7 +299,7 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
   <fieldset><legend>קול ההדרכה והקריאה</legend>
     <select id="voiceSel"><option value="">הקול של המכשיר</option></select>
     <div class="seg" style="margin-top:8px" id="seg-pitch">
-      <button data-v="1.25">קול ילדי</button><button data-v="1" class="sel">קול רגיל</button><button data-v="0.85">קול נמוך</button></div></fieldset>
+      <button data-v="1.6" class="sel">קול ילדי</button><button data-v="1.25">קול צעיר</button><button data-v="1">קול רגיל</button></div></fieldset>
   <fieldset><legend>הקלטה עצמית במיקרופון</legend><div class="seg" id="seg-mic">
     <button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
     <p class="note">הילד שומע את עצמו. לא נשמר ולא נשלח.</p></fieldset>
@@ -341,7 +341,7 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
   <button class="pink" data-act="voice"><span class="ic">🔊</span>קול</button>
   <button class="gold" data-act="intro"><span class="ic">🎬</span>סיפור</button>
  </div>
- <button id="menuParentBtn" aria-label="הורה">👨‍👩‍👧</button>
+ <button id="menuParentBtn" aria-label="הורה">👨‍👩‍👧 הורה</button>
 </div></div>
 
 <div class="overlay dim" id="ov-friend"><div class="card center">
@@ -365,7 +365,7 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
 <script>
 window.addEventListener('error',function(e){try{console.error(e.message||e)}catch(_){}});
 function $(id){return document.getElementById(id)}
-var gender='boy',startAt='points',pron='chabad',finalName='lange',builtFinal=null,builtKey=null,pitch=1,friendKind='alef';
+var gender='boy',startAt='letters',pron='chabad',finalName='lange',builtFinal=null,builtKey=null,pitch=1.6,friendKind='alef';
 var coins=6,playing=false,panelOpen=false,missionIdx=-1,rewarded={},owned=[];
 var started=false,menuOpen=true,panelReturn='world',pendingPlace=null,collected=[],learnedSyl={},playerGender=null,builtPron=null,builtStart=null;
 var scene=null,renderer=null,camera=null,marker={visible:false},orbs=[],MISSIONS=[];
@@ -475,7 +475,7 @@ $('restBtn').addEventListener('pointerdown',function(){restHold=setTimeout(funct
  $('ov-rest').classList.remove('on');restShown=false;playStart=Date.now()},1200)});
 ['pointerup','pointerleave'].forEach(function(ev){
  $('restBtn').addEventListener(ev,function(){clearTimeout(restHold)})});
-function speak(text,done){try{var u=new SpeechSynthesisUtterance(text);if(done)u.onend=done;u.lang='he-IL';u.rate=.72;u.pitch=pitch;
+function speak(text,done){try{var u=new SpeechSynthesisUtterance(text);if(done)u.onend=done;u.lang='he-IL';u.rate=pitch>1.4?.82:.74;u.pitch=pitch;
  var vs=speechSynthesis.getVoices(),sel=$('voiceSel').value;
  var v=vs.filter(function(x){return x.name===sel})[0]||vs.filter(function(x){return /^he/.test(x.lang)})[0];
  if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -517,7 +517,7 @@ var SYL_KAMATZ=[['אָ','אוֹ'],['בָּ','בּוֹ',1],['בָ','ווֹ',1],['
 ['קָ','קוֹ'],['רָ','רוֹ'],['שָׁ','שׁוֹ',1],['שָׂ','סוֹ',1],['תָּ','תּוֹ',1],['תָ','סוֹ',1]];
 /* [האות, שם האות, שם האות בקריאה] */
 var LETTERS=[['א','אָלֶף','אַלֶף'],['בּ','בֵּית','בֵּייס'],['ב','בֵית','בֵייס'],['ג','גִימֶל','גִימֶל'],['ד','דָלֶת','דַלֶד'],
-['ה','הֵא','הֵיי'],['ו','וָו','וָו'],['ז','זַיִן','זַיִן'],['ח','חֵית','חֶס'],['ט','טֵית','טֶס'],['י','יוֹד','יוּד'],
+['ה','הֵא','הֵיי'],['ו','וָו','ווֹב'],['ז','זַיִן','זַיִן'],['ח','חֵית','חֶס'],['ט','טֵית','טֶס'],['י','יוֹד','יוּד'],
 ['כּ','כַּף','כּוֹף'],['כ','כַף','כוֹף'],['ך','כַף סוֹפִית','כוֹף סוֹפִית'],['ל','לָמֶד','לַמֶד'],['מ','מֵם','מֶם'],['ם','מֵם סוֹפִית','מֶם סוֹפִית'],
 ['נ','נוּן','נוּן'],['ן','נוּן סוֹפִית','נוּן סוֹפִית'],['ס','סָמֶךְ','סַמֶךְ'],['ע','עַיִן','עַיִן'],
 ['פּ','פֵּא','פֵּיי'],['פ','פֵא','פֵיי'],['ף','פֵא סוֹפִית','פֵיי סוֹפִית'],['צ','צַדִּי','צַדִיק'],['ץ','צַדִּי סוֹפִית','צַדִיק סוֹפִית'],
@@ -950,7 +950,7 @@ versePos={x:7.5,z:5};
   [mat(0x8a5a33),mat(0x8a5a33),mat(0x8a5a33),mat(0x8a5a33),
    new THREE.MeshStandardMaterial({map:tex,roughness:.8}),mat(0x8a5a33)]);
  board.position.y=4.4;board.castShadow=true;g.add(board);
- collide(versePos.x,versePos.z,2.2);occluders.push({g:g,x:versePos.x,z:versePos.z,r:3})})();
+ collide(versePos.x,versePos.z,2.2);occluders.push({g:g,x:versePos.x,z:versePos.z,r:4.2})})();
 stationPos={x:0,z:37};
 (function alefStation(){var g=new THREE.Group();g.position.set(0,0,stationPos.z);scene.add(g);
  box(13,.7,5,0xe8dcc0,0,.35,0,g);
@@ -1089,7 +1089,7 @@ function makeOrb(it,p){
    new THREE.MeshStandardMaterial({color:letterColor(it.label),roughness:.3}));
   g.add(ring);
   var sg=makeLetter3D(it.label,letterColor(it.label),1.75,false);sg.position.z=.18;g.add(sg)}
-  orbs.push({g:g,x:p[0],z:p[1],item:it,taken:false,baseY:2.3})}
+  orbs.push({g:g,x:p[0],z:p[1],hx:p[0],hz:p[1],item:it,taken:false,baseY:2.3})}
 function makePic(e){var cv=document.createElement('canvas');cv.width=cv.height=256;var c=cv.getContext('2d');
  c.beginPath();c.arc(128,128,120,0,7);c.fillStyle='#ffffff';c.fill();c.lineWidth=12;c.strokeStyle='#f6c95c';c.stroke();
  c.font='140px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(e,128,138);
@@ -1108,27 +1108,32 @@ function find(key,label,sayName,pool,pic,upto){
  function go(key,x,z,short,say,open,more){var m={key:key,type:'go',x:x,z:z,r:4.4,short:short,say:say,open:open};
   for(var k in more||{})m[k]=more[k];MISSIONS.push(m)}
  var G=window.GAMES||{};
+ /* כל אות במשחק אחר: מחפשים, דגים, רודפים, קוטפים, תופסים */
+ function play(id,i,x,pool,upto){var k=i<2?0:i%5,t={label:x.label,say:x.say},o={upto:upto,target:t};
+  if(k===1)go('fish'+id,FISH.x,FISH.z,'🎣 '+x.label,'דּוּגוּ '+x.say+'!',function(){G.fish(t)},o);
+  else if(k===3)go('pick'+id,TREE.x,TREE.z,'🍎 '+x.label,'קִטְפוּ '+x.say+'!',function(){G.fruit(t)},o);
+  else if(k===4)go('catch'+id,0,8,'🎈 '+x.label,'תִּפְסוּ '+x.say+'!',function(){G.catch(t)},o);
+  else{find('find'+id,x.label,x.say,pool,null,upto);MISSIONS[MISSIONS.length-1].run=k===2}}
  if(startAt==='letters'){
   var LP=LETTERS.map(function(l){return{label:l[0],say:letterSay(l)}});
-  LP.forEach(function(l,i){
-   find('findA'+i,l.label,l.say,LP.slice(0,i),null,i+1);
-   if(i===7||i===19||i===27)go('listenA'+i,26,9,'👂','שִׁמְעוּ וּבַחֲרוּ!',openListen,{upto:i+1});
-   if(i===11||i===23)go('catchA'+i,0,8,'🎈','תִּפְסוּ אֶת הַבַּלּוֹן!',function(){G.catch()},{upto:i+1});
-   if(i===5||i===29)go('fishA'+i,FISH.x,FISH.z,'🎣','דָּגִים אוֹתִיּוֹת!',function(){G.fish()},{upto:i+1});
-   if(i===17)go('pickA'+i,TREE.x,TREE.z,'🍎','קוֹטְפִים אוֹתִיּוֹת!',function(){G.fruit()},{upto:i+1});
-   if(i===15)go('memoryA',-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()},{upto:i+1})});
- }
+  LP.forEach(function(l,i){play('A'+i,i,l,LP.slice(0,i),i+1);
+   if(i===7||i===20)go('listenA'+i,26,9,'👂','שִׁמְעוּ וּבַחֲרוּ!',openListen,{upto:i+1});
+   if(i===13||i===27)go('memoryA'+i,-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()},{upto:i+1})});
+  /* חזרה על כל הא״ב. הנקודות נפתחות רק כשבוחרים בהן, לא מיד */
+  REVIEW=MISSIONS.length;
+  var U={upto:32};
+  go('listenR',26,9,'👂','חוֹזְרִים עַל כָּל הָאוֹתִיּוֹת!',openListen,U);go('fishR',FISH.x,FISH.z,'🎣','דָּגִים אוֹתִיּוֹת!',function(){G.fish()},U);
+  go('memoryR',-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()},U);go('pickR',TREE.x,TREE.z,'🍎','קוֹטְפִים אוֹתִיּוֹת!',function(){G.fruit()},U);
+  go('catchR',0,8,'🎈','תִּפְסוּ אֶת הַבַּלּוֹן!',function(){G.catch()},U);
+  return}
+
  go('kamatz',stationPos.x,stationPos.z-4.5,'א'+mk(),'לְכוּ אֶל הַתַּחֲנָה!',openKamatz);
  var SP=SYL.map(function(x){return{label:x[0],say:phon(x)}}),W=(window.WORDS?WORDS[gate]:[]).filter(function(w){return w.pic});
  function pic(i){if(!W.length)return;var w=W[i%W.length];
   find('pic'+i,w.w,wordSay(w.w),W.map(function(q){return{label:q.w,say:wordSay(q.w),pic:q.pic}}),w.pic)}
- SP.forEach(function(x,i){
-  find('findB'+i,x.label,x.say,SP.slice(0,i));
-  if(i===4||i===19)go('catch'+i,0,8,'🎈','תִּפְסוּ אֶת הַבַּלּוֹן!',function(){G.catch()});
+ SP.forEach(function(x,i){play('B'+i,i,x,SP.slice(0,i));
   if(i===7||i===22)go('listen'+i,26,9,'👂','שִׁמְעוּ וּבַחֲרוּ!',openListen);
   if(i===10||i===25)go('train'+i,stationPos.x,stationPos.z-4.5,'🚂','בּוֹנִים מִלָּה בָּרַכֶּבֶת!',function(){G.train()});
-  if(i===6)go('fish'+i,FISH.x,FISH.z,'🎣','דָּגִים אוֹתִיּוֹת!',function(){G.fish()});
-  if(i===21)go('pick'+i,TREE.x,TREE.z,'🍎','קוֹטְפִים אוֹתִיּוֹת!',function(){G.fruit()});
   if(i===13)go('nikud',17,-5,'🎯','שִׁמְעוּ וּבַחֲרוּ!',openNikud);
   if(i===16)go('memory',-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()});
   if(i===12||i===18||i===24)pic(i)});
@@ -1155,17 +1160,19 @@ function startMission(i){missionIdx=i;var m=MISSIONS[i];
  if(m&&m.key==='shop'&&!SHOP.some(function(x){return owned.indexOf(x.id)<0&&x.price<=coins})){startMission(i+1);return}
  updateStars();
  if(!m){marker.visible=false;
+  if(startAt==='letters'){prog.letters=REVIEW;$('missionText').textContent='⭐ א–ת ⭐';$('missionDist').textContent='';
+   say('🎉 א–ת 🎉','כָּל הַכָּבוֹד! סִיַּמְתֶּם אֶת כָּל הָאוֹתִיּוֹת! אֶפְשָׁר לְשַׂחֵק, לְטַיֵּל וְלִקְנוֹת לַבַּיִת!',9000);confetti();chime([523,659,784,1046]);return}
   $('missionText').textContent='⭐ א'+mk()+' ⭐';
   $('missionDist').textContent='';
   var nx=gate+1<GATE_CFG.length;if(nx)gatesOpen=Math.max(gatesOpen,gate+2);
   say('🎉 א'+mk()+' 🎉',nx?'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה, וְנִפְתַּח שַׁעַר חָדָשׁ!':'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה!',8000);
   if(nx){var gk=progKey();prog[gk]=0;setTimeout(function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())openGate(gate+1)},6500)}
   confetti();chime([523,659,784,1046]);return}
- $('missionText').textContent=m.short;
+ $('missionText').textContent=m.short;$('walkBtn').textContent=m.type==='find'?'🔊':'👣 ▶';
  $('missionDist').textContent='';
  marker.visible=true;
  if((m.type==='collect'||m.type==='find')&&renderer)spawnOrbs(m);
- say(m.short,m.say,6000)}
+ say(m.short,m.say,m.type==='find'?2400:6000)}
 
 function completeMission(key,coinsGain){if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key===key){
   if(coinsGain&&!rewarded[key]){rewarded[key]=true;earn(coinsGain)}
@@ -1182,9 +1189,7 @@ function panelHead(title){return '<div class="panelNav"><button class="back" dat
 
 function uiBlocked(){return panelOpen||menuOpen||restShown||
  $('ov-parent').classList.contains('on')||$('ov-friend').classList.contains('on')}
-var boardTapped={};
-
-var boardTapped={};
+var REVIEW=0,boardTapped={};
 function openKamatz(ret){boardTapped={};
  openPanel(panelHead('א'+mk())+
   '<div class="board">'+SYL.map(function(x,i){
@@ -1344,14 +1349,14 @@ function placeHouse(it,pop){var pm=plotMarkers[it.id];if(pm&&scene){scene.remove
 /* ===== שמירה במכשיר: מטבעות, בתים, משימות והגדרות ההורה ===== */
 var prog={letters:0,points:0},SAVE_KEY='bereishit.save',lastSave='';
 function saveState(){try{
- if(started&&missionIdx>=0)prog[builtKey||progKey()]=missionIdx;
- var d=JSON.stringify({v:1,gender:gender,startAt:startAt,pron:pron,finalName:finalName,pitch:pitch,friend:started||hasSave?friendKind:null,
+ if(started&&missionIdx>=0)prog[builtKey||progKey()]=startAt==='letters'&&!MISSIONS[missionIdx]?REVIEW:missionIdx;
+ var d=JSON.stringify({v:1,v2:1,gender:gender,startAt:startAt,pron:pron,finalName:finalName,pitch:pitch,friend:started||hasSave?friendKind:null,
   coins:coins,owned:owned,collected:collected,syl:learnedSyl,rewarded:rewarded,prog:prog,gate:gate,gatesOpen:gatesOpen,weak:weak,mic:micOK,tapped:tapped,room:room,
   place:$('placeSel').value,minutes:playMinutes,voice:$('voiceSel').value||savedVoice});
  if(d!==lastSave){localStorage.setItem(SAVE_KEY,d);lastSave=d}}catch(e){}}
 var hasSave=false,savedVoice='',micOK=false,tapped={},room=[];
 function loadState(){try{var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d||d.v!==1)return;
- gender=d.gender;startAt=d.startAt;pron=d.pron;finalName=d.finalName||'lange';syncSeg('seg-final',finalName);pitch=d.pitch;playMinutes=d.minutes;savedVoice=d.voice||'';
+ gender=d.gender;startAt=d.startAt;pron=d.pron;finalName=d.finalName||'lange';syncSeg('seg-final',finalName);pitch=[1.6,1.25,1].indexOf(d.pitch)>-1&&d.v2?d.pitch:1.6;playMinutes=d.minutes;savedVoice=d.voice||'';
  syncSeg('seg-gender',gender);syncSeg('seg-start',startAt);syncSeg('seg-pron',pron);syncSeg('seg-pitch',pitch);syncSeg('seg-time',playMinutes);
  $('placeSel').value=d.place;if(savedVoice)$('voiceSel').value=savedVoice;
  coins=d.coins;collected=d.collected||[];learnedSyl=d.syl||{};rewarded=d.rewarded||{};prog=d.prog||prog;weak=d.weak||{};micOK=!!d.mic;tapped=d.tapped||{};room=d.room||[];syncSeg('seg-mic',micOK?'1':'0');gatesOpen=d.gatesOpen||1;
@@ -1505,7 +1510,7 @@ function openMissions(){
 
 function goMission(){if(!renderer){openKamatz('menu');return}
  if(!started){continueGame();return}
- resumeWorld();rearm();var t=missionTarget();
+ resumeWorld();rearm();if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].type==='find'){$('walkBtn').click();return}var t=missionTarget();
  if(t){autoWalk=true;walkTarget={x:t.x,z:t.z};chime([523,659])}}
 function syncSeg(id,val){[].forEach.call($(id).children,function(b){
  b.classList.toggle('sel',b.dataset.v===String(val))})}
@@ -1521,17 +1526,11 @@ function openVoiceSettings(){
   voiceOpts+='<option value="'+o.value.replace(/"/g,'&quot;')+'"'+(o.value===$('voiceSel').value?' selected':'')+'>'+o.textContent+'</option>'});
  openPanel(panelHead('🔊')+
   '<select id="voiceSel2" style="margin-top:16px">'+voiceOpts+'</select>'+
-  '<button class="bigChoice'+(pitch===1.25?' sel':'')+'" data-pitch="1.25" data-act="setPitch" data-arg="1.25">🔊 🐣</button>'+
-  '<button class="bigChoice'+(pitch===1?' sel':'')+'" data-pitch="1" data-act="setPitch" data-arg="1">🔊 🙂</button>'+
-  '<button class="bigChoice'+(pitch===0.85?' sel':'')+'" data-pitch="0.85" data-act="setPitch" data-arg="0.85">🔊 🦁</button>','menu');
+  '<button class="bigChoice'+(pitch===1.6?' sel':'')+'" data-pitch="1.6" data-act="setPitch" data-arg="1.6">🔊 🐣</button>'+
+  '<button class="bigChoice'+(pitch===1.25?' sel':'')+'" data-pitch="1.25" data-act="setPitch" data-arg="1.25">🔊 🙂</button>'+
+  '<button class="bigChoice'+(pitch===1?' sel':'')+'" data-pitch="1" data-act="setPitch" data-arg="1">🔊 👨</button>','menu');
  speak('קוֹל!')}
-var menuParentHold=null,parentOpenedAt=0;
-$('menuParentBtn').addEventListener('pointerdown',function(){
- menuParentHold=setTimeout(function(){parentOpenedAt=Date.now();openParent()},900)});
-['pointerup','pointerleave','pointercancel'].forEach(function(ev){
- $('menuParentBtn').addEventListener(ev,function(){clearTimeout(menuParentHold)})});
-$('menuParentBtn').addEventListener('click',function(){
- if(Date.now()-parentOpenedAt>600)speak('הוֹרֶה!')});
+$('menuParentBtn').addEventListener('click',function(){openParent()});
 
 function startGame(){if(shabbatLocked(new Date())){$('ov-parent').classList.remove('on');showRest(true);return}
  if(!renderer){$('ov-parent').classList.remove('on');$('ov-friend').classList.add('on');speak('מִי הַחָבֵר?');return}
@@ -1564,16 +1563,19 @@ function pickFriend(f){friendKind=f;$('ov-friend').classList.remove('on');
  if(pendingPlace){var pp=pendingPlace;pendingPlace=null;
   playerPos.set(pp.x,0,pp.z);playerAngle=pp.angle;camYaw=pp.angle+Math.PI;
   friendPos.set(pp.x+2.2,0,pp.z+1.4);say(pp.msg,pp.speakText,8000);return}
- if(first){var fm=MISSIONS[missionIdx];say(fm.short,'לִחְצוּ כָּאן וְנֵלֵךְ יַחַד! '+fm.say,7000);coach('#walkBtn','walk')}
+ if(first){var fm=MISSIONS[missionIdx];say(fm.short,fm.type==='find'?fm.say+' גְּעוּ בָּאוֹת, וְנָרוּץ אֵלֶיהָ!':'לִחְצוּ כָּאן וְנֵלֵךְ יַחַד! '+fm.say,7000);if(fm.type!=='find')coach('#walkBtn','walk')}
  else say('שָׁלוֹם! 🌟','שָׁלוֹם!',5000)}
 var holdT=null;
 $('parentBtn').addEventListener('pointerdown',function(){holdT=setTimeout(openParent,900)});
+$('parentBtn').addEventListener('click',function(){if(!$('ov-parent').classList.contains('on'))goMenu()});
 ['pointerup','pointerleave'].forEach(function(ev){
  $('parentBtn').addEventListener(ev,function(){clearTimeout(holdT)})});
 $('promptBtn').addEventListener('click',function(){if(nearInteract)nearInteract.open()});
 var joyVec={x:0,y:0},keys={},camYaw=0,walkTarget=null,autoWalk=false;
 function rearm(){var m=MISSIONS[missionIdx];if(m)m.held=false}
-$('walkBtn').addEventListener('click',function(){rearm();var t=missionTarget();
+$('walkBtn').addEventListener('click',function(){rearm();var wm=MISSIONS[missionIdx];
+ if(wm&&wm.type==='find'){speak(wm.say);orbs.forEach(function(o){o.hop=1});if(findRow)findRow.look=1;chime([523,659]);coachSeen.orb=0;return}
+ var t=missionTarget();
  if(t){autoWalk=true;walkTarget={x:t.x,z:t.z};chime([523,659])}});
 var joyEl=$('joy'),knob=$('joyKnob'),joyId=null;
 function joyMove(e){var r=joyEl.getBoundingClientRect();
@@ -1601,7 +1603,7 @@ renderer.domElement.addEventListener('pointerup',function(e){
   var ndc=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
   var rc=new THREE.Raycaster();rc.setFromCamera(ndc,camera);
   var oh=null;orbs.forEach(function(o){if(!oh&&!o.taken&&rc.intersectObject(o.g,true).length)oh=o});
-  if(oh){walkTarget={x:oh.x,z:oh.z};autoWalk=false;return}
+  if(oh){walkTarget={x:oh.x,z:oh.z,orb:oh};autoWalk=false;return}
   if(window.worldTap&&worldTap(rc))return;
   var hit=rc.intersectObject(ground);
   if(hit.length)walkTarget={x:hit[0].point.x,z:hit[0].point.z}}});
@@ -1713,6 +1715,8 @@ function animate(){requestAnimationFrame(animate);
  orbs.forEach(function(o,i){if(o.taken)return;
   o.g.position.y=o.baseY+Math.sin(elapsed*1.7+i*1.3)*.26;
   o.g.rotation.y=Math.atan2(camera.position.x-o.x,camera.position.z-o.z)+Math.sin(elapsed*1.3+i)*.16;
+  if(o.hop>0){o.hop-=dt*.8;o.g.position.y+=Math.abs(Math.sin(o.hop*9.4))*1.5}
+  var rm=MISSIONS[missionIdx];if(rm&&rm.run&&playing){var ra=elapsed*.9+i*2.1;o.x=o.hx+Math.cos(ra)*1.5;o.z=o.hz+Math.sin(ra)*2.4;o.g.position.x=o.x;o.g.position.z=o.z}
   if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(elapsed*40)*.18}});
  if(marker.visible){mRing.rotation.z+=dt*1.6;
   mCone.position.y=5.4+Math.sin(elapsed*2.2)*.4;
@@ -1736,12 +1740,13 @@ function animate(){requestAnimationFrame(animate);
    if(at)walkTarget={x:at.x,z:at.z};else autoWalk=false}
   if(ix||iy){walkTarget=null;autoWalk=false;var l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
    mx=f.x*iy+r.x*ix;mz=f.z*iy+r.z*ix}
-  else if(walkTarget){var dx=walkTarget.x-playerPos.x,dz=walkTarget.z-playerPos.z;
+  else if(walkTarget){if(walkTarget.orb){walkTarget.x=walkTarget.orb.x;walkTarget.z=walkTarget.orb.z;if(walkTarget.orb.taken)walkTarget.orb=null}
+   var dx=walkTarget.x-playerPos.x,dz=walkTarget.z-playerPos.z;
    var d=Math.hypot(dx,dz);
    if(d<.5)walkTarget=null;else{mx=dx/d;mz=dz/d}}
   moving=!!(mx||mz);
   if(moving&&!uiBlocked()){
-   var speed=autoWalk?11.5:7.6;
+   var speed=autoWalk||walkTarget?11.5:8.4;
    playerPos.x+=mx*speed*dt;playerPos.z+=mz*speed*dt;
    var targetAngle=Math.atan2(mx,mz);
    var da=targetAngle-playerAngle;
@@ -1818,7 +1823,7 @@ function animate(){requestAnimationFrame(animate);
   if(walkTarget&&moving&&dragId===null){var cy=playerAngle+Math.PI-camYaw;
    while(cy>Math.PI)cy-=Math.PI*2;while(cy<-Math.PI)cy+=Math.PI*2;camYaw+=cy*Math.min(1,dt*1.6)}
   /* הגענו: מסתובבים אל האותיות כדי שהילד יראה את כולן ויבחר */
-  if(findRow&&findRow.look&&!uiBlocked()&&Math.hypot(playerPos.x-findRow.x,playerPos.z-findRow.z)<4){
+  if(findRow&&findRow.look&&!uiBlocked()&&!walkTarget&&!joyVec.x&&!joyVec.y){
    if(dragId!==null)findRow.look=0;var ly=Math.atan2(playerPos.x-findRow.cx,playerPos.z-findRow.cz)-camYaw;
    while(ly>Math.PI)ly-=Math.PI*2;while(ly<-Math.PI)ly+=Math.PI*2;camYaw+=ly*Math.min(1,dt*4);
    if(!moving){var lp=camYaw+Math.PI-playerAngle;while(lp>Math.PI)lp-=Math.PI*2;while(lp<-Math.PI)lp+=Math.PI*2;playerAngle+=lp*Math.min(1,dt*6)}
