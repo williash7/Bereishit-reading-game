@@ -66,12 +66,12 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
 .tile{background:linear-gradient(180deg,#ffffff,#fff0cf);border:3px solid #17324a;border-radius:20px;padding:2px 2px 8px;text-align:center;box-shadow:0 7px 0 #d9c9a8,0 10px 18px rgba(23,50,74,.22);min-height:138px;display:flex;align-items:center;justify-content:center}
 .tile.pair{background:#fff7d6}
 .tile:active{transform:translateY(3px);box-shadow:0 1px 0 #17324a}
-.tile .L{font-family:"Frank Ruhl Libre","Heebo",serif;font-size:82px;font-weight:700;line-height:1.55;color:#17324a;text-shadow:0 2px 0 #ffe08a,0 4px 0 #e8bc55,0 6px 9px rgba(23,50,74,.28)}
+.tile .L{font-family:"Frank Ruhl Libre","Heebo",serif;font-size:92px;font-weight:700;line-height:1.55;color:#17324a;text-shadow:0 2px 0 #ffe08a,0 4px 0 #e8bc55,0 6px 9px rgba(23,50,74,.28)}
 
 .tile .L.word{font-size:56px}
 .tile.hit{background:#ffd75e;outline:4px solid #2e9e5b;outline-offset:-4px}
 .opts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:18px 0}
-.opt{background:#fff;border:3px solid #17324a;border-radius:20px;padding:8px 26px 16px;font-family:"Frank Ruhl Libre","Heebo",serif;font-size:clamp(52px,12vw,76px);font-weight:700;line-height:1.5;box-shadow:0 5px 0 #17324a;min-width:128px;color:#17324a}
+.opt{background:#fff;border:3px solid #17324a;border-radius:20px;padding:8px 26px 16px;font-family:"Frank Ruhl Libre","Heebo",serif;font-size:clamp(60px,14vw,88px);font-weight:700;line-height:1.5;box-shadow:0 5px 0 #17324a;min-width:128px;color:#17324a}
 .opt.good{background:#b9ecc6}.opt.bad{background:#ffd2cc}.opt.hint{outline:5px solid #ffd75e;outline-offset:2px}
 .listen{background:#2e7fc2;color:#fff;border:3px solid #17324a;border-radius:999px;font-size:22px;font-weight:900;padding:14px 30px;box-shadow:0 5px 0 #17324a}
 .feedback{text-align:center;font-size:34px;font-weight:900;min-height:44px;margin:10px 0 0;letter-spacing:4px}
@@ -109,7 +109,6 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
 .overlay{padding-top:88px}
 .menuTop{display:flex;gap:14px;align-items:center}
 .menuTop h1{margin:0}
-#menuSummary{font-weight:900;color:#48657d;font-size:22px;margin-top:2px}
 #menuTitle{font-family:"Frank Ruhl Libre","Heebo",serif;font-size:64px;font-weight:700;line-height:1.4;color:#17324a;}
 .menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .menuGrid .ic{font-size:48px;display:block;line-height:1.2}
@@ -164,18 +163,16 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
  .menuGrid button{min-height:66px;font-size:18px;border-radius:16px;padding:4px}
  .menuGrid .ic{font-size:30px;line-height:1.1}
  #menuTitle{font-size:40px;line-height:1.25}
- #menuSummary{font-size:17px}
  #menuAvatar svg{width:50px;height:50px}
  .menuGrid{gap:8px;margin-top:8px}
  #menuParentBtn{min-height:42px;margin-top:8px}
  .menuGrid .wide{min-height:60px;font-size:24px}
- #menuSummary{font-size:15px}
  .board{grid-template-columns:repeat(3,1fr);gap:10px}
  .tile{min-height:124px}
- .tile .L{font-size:68px}
+ .tile .L{font-size:76px}
  .tile .L.word{font-size:46px}
  .opts{gap:8px}
- .opt{flex:1 1 28%;min-width:0;padding:12px 4px;font-size:38px}
+ .opt{flex:1 1 28%;min-width:0;padding:10px 2px;font-size:47px}
  .shop{grid-template-columns:1fr 1fr;gap:10px}
  .item{padding:10px 8px}.item .nm{font-size:19px}
  .choose{grid-template-columns:repeat(3,1fr);gap:10px}
@@ -214,7 +211,6 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
  .menuGrid .ic{font-size:34px}
  .menuGrid .wide{grid-column:1/-1;min-height:56px;font-size:23px}
  #menuParentBtn{min-height:44px;margin-top:8px;font-size:15px}
- #menuSummary{font-size:14px}
  .board{grid-template-columns:repeat(7,1fr);gap:8px}
  .tile{min-height:96px}
  .tile .L{font-size:54px}
@@ -234,11 +230,24 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
  #menuParentBtn{min-height:40px}
  #menuAvatar svg{width:48px;height:48px}
 }
+/* ===== סרטון פתיחה ===== */
+#ov-intro{position:fixed;inset:0;z-index:95;display:none}
+#ov-intro.on{display:block}
+#introTitle{position:absolute;inset-inline:0;top:11%;text-align:center;font-family:"Frank Ruhl Libre","Heebo",serif;font-size:clamp(46px,11vw,88px);font-weight:700;line-height:1.35;color:#17324a;text-shadow:0 3px 0 #ffe08a,0 8px 22px rgba(255,253,244,.85);opacity:0;pointer-events:none}
+#skipBtn{position:absolute;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));inset-inline-end:22px;width:86px;height:86px;border-radius:50%;background:#ffd75e;border:4px solid #17324a;box-shadow:0 6px 0 #17324a;font-size:38px;line-height:1;padding:0}
+#skipBtn:active{transform:translateY(3px);box-shadow:0 3px 0 #17324a}
+/* ===== אלף המדריך: מצביע ומראה איפה ללחוץ ===== */
+#guide{position:fixed;z-index:97;display:none;pointer-events:none;text-align:center;width:92px}
+#guide.on{display:block;animation:guideBob 1s ease-in-out infinite}
+#guide .gArrow{font-size:34px;line-height:1;display:block;filter:drop-shadow(0 2px 0 #17324a)}
+@keyframes guideBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@media(prefers-reduced-motion:reduce){#guide.on{animation:none}.guideGlow{animation:none!important}}
+.guideGlow{outline:6px solid #ffd75e!important;outline-offset:3px;animation:guidePulse .9s ease-in-out infinite;position:relative;z-index:5}
+@keyframes guidePulse{50%{outline-color:#2e9e5b;outline-offset:7px}}
 @media(max-height:500px) and (orientation:landscape){
  .overlay{padding-top:64px}
  #ov-panel .card,#ov-menu .card{min-height:calc(100dvh - 72px)}
  #ov-menu .note{display:none}
- #menuSummary{display:none}
  #menuAvatar svg{width:40px;height:40px}
  .menuTop h1{font-size:24px}
  .menuGrid{gap:7px;margin-top:6px}
@@ -266,6 +275,10 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
 <div id="prompt"><button id="promptBtn"></button></div>
 <div id="joy"><div id="joyKnob">✥</div></div>
 
+<div id="ov-intro"><div id="introTitle">בְּרֵאשִׁית</div><button id="skipBtn" aria-label="דילוג">⏭️</button></div>
+<div id="guide"><span id="guideAvatar"></span><span class="gArrow">👇</span></div>
+<script>window.__introFallback=setTimeout(function(){var i=document.getElementById('ov-intro');if(i)i.classList.remove('on');var m=document.getElementById('ov-menu');if(m)m.classList.add('on')},12000);</script>
+
 <div class="overlay dim" id="ov-parent"><div class="card">
  <div class="panelNav"><button class="back homeNav" data-act="menu">🏠</button></div>
  <h1>בְּרֵאשִׁית — בונים עולם בקריאה</h1>
@@ -276,7 +289,7 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
   <fieldset><legend>נקודת פתיחה</legend><div class="seg" id="seg-start">
     <button data-v="letters">מהאותיות</button><button data-v="points" class="sel">מהנקודות</button></div></fieldset>
   <fieldset><legend>הגייה</legend><div class="seg" id="seg-pron">
-    <button data-v="chabad" class="sel">אשכנזית־חב״דית · אָ = אוֹ</button><button data-v="standard">הגייה נוספת · אָ = אַ</button></div>
+    <button data-v="chabad" class="sel">אשכנזית־חב״דית</button><button data-v="standard">הגייה נוספת</button></div>
     <button class="back" style="margin-top:10px" data-act="speakExample">🔊 בָּרָא</button></fieldset>
   <fieldset><legend>קול ההדרכה והקריאה</legend>
     <select id="voiceSel"><option value="">הקול של המכשיר</option></select>
@@ -292,10 +305,9 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
 </div></div>
 
 
-<div class="overlay on" id="ov-menu"><div class="card">
+<div class="overlay" id="ov-menu"><div class="card">
  <div class="menuTop"><span id="menuAvatar"></span><div>
-  <h1 id="menuTitle">אָ = אוֹ</h1>
-  <div id="menuSummary"></div>
+  <h1 id="menuTitle">בְּרֵאשִׁית</h1>
  </div></div>
  <div class="menuGrid">
   <button class="wide" id="continueBtn" data-act="continue"><span class="ic">▶️</span> שחק</button>
@@ -437,7 +449,7 @@ $('restBtn').addEventListener('pointerdown',function(){restHold=setTimeout(funct
  $('ov-rest').classList.remove('on');restShown=false;playStart=Date.now()},1200)});
 ['pointerup','pointerleave'].forEach(function(ev){
  $('restBtn').addEventListener(ev,function(){clearTimeout(restHold)})});
-function speak(text){try{var u=new SpeechSynthesisUtterance(text);u.lang='he-IL';u.rate=.72;u.pitch=pitch;
+function speak(text,rate){try{var u=new SpeechSynthesisUtterance(text);u.lang='he-IL';u.rate=rate||.72;u.pitch=pitch;
  var vs=speechSynthesis.getVoices(),sel=$('voiceSel').value;
  var v=vs.filter(function(x){return x.name===sel})[0]||vs.filter(function(x){return /^he/.test(x.lang)})[0];
  if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -473,7 +485,7 @@ document.querySelectorAll('[data-avatar]').forEach(function(el){el.innerHTML=ava
 var SYL=[['אָ','אוֹ'],['בָּ','בּוֹ',1],['בָ','ווֹ',1],['גָ','גוֹ'],['דָ','דוֹ'],
 ['הָ','הוֹ'],['וָ','ווֹ'],['זָ','זוֹ'],['חָ','חוֹ'],['טָ','טוֹ'],['יָ','יוֹ'],
 ['כָּ','כּוֹ',1],['כָ','כוֹ',1],['לָךְ','לוֹךְ',2],['לָ','לוֹ'],['מָ','מוֹ'],['שָׁם','שׁוֹם',2],
-['נָ','נוֹ'],['גָּן','גּוֹן',2],['סָ','סוֹ'],['עָ','עוֹ'],
+['נָ','נוֹ'],['מָן','מוֹן',2],['סָ','סוֹ'],['עָ','עוֹ'],
 ['פָּ','פּוֹ',1],['פָ','פוֹ',1],['סָף','סוֹף',2],['צָ','צוֹ'],['עָץ','עוֹץ',2],
 ['קָ','קוֹ'],['רָ','רוֹ'],['שָׁ','שׁוֹ',1],['שָׂ','סוֹ',1],['תָּ','תּוֹ',1],['תָ','סוֹ',1]];
 var LETTERS=[['א','אָלֶף'],['בּ','בֵּית'],['ב','בֵית'],['ג','גִּימֶל'],['ד','דָּלֶת'],
@@ -484,10 +496,10 @@ var LETTERS=[['א','אָלֶף'],['בּ','בֵּית'],['ב','בֵית'],['ג','
 ['ק','קוֹף'],['ר','רֵישׁ'],['שׁ','שִׁין'],['שׂ','שִׂין'],['תּ','תָּו'],['ת','תָו']];
 function phon(s){return pron==='chabad'?s[1]:s[0]}
 var NIKUD=[
- {word:'אָבָא',opts:['אָבָא','אַבָא','אָבַא'],audio:{chabad:'אוֹבוֹ',standard:'אָבָא'}},
- {word:'סָבָא',opts:['סַבָא','סָבָא','סָבַא'],audio:{chabad:'סוֹבוֹ',standard:'סָבָא'}},
+ {word:'אַבָּא',opts:['אַבָּא','אָבָּא','אַבַּא'],audio:{chabad:'אַבּוֹ',standard:'אַבָּא'}},
+ {word:'סַבָּא',opts:['סָבָּא','סַבָּא','סַבַּא'],audio:{chabad:'סַבּוֹ',standard:'סַבָּא'}},
  {word:'בָּרָא',opts:['בָּרַא','בַּרָא','בָּרָא'],audio:{chabad:'בּוֹרוֹ',standard:'בָּרָא'}},
- {word:'שָׁבָת',opts:['שָׁבָת','שַׁבָת','שָׁבַת'],audio:{chabad:'שׁוֹבוֹס',standard:'שַׁבָּת'}}];
+ {word:'שַׁבָּת',opts:['שַׁבָּת','שָׁבָּת','שַׁבַּת'],audio:{chabad:'שַׁבּוֹס',standard:'שַׁבָּת'}}];
 var VERSE=[
  {w:'בְּרֵאשִׁית',k:false,a:{chabad:'בְּרֵיישִׁיס',standard:'בְּרֵאשִׁית'}},
  {w:'בָּרָא',k:true,a:{chabad:'בּוֹרוֹ',standard:'בָּרָא'}},
@@ -982,7 +994,7 @@ function buildMissions(){
     short:'👂',say:'שִׁמְעוּ וּבַחֲרוּ!',open:openListen})});
  }
  MISSIONS.push({key:'kamatz',type:'go',x:stationPos.x,z:stationPos.z-4.5,r:4.2,
-  short:'אָ',say:'אָ! '+(pron==='chabad'?'אוֹ':'אַ')+'!',open:openKamatz});
+  short:'אָ',say:'לְכוּ אֶל הַתַּחֲנָה!',open:openKamatz});
  SYL.forEach(function(x,i){
   find('findB'+i,x[0],pron==='chabad'?x[1]:x[0]);
   if(i===6)MISSIONS.push({key:'listen',type:'go',x:26,z:9,r:4.6,short:'👂',
@@ -992,7 +1004,7 @@ function buildMissions(){
   if(i===20)MISSIONS.push({key:'listen',type:'go',x:26,z:9,r:4.6,short:'👂',
    say:'שִׁמְעוּ וּבַחֲרוּ!',open:openListen})});
  MISSIONS.push({key:'verse',type:'go',x:versePos.x,z:versePos.z+3.4,r:4.2,
-  short:'בָּרָא',say:pron==='chabad'?'בּוֹרוֹ!':'בָּרָא!',open:openVerse});
+  short:'בָּרָא',say:'לְכוּ אֶל הַמִּלָּה!',open:openVerse});
  MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
   short:'🛒',say:'קְנוּ בַּחֲנוּת!',open:openShop});
 }
@@ -1015,7 +1027,7 @@ function startMission(i){missionIdx=i;var m=MISSIONS[i];
   $('missionDist').textContent='';
   say('🎉 אָ 🎉','חוֹתֶמֶת עַל שַׁעַר הַקָּמַץ!',8000);
   confetti();chime([523,659,784,1046]);return}
- $('missionText').textContent=m.short;
+ $('missionText').textContent=m.short;$('walkBtn').classList.add('guideGlow');guideWaveUntil=elapsed+2.2;
  $('missionDist').textContent='';
  marker.visible=true;
  if((m.type==='collect'||m.type==='find')&&renderer)spawnOrbs(m.items);
@@ -1025,10 +1037,10 @@ function completeMission(key,coinsGain){if(MISSIONS[missionIdx]&&MISSIONS[missio
   if(coinsGain&&!rewarded[key]){rewarded[key]=true;earn(coinsGain)}
   confetti();startMission(missionIdx+1)}}
 var nearInteract=null;
-function openPanel(html,ret){autoWalk=false;walkTarget=null;panelReturn=ret||'world';
+function openPanel(html,ret){hideGuide();autoWalk=false;walkTarget=null;panelReturn=ret||'world';
  menuOpen=false;$('ov-menu').classList.remove('on');
  $('panelCard').innerHTML=html;$('ov-panel').classList.add('on');panelOpen=true}
-function closePanel(){$('ov-panel').classList.remove('on');panelOpen=false;
+function closePanel(){hideGuide();$('ov-panel').classList.remove('on');panelOpen=false;
  if(panelReturn==='menu')showMenu();else if(started)resumeWorld()}
 
 function panelHead(title){return '<div class="panelNav"><button class="back" data-act="closePanel" aria-label="חזרה">▶</button>'+
@@ -1040,12 +1052,12 @@ var boardTapped={};
 
 var boardTapped={};
 function openKamatz(ret){boardTapped={};
- openPanel(panelHead('לוּחַ הַקָּמַץ אָ')+
+ openPanel(panelHead('אָ')+
   '<div class="board">'+SYL.map(function(x,i){
    return '<button class="tile'+(x[2]===1?' pair':'')+'" id="tile'+i+'" data-act="tapSyl" data-arg="'+i+'" aria-label="'+x[0]+'"><span class="L'+(x[2]===2?' word':'')+'">'+x[0]+'</span></button>'}).join('')+'</div>'+
   '<p class="feedback" id="boardFb">☆☆☆☆☆☆</p>'+
   '<button class="doneBtn" id="boardDone" disabled data-act="finishKamatz">▶ ⭐</button>',ret);
- speak(pron==='chabad'?'אָ, אוֹ!':'אָ, אַ!')}
+ guideTo('#tile0','לִחְצוּ עַל אָ!')}
 
 
 function tapSyl(i){speak(phon(SYL[i]));$('tile'+i).classList.add('hit');boardTapped[i]=1;learnedSyl[i]=1;
@@ -1066,7 +1078,7 @@ function openListen(){listenRound=0;
  openPanel(panelHead('👂')+
   '<div class="center"><button class="listen" data-act="playListen">🔊</button></div>'+
   '<div class="opts" id="listenOpts"></div><p class="feedback" id="listenFb"></p><p class="progress" id="listenProg"></p>');
- newListen();setTimeout(playListen,450)}
+ newListen();guideTo('#panelCard .listen','הַקְשִׁיבוּ, וּבַחֲרוּ!');setTimeout(playListen,2000)}
 
 
 
@@ -1109,7 +1121,7 @@ function openNikud(){nikudIdx=0;
  openPanel(panelHead('🎯')+
   '<div class="center"><button class="listen" data-act="playNikud">🔊</button></div>'+
   '<div class="opts" id="nikudOpts"></div><p class="feedback" id="nikudFb"></p><p class="progress" id="nikudProg"></p>');
- newNikud();setTimeout(playNikud,450)}
+ newNikud();guideTo('#panelCard .listen','הַקְשִׁיבוּ, וּבַחֲרוּ!');setTimeout(playNikud,2000)}
 
 
 function newNikud(){nikudTries=0;var q=NIKUD[nikudIdx];
@@ -1134,11 +1146,11 @@ function answerNikud(btn){var q=NIKUD[nikudIdx];
   playNikud()}}
 
 function openVerse(){
- openPanel(panelHead('אָ = אוֹ')+
+ openPanel(panelHead('📖')+
   '<button class="verse" data-act="tapVerse">בָּרָא</button>'+
   '<p class="center" style="margin-top:16px"><button class="listen" data-act="speakVerse">🔊</button></p>'+
   '<p class="feedback" id="verseFb"></p>');
- speak(pron==='chabad'?'בּוֹרוֹ!':'בָּרָא!')}
+ guideTo('#panelCard .verse','לִחְצוּ עַל הַמִּלָּה!')}
 function versePhonetic(){return VERSE.map(function(v){return v.a[pron]}).join(' ')}
 function tapVerse(){speak(pron==='chabad'?'בּוֹרוֹ':'בָּרָא');
  $('verseFb').textContent='⭐';chime([523,659,784]);
@@ -1154,7 +1166,7 @@ function openShop(ret){shopCat='all';
   [['all','✨'],['home','🏠'],['yard','🌳'],['street','🛣️'],['mitzvah','🕯️']].map(function(f){
    return '<button data-c="'+f[0]+'" class="'+(f[0]==='all'?'sel':'')+'" data-act="setShopCat" data-arg="'+f[0]+'">'+f[1]+'</button>'}).join('')+
   '</div><div class="shop" id="shopGrid"></div><p class="feedback" id="shopFb"></p>',ret);
- renderShop();speak('חֲנוּת!')}
+ renderShop();guideTo('#shopGrid .item','בַּחֲרוּ בַּיִת!')}
 
 function setShopCat(c,btn){shopCat=c;
  [].forEach.call($('shopFilters').children,function(b){b.classList.remove('sel')});
@@ -1187,13 +1199,10 @@ function buy(id){var it=SHOP.filter(function(s){return s.id===id})[0];
 /* ===== תפריט ראשי ===== */
 
 function updateMenu(){
- $('menuTitle').textContent=pron==='chabad'?'אָ = אוֹ':'אָ = אַ';
  $('continueBtn').innerHTML='<span class="ic">▶️</span> '+(started?'המשך':'שחק');
- var total=MISSIONS.length||6,doneN=Math.max(0,Math.min(missionIdx,total));
- $('menuSummary').textContent='🪙 '+coins+' · ⭐ '+doneN+'/'+total+(owned.length?' · 🏠 '+owned.length:'');
  $('menuAvatar').innerHTML=avatarSVG(friendKind,62)}
 
-function showMenu(){menuOpen=true;panelOpen=false;autoWalk=false;walkTarget=null;
+function showMenu(){hideGuide();menuOpen=true;panelOpen=false;autoWalk=false;walkTarget=null;
  joyVec.x=0;joyVec.y=0;
  $('ov-panel').classList.remove('on');$('ov-parent').classList.remove('on');$('ov-friend').classList.remove('on');
  $('hud').style.display='none';$('joy').style.display='none';
@@ -1216,7 +1225,7 @@ function continueGame(){
  if(shabbatLocked(new Date())){showRest(true);return}
  if(restShown)return;
  if(!started){menuOpen=false;$('ov-menu').classList.remove('on');$('ov-friend').classList.add('on');
-  chime([523,659]);speak('מִי הַחָבֵר?');return}
+  chime([523,659]);guideTo('#ov-friend .choose','מִי הַחָבֵר?');return}
  resumeWorld();
  var m=MISSIONS[missionIdx];
  say(m?m.short:'⭐ אָ ⭐',m?m.say:'יָפֶה מְאֹד!',6000)}
@@ -1240,7 +1249,7 @@ function changeFriend(){
  if(restShown)return;
  menuOpen=false;panelOpen=false;
  $('ov-menu').classList.remove('on');$('ov-panel').classList.remove('on');
- $('ov-friend').classList.add('on');speak('מִי הַחָבֵר?')}
+ $('ov-friend').classList.add('on');guideTo('#ov-friend .choose','מִי הַחָבֵר?')}
 function openParent(){menuOpen=false;panelOpen=false;
  $('ov-menu').classList.remove('on');$('ov-panel').classList.remove('on');
  $('parentStartBtn').textContent=started?'▶ המשך':'▶ מתחילים';
@@ -1253,7 +1262,7 @@ function openLetters(ret){letterTapped={};
    return '<button class="tile" id="ltile'+i+'" data-act="tapLetter" data-arg="'+i+'" aria-label="'+l[1]+'"><span class="L">'+l[0]+'</span></button>'}).join('')+'</div>'+
   '<p class="feedback" id="letterFb">☆☆☆☆☆☆</p>'+
   '<button class="doneBtn" id="letterDone" disabled data-act="closePanel">▶ ⭐</button>',ret);
- speak('אוֹתִיּוֹת!')}
+ guideTo('#ltile0','לִחְצוּ עַל הָאוֹתִיּוֹת!')}
 function tapLetter(i){speak(LETTERS[i][1]);$('ltile'+i).classList.add('hit');letterTapped[i]=1;
  if(collected.indexOf(LETTERS[i][0])<0)collected.push(LETTERS[i][0]);
  var n=Math.min(6,Object.keys(letterTapped).length),st='';
@@ -1264,7 +1273,7 @@ function startStage(v){
  if(shabbatLocked(new Date())){showRest(true);return}
  if(restShown)return;
  startAt=v;syncSeg('seg-start',v);
- speak(v==='letters'?'אוֹתִיּוֹת!':'נְקֻדּוֹת! אָ, '+(pron==='chabad'?'אוֹ':'אַ')+'!');
+ speak(v==='letters'?'אוֹתִיּוֹת!':'נְקֻדּוֹת!');
  if(!started){continueGame();return}
  buildMissions();missionIdx=0;
  if(renderer&&friendKind==='alef'&&friend){scene.remove(friend);friend=makeAlef();friend.position.copy(friendPos)}
@@ -1279,7 +1288,7 @@ function openGates(){
     ?'<button class="gate open" data-act="kamatz" data-arg="menu" aria-label="'+g[0]+'"><span class="ex">'+g[1]+'</span>▶</button>'
     :'<button class="gate locked" data-act="lockedGate" data-arg="'+g[0]+'" aria-label="'+g[0]+'"><span class="ex">'+g[1]+'</span>🔒</button>'
   }).join('')+'</div><p class="feedback" id="gateFb"></p>','menu');
- speak('מַפָּה!')}
+ guideTo('#panelCard .bigChoice','בַּחֲרוּ!')}
 
 
 function lockedGate(name){$('gateFb').textContent='🔒';speak('עוֹד נָעוּל!')}
@@ -1298,7 +1307,7 @@ function openCollection(){
    :'<p class="feedback">☆</p>')+
   (houses.length?'<div class="chips">'+houses.map(function(h){return '<span class="chip">'+h.emoji+' '+h.letter+'</span>'}).join('')+'</div>':'')+
   '<button class="doneBtn" data-act="shop" data-arg="menu">🛒</button>','menu');
- speak('אֹסֶף!')}
+ guideTo('#panelCard .doneBtn','לַחֲנוּת!')}
 
 
 function openMissions(){
@@ -1311,7 +1320,7 @@ function openMissions(){
    var cls=i<missionIdx?' done':(i===Math.max(missionIdx,0)?' cur':'');
    return '<div class="mrow'+cls+'"><span class="st">'+st+'</span><span class="mic">'+(icons[m.key]||m.short.replace('🔍 ',''))+'</span></div>'}).join('')+'</div>'+
   '<button class="doneBtn" data-act="goMission">'+(started?'👣 ▶':'▶️')+'</button>','menu');
- speak('מְשִׂימוֹת!')}
+ guideTo('#panelCard .doneBtn','לִחְצוּ, וְנֵלֵךְ!')}
 
 function goMission(){if(!renderer){openKamatz('menu');return}
  if(!started){continueGame();return}
@@ -1330,9 +1339,7 @@ function openVoiceSettings(){
  var voiceOpts='';[].forEach.call($('voiceSel').options,function(o){
   voiceOpts+='<option value="'+o.value.replace(/"/g,'&quot;')+'"'+(o.value===$('voiceSel').value?' selected':'')+'>'+o.textContent+'</option>'});
  openPanel(panelHead('🔊')+
-  '<button class="bigChoice'+(pron==='chabad'?' sel':'')+'" data-pron="chabad" data-act="setPron" data-arg="chabad">אָ = אוֹ</button>'+
-  '<button class="bigChoice'+(pron==='standard'?' sel':'')+'" data-pron="standard" data-act="setPron" data-arg="standard">אָ = אַ</button>'+
-  '<select id="voiceSel2" style="margin-top:16px">'+voiceOpts+'</select>'+
+  '<select id="voiceSel2">'+voiceOpts+'</select>'+
   '<button class="bigChoice'+(pitch===1.25?' sel':'')+'" data-pitch="1.25" data-act="setPitch" data-arg="1.25">🔊 🐣</button>'+
   '<button class="bigChoice'+(pitch===1?' sel':'')+'" data-pitch="1" data-act="setPitch" data-arg="1">🔊 🙂</button>'+
   '<button class="bigChoice'+(pitch===0.85?' sel':'')+'" data-pitch="0.85" data-act="setPitch" data-arg="0.85">🔊 🦁</button>','menu');
@@ -1346,7 +1353,7 @@ $('menuParentBtn').addEventListener('click',function(){
  if(Date.now()-parentOpenedAt>600)speak('הוֹרֶה!')});
 
 function startGame(){if(shabbatLocked(new Date())){$('ov-parent').classList.remove('on');showRest(true);return}
- if(!renderer){$('ov-parent').classList.remove('on');$('ov-friend').classList.add('on');speak('מִי הַחָבֵר?');return}
+ if(!renderer){$('ov-parent').classList.remove('on');$('ov-friend').classList.add('on');guideTo('#ov-friend .choose','מִי הַחָבֵר?');return}
  $('ov-parent').classList.remove('on');
  if(started){
   if(playerGender!==gender&&player){scene.remove(player);
@@ -1358,8 +1365,8 @@ function startGame(){if(shabbatLocked(new Date())){$('ov-parent').classList.remo
    if(mi>=0&&mi<MISSIONS.length)startMission(mi);else updateStars()}
   resumeWorld();return}
  $('ov-friend').classList.add('on');
- chime([523,659]);speak('מִי הַחָבֵר?')}
-function pickFriend(f){friendKind=f;$('ov-friend').classList.remove('on');
+ chime([523,659]);guideTo('#ov-friend .choose','מִי הַחָבֵר?')}
+function pickFriend(f){hideGuide();friendKind=f;$('ov-friend').classList.remove('on');
  speak(f==='boy'?'חָבֵר!':f==='girl'?'חֲבֵרָה!':'אָלֶף!');
  if(!renderer){started=true;playing=true;buildMissions();missionIdx=0;updateMenu();openKamatz('menu');return}
  var first=!started;
@@ -1375,8 +1382,7 @@ function pickFriend(f){friendKind=f;$('ov-friend').classList.remove('on');
  if(pendingPlace){var pp=pendingPlace;pendingPlace=null;
   playerPos.set(pp.x,0,pp.z);playerAngle=pp.angle;camYaw=pp.angle+Math.PI;
   friendPos.set(pp.x+2.2,0,pp.z+1.4);say(pp.msg,pp.speakText,8000);return}
- if(first)say('שָׁלוֹם! אָ = '+(pron==='chabad'?'אוֹ':'אַ'),
-     'שָׁלוֹם! אָ, '+(pron==='chabad'?'אוֹ':'אַ')+'!',7000);
+ if(first)say('שָׁלוֹם! 🌟','שָׁלוֹם!',5000);
  else say('שָׁלוֹם! 🌟','שָׁלוֹם!',5000)}
 var holdT=null;
 $('parentBtn').addEventListener('pointerdown',function(){holdT=setTimeout(openParent,900)});
@@ -1384,7 +1390,7 @@ $('parentBtn').addEventListener('pointerdown',function(){holdT=setTimeout(openPa
  $('parentBtn').addEventListener(ev,function(){clearTimeout(holdT)})});
 $('promptBtn').addEventListener('click',function(){if(nearInteract)nearInteract.open()});
 var joyVec={x:0,y:0},keys={},camYaw=0,walkTarget=null,autoWalk=false;
-$('walkBtn').addEventListener('click',function(){var t=missionTarget();
+$('walkBtn').addEventListener('click',function(){$('walkBtn').classList.remove('guideGlow');var t=missionTarget();
  if(t){autoWalk=true;walkTarget={x:t.x,z:t.z};chime([523,659])}});
 var joyEl=$('joy'),knob=$('joyKnob'),joyId=null;
 function joyMove(e){var r=joyEl.getBoundingClientRect();
@@ -1413,11 +1419,117 @@ renderer.domElement.addEventListener('pointerup',function(e){
   var rc=new THREE.Raycaster();rc.setFromCamera(ndc,camera);
   var hit=rc.intersectObject(ground);
   if(hit.length)walkTarget={x:hit[0].point.x,z:hit[0].point.z}}});
+
+/* ===== אלף המדריך + סרטון פתיחה ===== */
+var guidedEl=null,guidedPlay=false,guideWaveUntil=0;
+function hideGuide(){if(guidedEl)guidedEl.classList.remove('guideGlow');guidedEl=null;
+ $('guide').classList.remove('on')}
+function positionGuide(){if(!guidedEl)return;var r=guidedEl.getBoundingClientRect(),g=$('guide');
+ var left=Math.max(4,Math.min(innerWidth-96,r.left+r.width/2-46));
+ var top=r.top-122,arrow='👇';
+ if(top<4){top=r.bottom+8;arrow='👆'}
+ g.style.left=left+'px';g.style.top=top+'px';
+ g.querySelector('.gArrow').textContent=arrow}
+function guideTo(sel,text){var el=document.querySelector(sel);if(!el)return;
+ hideGuide();guidedEl=el;el.classList.add('guideGlow');
+ $('guideAvatar').innerHTML=avatarSVG('alef',72);
+ $('guide').classList.add('on');positionGuide();
+ requestAnimationFrame(positionGuide);
+ if(text)speak(text,.92)}
+document.addEventListener('click',function(e){
+ if(guidedEl&&guidedEl.contains(e.target))hideGuide()});
+document.addEventListener('scroll',positionGuide,true);
+addEventListener('resize',positionGuide);
+
+var introOn=false,introT=0,introLetters=[],introLines=[];
+var INTRO_DUR=9.8;
+function ss(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function lerp(a,b,p){return a+(b-a)*p}
+var CAM_KEYS=[
+ [0,   30,7,60,  -8,6,-16],
+ [2.8, 16,8,63,   0,4,40],
+ [4.6, 10.5,5,27, 0,2.6,27],
+ [7.2, 12,9,36,   0,3,8],
+ [9.8,  0,16,40,  0,3,-4]];
+var fogDawn=new THREE.Color(0xf6c9a8),fogDay=new THREE.Color(0xd8f2fb);
+function startIntro(){
+ if(shabbatLocked(new Date())){clearTimeout(window.__introFallback);showRest(true);return}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){endIntroMenu();return}
+ introOn=true;introT=0;menuOpen=false;
+ $('ov-intro').classList.add('on');$('homeBtn').style.display='none';
+ if(!player){player=makeChild(gender,0x2e7fc2,0x2b3a67);playerGender=gender}
+ if(!friend)friend=makeAlef();
+ player.position.set(-1.7,0,32.5);player.rotation.y=0;
+ friend.position.set(1.9,0,32.5);friend.rotation.y=0;
+ trainAngle=Math.PI/2-1.25;
+ var spots=[['אָ',-8,20],['בָּ',8,20],['בָ',-6,12],['גָ',6,12],['דָ',0,24],['הָ',-10,15],['וָ',10,15]];
+ introLetters=spots.map(function(p,i){
+  var g=makeLetter3D(p[0],letterColor(p[0]),2.2);
+  g.position.set(p[1],.6,p[2]);scene.add(g);
+  return{g:g,ph:i*1.1}});
+ introLines=[
+  [.3,'שָׁלוֹם! אֲנִי אָלֶף.',false],
+  [2.2,'בְּרוּכִים הַבָּאִים לְעִיר מִצְווֹת!',false],
+  [4.4,'כָּאן גָּרִים בְּתוֹךְ בָּתִּים שֶׁל מִצְווֹת, וְנוֹסְעִים בְּרַכֶּבֶת הָאוֹתִיּוֹת.',false],
+  [7.4,'בּוֹאוּ אִתִּי, נִמְצָא אֶת הָאוֹתִיּוֹת וְנִלְמַד לִקְרוֹא.',false]]}
+function endIntroMenu(){clearTimeout(window.__introFallback);
+ $('ov-intro').classList.remove('on');$('homeBtn').style.display='';
+ showMenu();
+ if(!guidedPlay){guidedPlay=true;
+  guideTo('#continueBtn','לִחְצוּ עַל שַׂחֵק, וְנַתְחִיל!')}}
+function endIntro(){if(!introOn)return;introOn=false;
+ try{speechSynthesis.cancel()}catch(e){}
+ introLetters.forEach(function(o){scene.remove(o.g)});introLetters=[];
+ sunBall.position.set(-58,42,-70);sunHalo.position.set(-58,42,-70);
+ sun.intensity=1.85;scene.fog.color.copy(fogDay);
+ if(player){player.position.set(-1.2,0,15);player.rotation.y=Math.PI}
+ if(friend){friend.position.set(1.4,0,15);friend.rotation.y=Math.PI}
+ endIntroMenu()}
+$('skipBtn').addEventListener('click',endIntro);
+function introFrame(dt){introT+=dt;var t=introT;
+ if(t>=INTRO_DUR){endIntro();return}
+ introLines.forEach(function(L){
+  if(!L[2]&&t>=L[0]){L[2]=true;speak(L[1],.95)}});
+ /* זריחה רכה */
+ var dawn=ss(t/3.2);
+ sunBall.position.set(lerp(-58,-44,dawn),lerp(3,40,dawn),-70);
+ sunHalo.position.copy(sunBall.position);
+ sun.intensity=lerp(.65,1.85,dawn);
+ scene.fog.color.copy(fogDawn).lerp(fogDay,dawn);
+ /* רכבת האותיות נכנסת לתחנה */
+ var tp=1-Math.pow(1-ss(t/3.4),3);
+ trainAngle=lerp(Math.PI/2-1.25,Math.PI/2+.1,tp)+(t>3.4?(t-3.4)*.03:0);
+ /* מצלמה */
+ var k=0;while(k<CAM_KEYS.length-2&&t>CAM_KEYS[k+1][0])k++;
+ var A=CAM_KEYS[k],B=CAM_KEYS[k+1],cp=ss((t-A[0])/(B[0]-A[0]));
+ camera.position.set(lerp(A[1],B[1],cp),lerp(A[2],B[2],cp),lerp(A[3],B[3],cp));
+ camera.lookAt(lerp(A[4],B[4],cp),lerp(A[5],B[5],cp),lerp(A[6],B[6],cp));
+ /* הילד ואלף: מנופפים בתחנה, יוצאים לרחוב */
+ var walk=ss((t-4.2)/3.4),walking=walk>0&&walk<1;
+ var bob=walking?Math.abs(Math.sin(t*9))*.13:Math.sin(t*2)*.04;
+ var swing=walking?Math.sin(t*9)*.7:0;
+ var turn=Math.PI*ss((t-4.2)/.6);
+ [[player,-1.7,-1.2,1],[friend,1.9,1.4,0]].forEach(function(c){
+  var ch=c[0];if(!ch)return;
+  ch.position.set(lerp(c[1],c[2],walk),bob,lerp(32.5,15,walk));
+  ch.rotation.y=turn;
+  var u=ch.userData;
+  u.armL.rotation.x=swing;u.legL.rotation.x=-swing;u.legR.rotation.x=swing;
+  if(walking){u.armR.rotation.x=-swing;u.armR.rotation.z=0}
+  else{u.armR.rotation.x=0;
+   u.armR.rotation.z=2.6+Math.sin(t*7+c[3])*0.45}});
+ /* אותיות תלת־ממדיות מרחפות */
+ var rise=ss((t-4.6)/3);
+ introLetters.forEach(function(o){
+  o.g.position.y=lerp(.6,4.6,rise)+Math.sin(t*1.6+o.ph)*.3;
+  o.g.rotation.y=Math.sin(t*.8+o.ph)*.5});
+ $('introTitle').style.opacity=t>8.2?String(Math.min(1,(t-8.2)/.8)):'0'}
+
 var clock=new THREE.Clock(),elapsed=0,distTick=0,restTick=0,frameNo=0;
 function animate(){requestAnimationFrame(animate);
  try{
  var dt=Math.min(clock.getDelta(),.12);elapsed+=dt;
- trainAngle+=dt*.055;
+ if(!introOn)trainAngle+=dt*.055;
  trainCars.forEach(function(car,i){var a=trainAngle-i*.145;
   car.position.set(Math.cos(a)*TRAIN_R,.25+Math.sin(elapsed*2.6+i*1.4)*.045,Math.sin(a)*TRAIN_R);
   car.rotation.y=-a-Math.PI/2});
@@ -1431,7 +1543,8 @@ function animate(){requestAnimationFrame(animate);
  if(marker.visible){mRing.rotation.z+=dt*1.6;
   mCone.position.y=5.4+Math.sin(elapsed*2.2)*.4;
   var t=missionTarget();if(t)marker.position.set(t.x,0,t.z)}
- if(playing&&player){
+ if(introOn){introFrame(dt)}
+ else if(playing&&player){
   restTick+=dt;
   if(restTick>5&&!restShown){restTick=0;
    if(shabbatLocked(new Date()))showRest(true);
@@ -1482,6 +1595,7 @@ function animate(){requestAnimationFrame(animate);
   friend.position.set(friendPos.x,fd>.4?Math.abs(Math.sin(elapsed*10))*.12:Math.sin(elapsed*2)*.05,friendPos.z);
   var fu=friend.userData,fswing=fd>.4?Math.sin(elapsed*10)*.7:Math.sin(elapsed*2)*.12;
   fu.armL.rotation.x=fswing;fu.armR.rotation.x=-fswing;
+  fu.armR.rotation.z=elapsed<guideWaveUntil?2.6+Math.sin(elapsed*7)*.45:0;
   fu.legL.rotation.x=-fswing;fu.legR.rotation.x=fswing;
   var m=MISSIONS[missionIdx];
   if(m&&!uiBlocked()){
@@ -1526,12 +1640,12 @@ function animate(){requestAnimationFrame(animate);
   camera.lookAt(0,3,-4);
  }
  frameNo++;
- if(!uiBlocked()||frameNo%3===0)renderer.render(scene,camera);
+ if(introOn||!uiBlocked()||frameNo%3===0)renderer.render(scene,camera);
  }catch(err){var el=$('err');el.style.display='block';el.textContent='אופס: '+err.message}
 }
 animate();
 setCoins(6);
-updateMenu();
+startIntro();
 </script>
 </body>
 </html>
