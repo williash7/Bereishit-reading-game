@@ -1,0 +1,248 @@
+/* ===== משחקי הקריאה =====
+   כל משחק משתמש רק באותיות ובנקודות שכבר נלמדו. טעות = רמז עדין, אף פעם לא עונש. */
+/* מילים לכל שער: w מילה, s הברות, pic תמונה. נבחרו מתוך content/wordlists ונבדקו */
+var WORDS=[
+ [{w:'דָּג',s:['דָּג'],pic:'🐟'},{w:'יָד',s:['יָד'],pic:'✋'},{w:'עָנָן',s:['עָ','נָן'],pic:'☁️'},{w:'חָלָב',s:['חָ','לָב'],pic:'🥛'},
+  {w:'תָּמָר',s:['תָּ','מָר'],pic:'🌴'},{w:'נָהָר',s:['נָ','הָר'],pic:'🏞️'},{w:'בָּרָא',s:['בָּ','רָא']},{w:'לָבָן',s:['לָ','בָן']},{w:'חָכָם',s:['חָ','כָם']}],
+ [{w:'חַלָּה',s:['חַ','לָּה'],pic:'🍞'},{w:'סַפָּה',s:['סַ','פָּה'],pic:'🛋️'},{w:'סַל',s:['סַל'],pic:'🧺'},{w:'דַּף',s:['דַּף'],pic:'📄'},
+  {w:'כַּף',s:['כַּף'],pic:'🥄'},{w:'אַף',s:['אַף'],pic:'👃'},{w:'שַׁבָּת',s:['שַׁ','בָּת'],pic:'🕯️'},{w:'אַבָּא',s:['אַ','בָּא']},{w:'סַבָּא',s:['סַ','בָּא']},{w:'מַצָּה',s:['מַ','צָּה']}],
+ [{w:'עֵץ',s:['עֵץ'],pic:'🌳'},{w:'לֵב',s:['לֵב'],pic:'💛'},{w:'נֵר',s:['נֵר'],pic:'🕯️'},{w:'אֵשׁ',s:['אֵשׁ'],pic:'🔥'},
+  {w:'תֵּבָה',s:['תֵּ','בָה'],pic:'🚢'},{w:'עֵנָב',s:['עֵ','נָב'],pic:'🍇'},{w:'מֵאָה',s:['מֵ','אָה'],pic:'💯'}],
+ [{w:'סֵפֶר',s:['סֵ','פֶר'],pic:'📖'},{w:'שֶׁמֶשׁ',s:['שֶׁ','מֶשׁ'],pic:'☀️'},{w:'לֶחֶם',s:['לֶ','חֶם'],pic:'🍞'},{w:'גֶּשֶׁם',s:['גֶּ','שֶׁם'],pic:'🌧️'},
+  {w:'וֶרֶד',s:['וֶ','רֶד'],pic:'🌹'},{w:'דֶּגֶל',s:['דֶּ','גֶל'],pic:'🚩'},{w:'בֶּגֶד',s:['בֶּ','גֶד'],pic:'👕'},{w:'רֶגֶל',s:['רֶ','גֶל'],pic:'🦶'}]];
+var GAMES=(function(){
+var css=document.createElement('style');css.textContent=
+'.sky{position:relative;height:min(58vh,470px);overflow:hidden;border-radius:24px;border:3px solid #17324a;background:linear-gradient(#6fcdf5,#c9f0ff 60%,#b6e89a 60%,#8fd66f);touch-action:manipulation}'+
+'.sky:after{content:"";position:absolute;left:8%;top:9%;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#fff6c2 35%,#ffd75e);box-shadow:0 0 44px #ffe9a8}'+
+'.bal{position:absolute;bottom:-150px;width:104px;height:124px;min-height:0;border:0;padding:0 0 10px;border-radius:50% 50% 48% 48%/46% 46% 54% 54%;font:700 58px/1.3 "Frank Ruhl Libre","Heebo",serif;color:#17324a;z-index:2;animation:rise linear infinite;box-shadow:inset -10px -14px 22px #0002,inset 12px 14px 20px #ffffffa8,0 8px 16px #17324a33}'+
+'.bal:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:46px;background:#17324a66}'+
+'.bal.w3{font-size:42px}.bal.pop{animation-play-state:paused!important;transform:scale(1.5);opacity:0;transition:.25s}.bal.no{filter:saturate(.35)}'+
+'@keyframes rise{to{bottom:112%}}'+
+'.track{position:relative;margin:14px 0 4px;padding:0 6px 20px;display:flex;align-items:flex-end;gap:6px;justify-content:center;overflow:visible;transition:transform 1.7s cubic-bezier(.5,0,.9,.5)}'+
+'.track:after{content:"";position:absolute;inset:auto -40px 6px;height:8px;border-radius:4px;background:repeating-linear-gradient(90deg,#8a5a33 0 16px,#0000 16px 30px),linear-gradient(#5b768c,#5b768c) 0 0/100% 3px no-repeat}'+
+'.track.go{transform:translateX(-130vw)}'+
+'.car{position:relative;z-index:1;min-width:84px;flex:0 1 128px;height:92px;border-radius:18px 18px 12px 12px;border:3px solid #17324a;background:#fff8e2;display:flex;align-items:center;justify-content:center;font:700 clamp(30px,8.4vw,48px)/1.3 "Frank Ruhl Libre","Heebo",serif;box-shadow:inset 0 -10px 0 #0001,inset 0 8px 0 #fff9}'+
+'.car:before,.car:after{content:"";position:absolute;bottom:-15px;width:22px;height:22px;border-radius:50%;background:radial-gradient(#ffd75e 30%,#17324a 34%)}.car:before{left:12px}.car:after{right:12px}'+
+'.car.empty{border-style:dashed;background:#ffffff88}.car.loco{flex:0 0 74px;min-width:74px;font-size:40px;background:linear-gradient(#8ed0f5,#4fa3dc)}.car.on{animation:plop .35s}'+
+'@keyframes plop{0%{transform:translateY(-26px)}70%{transform:translateY(4px)}}'+
+'.pcs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}'+
+'.pc{border:3px solid #17324a;border-radius:20px;padding:4px 18px 12px;min-width:84px;font:700 clamp(38px,10vw,56px)/1.35 "Frank Ruhl Libre","Heebo",serif;color:#17324a;box-shadow:0 6px 0 #17324a,inset 0 8px 10px #fffa}.pc.small{font-size:clamp(28px,7.6vw,40px)}.pc[disabled]{opacity:.22;box-shadow:none}.pc.no{animation:sh .4s}'+
+'@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}'+
+'.bigpic{font-size:86px;line-height:1.15;text-align:center;min-height:98px;filter:drop-shadow(0 6px 6px #17324a33)}'+
+'.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.mc{aspect-ratio:3/4;min-height:0;border:3px solid #17324a;border-radius:18px;padding:0;background:linear-gradient(135deg,#5bb3ea,#2e7fc2);color:#fff;font:700 clamp(28px,7.6vw,46px)/1.3 "Frank Ruhl Libre","Heebo",serif;box-shadow:0 5px 0 #17324a;transition:transform .2s}'+
+'.mc.up{background:#fffdf4;color:#17324a;transform:translateY(-3px)}.mc.ok{background:#d6f5dd}'+
+'.pick{display:flex;gap:12px;justify-content:center;margin-top:16px}.pick button{flex:1;max-width:150px;font-size:66px;line-height:1.2;border:3px solid #17324a;border-radius:24px;background:#fff;padding:12px 0;box-shadow:0 6px 0 #17324a}.pick .no{opacity:.3}.pick .hint{outline:6px solid #ffd75e}'+
+'.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:8px}.hub button{aspect-ratio:1;border:3px solid #17324a;border-radius:26px;font-size:50px;padding:0;box-shadow:0 6px 0 #17324a,inset 0 9px 12px #fffb}'+
+'#chest{position:fixed;inset:0;z-index:93;display:none;flex-direction:column;align-items:center;justify-content:center;background:#17324a88}#chest.on{display:flex}#chest button{background:none;border:0;padding:0;width:230px;height:210px;position:relative}'+
+'.lid,.bod{position:absolute;left:15px;width:200px;border:5px solid #17324a}.bod{bottom:0;height:110px;border-radius:10px 10px 22px 22px;background:linear-gradient(#d98a4b,#a9653a)}.lid{bottom:104px;height:70px;border-radius:70px 70px 6px 6px;background:linear-gradient(#f0b06a,#c9793f);transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}'+
+'.lid:after{content:"";position:absolute;left:78px;bottom:-24px;width:34px;height:38px;border-radius:8px;background:#ffd75e;border:4px solid #17324a}#chest.open .lid{transform:translateY(-44px) rotate(-16deg)}'+
+'#chest .fly{position:absolute;left:92px;bottom:80px;font-size:42px;opacity:0}#chest.open .fly{animation:fly 1.1s ease-out forwards}@keyframes fly{20%{opacity:1}to{opacity:1;transform:translate(var(--x),var(--y))}}'+
+'.rec{width:130px;height:130px;border-radius:50%;font-size:60px;border:4px solid #17324a;background:#ff8f84;box-shadow:0 7px 0 #17324a}.rec.on{animation:glow .6s infinite alternate;background:#e2574c}'+
+'.sky,.pond,.orch,.room{direction:ltr}.want{display:inline-flex;align-items:center;justify-content:center;min-width:92px;height:92px;border-radius:26px;background:#fff3c4;border:3px solid #17324a;font:700 58px/1.3 "Frank Ruhl Libre","Heebo",serif}'+
+'.pond,.orch{position:relative;height:min(52vh,430px);margin-top:12px;border-radius:24px;border:3px solid #17324a;overflow:hidden}.pond{background:radial-gradient(60% 22% at 30% 92%,#e9d08b 0 60%,#0000 62%),radial-gradient(50% 18% at 80% 96%,#d8bd74 0 60%,#0000 62%),linear-gradient(#c9f3ff 0 7%,#5fd0f0 8%,#2a9fd6 60%,#1b7fb8)}'+
+'.fi{position:absolute;left:-130px;width:122px;height:76px;min-height:0;border:0;padding:0;background:none;animation:swim linear infinite;z-index:2}.fi b{position:absolute;inset:2px 22px 2px 2px;border-radius:50%;background:radial-gradient(circle at 82% 38%,#17324a 0 4px,#fff 5px 9px,#0000 10px),linear-gradient(#ffffffb0,#0000 45%),var(--c);display:flex;align-items:center;justify-content:center;font:700 46px/1.2 "Frank Ruhl Libre","Heebo",serif;color:#17324a;box-shadow:inset 0 -9px 12px #0002;padding-left:0}'+
+'.fi:before{content:"";position:absolute;right:0;top:14px;width:36px;height:48px;background:var(--c);clip-path:polygon(0 50%,100% 0,78% 50%,100% 100%)}.fi b{background:radial-gradient(circle at 13% 36%,#17324a 0 4px,#fff 5px 9px,#0000 10px),linear-gradient(#ffffffb0,#0000 45%),var(--c)}.fi.rv{animation-name:swimR}.fi.rv:before{right:auto;left:0;transform:scaleX(-1)}.fi.rv b{inset:2px 2px 2px 22px;background:radial-gradient(circle at 87% 36%,#17324a 0 4px,#fff 5px 9px,#0000 10px),linear-gradient(#ffffffb0,#0000 45%),var(--c)}'+
+'@keyframes swim{from{left:104%}50%{margin-top:-14px}to{left:-130px}}@keyframes swimR{from{left:-130px}50%{margin-top:14px}to{left:104%}}.fi.reel{transition:top .7s .1s,transform .6s;top:-110px!important;transform:rotate(80deg)}.fi.no b,.fr.no{animation:sh .4s}.fi.lit b,.fr.lit{outline:6px solid #ffd75e}'+
+'.rod{position:absolute;top:0;width:3px;height:0;background:#17324a;z-index:3;transition:height .15s}'+
+'.orch{background:linear-gradient(#8fdcff,#d9f5ff 72%,#8fd66f 73%,#6cc24f)}.orch i{position:absolute}.tr{left:44%;width:12%;top:52%;bottom:9%;background:linear-gradient(90deg,#8a5a33,#b07a4f,#8a5a33);border-radius:12px}.cr{border-radius:50%;background:radial-gradient(circle at 35% 28%,#9be27c,#4fae4a 75%);box-shadow:inset -12px -16px 26px #0002}.c1{left:3%;top:14%;width:52%;height:54%}.c2{right:3%;top:14%;width:52%;height:54%}.c3{left:20%;top:1%;width:60%;height:56%}'+
+'.fr{position:absolute;width:84px;height:84px;min-height:0;margin-left:-26px;padding:0;border:0;border-radius:48% 48% 50% 50%;background:radial-gradient(circle at 32% 26%,#fff9,#0000 34%),var(--c);font:700 46px/1.2 "Frank Ruhl Libre","Heebo",serif;color:#17324a;box-shadow:inset -8px -10px 14px #0002,0 5px 8px #17324a44;animation:sway 2.4s ease-in-out infinite alternate;transform-origin:50% -10px;z-index:2}.fr:before{content:"";position:absolute;left:46%;top:-9px;width:24px;height:13px;border-radius:0 100% 0 100%;background:#3f9e4d}@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}.fr.got{transition:top .7s cubic-bezier(.5,0,.9,.6),opacity .3s .6s;top:88%!important;opacity:0}'+
+'.room{position:relative;height:min(50vh,430px);border-radius:24px;border:3px solid #17324a;overflow:hidden;background:repeating-linear-gradient(90deg,#fff1cf 0 34px,#ffe9bb 34px 68px) 0 0/100% 58% no-repeat,repeating-linear-gradient(90deg,#d9a066 0 58px,#cf935a 58px 60px) 0 100%/100% 42% no-repeat}.room:before{content:"";position:absolute;left:0;right:0;top:57%;height:10px;background:#fffaf0;border-bottom:3px solid #17324a33}.rug{position:absolute;left:24%;top:68%;width:52%;height:25%;border-radius:50%;background:radial-gradient(#ffd75e 0 30%,#ff9db5 31% 60%,#8fcbf5 61%)}'+
+'.th{position:absolute;transform:translate(-50%,-50%);background:none;border:0;padding:0;line-height:1.1;min-height:0;filter:drop-shadow(0 7px 5px #17324a55)}.th.mv{animation:bounceC .5s infinite alternate;filter:drop-shadow(0 0 12px #ffd000)}.th.new{animation:dropC .6s cubic-bezier(.3,1.5,.5,1)}@keyframes bounceC{to{transform:translate(-50%,-62%) scale(1.12)}}@keyframes dropC{from{transform:translate(-50%,-260%)}}'+
+'.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:12px}.keys button{border:3px solid #17324a;border-radius:20px;padding:4px;box-shadow:0 5px 0 #17324a;display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:86px}.keys b{font:700 40px/1.2 "Frank Ruhl Libre","Heebo",serif}.keys span{font-size:32px}.keys small{grid-column:1/-1;font-weight:900;font-size:15px;min-height:18px}.keys .lock{background:#e8eef2;opacity:.75}.keys .own{background:#d6f5dd!important}.keys .no{animation:sh .4s}'+
+'@media(max-height:500px){.pond,.orch,.room{height:230px}.fr{width:62px;height:62px;font-size:34px}.fi{transform:scale(.8)}.want{height:56px;min-width:60px;font-size:36px}.sky{height:210px}.bal{width:78px;height:92px;font-size:42px}.bal.w3{font-size:30px}.bigpic{font-size:48px;min-height:54px}.mem{grid-template-columns:repeat(8,1fr)}.car{height:66px}.pick button{font-size:46px}.pcs{margin-top:8px}.hub button{aspect-ratio:auto;height:86px}}';
+document.head.appendChild(css);
+var COL=['#ffd75e','#ff9db5','#8fe0a5','#8fcbf5','#c9a7ee','#ffb07a'],st=null,run=0;
+function mission(){return MISSIONS[missionIdx]}
+/* מה שהילד כבר למד */
+function syllables(){var m=mission(),p;
+ if(startAt==='letters'){p=LETTERS.map(function(l){return{label:l[0],say:letterSay(l)}}).slice(0,Math.max(6,m&&m.upto||collected.length))}
+ else p=SYL.filter(function(x){return x[2]!==2}).map(function(x){return{label:x[0],say:phon(x)}});
+ return p}
+function words(){var a=[];for(var i=0;i<=gate;i++)a=a.concat(WORDS[i].map(function(w){return{w:w.w,s:w.s,pic:w.pic,g:i}}));
+ return shuffle(a).sort(function(x,y){return y.g-x.g})}
+function distinct(pool,target,n){var u={};u[soundKey(target.say)]=1;
+ return shuffle(pool).filter(function(x){var k=soundKey(x.say);if(u[k])return false;u[k]=1;return true}).slice(0,n)}
+function dots(n,t){var s='';for(var i=0;i<t;i++)s+=i<n?'⭐':'☆';return s}
+function open(kind,title,html,line,next){run++;st={kind:kind,n:0,run:run};
+ openPanel(panelHead(title)+html+'<p class="feedback" id="gFb"></p>',menuOpen||hubOpen?'menu':'world');
+ var r=run;speak(line,function(){if(st&&st.run===r&&panelOpen)next()})}
+var hubOpen=false;
+function live(r){return st&&st.run===r&&panelOpen}
+function finish(coinsGain){var k=st.kind,m=mission(),r=st.run;chime([523,659,784,1046]);confetti();speak(['יָפֶה מְאֹד!','כָּל הַכָּבוֹד!','אַלּוּף!'][st.run%2]);
+ setTimeout(function(){if(!live(r))return;st=null;hubOpen=false;
+  if(m&&m.key.indexOf(k)===0&&started){panelReturn='world';closePanel();completeMission(m.key,coinsGain)}
+  else{earn(coinsGain);closePanel()}},1500)}
+function after(ms,fn){var r=st.run;setTimeout(function(){if(live(r))fn()},ms)}
+
+/* 1. תופסים את הבלון */
+function katch(){open('catch','🎈','<div class="center"><button class="listen" data-act="gSay">🔊</button></div><div class="sky" id="sky" style="margin-top:12px"></div>',
+ 'אֲנִי אוֹמֶרֶת, וְאַתֶּם תּוֹפְסִים אֶת הַבַּלּוֹן!',function(){sayT()});katchRound();coach('#panelCard .listen','catch')}
+function katchRound(){var p=syllables(),t=pickWeak(p),o=shuffle([t].concat(distinct(p.filter(function(x){return x!==t}),t,3)));st.t=t;st.miss=0;
+ var W=$('sky').clientWidth||320,bw=innerHeight<=500?78:104,gap=(W-bw)/Math.max(1,o.length-1);
+ $('sky').innerHTML=o.map(function(x,i){return '<button class="bal'+(x.label.length>4?' w3':'')+'" data-act="gCatch" data-arg="'+(x===t?1:0)+'" style="left:'+Math.round(Math.min(gap,bw+30)*i+Math.max(0,(W-bw-Math.min(gap,bw+30)*(o.length-1))/2))+'px;background:'+COL[(i+st.n)%6]+';animation-duration:'+(11+i%3*1.6)+'s;animation-delay:-'+(2.2+[1.6,0,2.4,.8][i%4])+'s">'+x.label+'</button>'}).join('');
+ $('gFb').textContent=dots(st.n,6)}
+function sayT(){if(st&&st.t)speak(st.t.say)}
+function doCatch(ok,b){if(b.classList.contains('pop')||st.lock)return;
+ if(ok==='1'){st.lock=true;b.classList.add('pop');chime([660,880]);st.n++;goodAnswer(st.t.label);speak(st.t.say);$('gFb').textContent=dots(st.n,6);
+  if(st.n>=6)finish(5);else after(1100,function(){st.lock=false;katchRound();sayT()})}
+ else{b.classList.add('no');st.miss++;badAnswer(st.t.label);sayT();
+  if(st.miss>=2)[].forEach.call(document.querySelectorAll('.bal[data-arg="1"]'),function(x){x.style.outline='7px solid #ffd75e'})}}
+
+/* 2. בונים מילה ברכבת  3. מסדרים את הפסוק */
+function train(){open('train','🚂','<div class="bigpic" id="gPic"></div><div class="center"><button class="listen" data-act="gSay">🔊</button></div><div class="track" id="gTr" dir="rtl"></div><div class="pcs" id="gPc" dir="rtl"></div>',
+  'שִׁמְעוּ אֶת הַמִּלָּה, וּבְנוּ אוֹתָהּ בַּקְּרוֹנוֹת!',function(){sayT()});
+ st.list=words().filter(function(w){return w.s.length>1}).slice(0,3);trainRound()}
+function trainRound(){var w=st.list[st.n];st.t={label:w.w,say:wordSay(w.w)};st.w=w;st.at=0;st.miss=0;
+ st.parts=w.s.map(function(x){return{t:x,say:wordSay(x)}});
+ $('gPic').textContent=w.pic||'🔊';$('gPic').style.display=w.pic?'':'none';
+ var extra=words().filter(function(q){return q.w!==w.w&&q.s.length>1&&w.s.indexOf(q.s[0])<0&&soundKey(wordSay(q.s[0]))!==soundKey(st.parts[0].say)})[0];
+ var pcs=st.parts.map(function(x,i){return{t:x.t,i:i}});if(extra)pcs.push({t:extra.s[0],i:-1});
+ cars();pieces(shuffle(pcs));$('gFb').textContent=dots(st.n,3)}
+function cars(){$('gTr').className='track';$('gTr').innerHTML='<div class="car loco">🚂</div>'+st.parts.map(function(x,i){
+  return '<div class="car'+(i<st.at||x.fixed?(i===st.at-1?' on':''):' empty')+'" style="'+(i<st.at||x.fixed?'background:'+COL[i%6]:'')+(st.parts.length>3?';flex-basis:auto;min-width:'+(i<st.at||x.fixed?0:46)+'px;padding:0 8px;height:76px;font-size:clamp(17px,4.6vw,34px)':'')+'">'+(i<st.at||x.fixed?x.t:'')+'</div>'}).join('')}
+function pieces(p){$('gPc').innerHTML=p.map(function(x,i){return '<button class="pc'+(x.t.length>7?' small':'')+'" style="background:'+COL[(i+2)%6]+'" data-act="gPiece" data-arg="'+x.i+'">'+x.t+'</button>'}).join('')}
+function piece(i,b){if(st.lock)return;i=+i;
+ if(i===st.at){b.disabled=true;b.classList.remove('hint');st.at++;st.miss=0;var x=st.parts[i];chime([523+90*i,659+90*i]);speak(x.say);
+  while(st.parts[st.at]&&st.parts[st.at].fixed)st.at++;
+  cars();
+  if(st.at>=st.parts.length){st.lock=true;goodAnswer();
+   after(1000,function(){sayT();$('gTr').classList.add('go');chime([784,988,784,988])});
+   st.n++;$('gFb').textContent=dots(st.n,st.kind==='order'?1:3);
+   after(3100,function(){if(st.kind==='order'||st.n>=st.list.length)finish(st.kind==='order'?8:6);else{st.lock=false;trainRound();sayT()}})}}
+ else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');st.miss++;badAnswer();speak(st.parts[st.at].say);
+  if(st.miss>=2){var h=document.querySelector('.pc[data-arg="'+st.at+'"]');if(h)h.classList.add('coached')}}}
+function order(){open('order','📜','<div class="center"><button class="listen" data-act="gSay">🔊</button></div><div class="track" id="gTr" dir="rtl" style="flex-wrap:wrap;row-gap:26px"></div><div class="pcs" id="gPc" dir="rtl"></div>',
+  'שִׁמְעוּ אֶת הַפָּסוּק, וְסַדְּרוּ אֶת הַמִּלִּים!',function(){sayT()});
+ st.at=0;st.miss=0;st.list=[1];st.t={label:'',say:versePhonetic()};
+ /* השם נמצא תמיד במקומו: לא מזיזים אותו ולא משחקים בו */
+ st.parts=VERSE.map(function(v){return{t:v.w,say:v.a[pron],fixed:v.w==='אֱלֹהִים'}});cars();
+ pieces(shuffle(st.parts.map(function(x,i){return{t:x.t,i:i,f:x.fixed}}).filter(function(x){return !x.f})))}
+
+/* 4. זיכרון */
+function memory(){open('memory','🧠','<div class="mem" id="gMem"></div>','הִפְכוּ קְלָפִים, וּמִצְאוּ זוּגוֹת!',function(){});
+ var c=[];
+ if(startAt==='letters'){var p=syllables(),t=pickWeak(p);[t].concat(distinct(p.filter(function(x){return x!==t}),t,3)).forEach(function(x,i){c.push({k:i,h:x.label,say:x.say},{k:i,h:x.label,say:x.say})})}
+ else{var seen={};words().filter(function(w){if(!w.pic||seen[w.pic])return false;return seen[w.pic]=1}).slice(0,4).forEach(function(w,i){c.push({k:i,h:w.w,say:wordSay(w.w)},{k:i,h:w.pic,say:wordSay(w.w)})})}
+ st.c=shuffle(c);st.up=[];
+ $('gMem').innerHTML=st.c.map(function(x,i){return '<button class="mc" data-act="gFlip" data-arg="'+i+'">⭐</button>'}).join('');coach('#gMem .mc','memory')}
+function flip(i,b){if(st.lock||b.classList.contains('up'))return;var x=st.c[i];b.classList.add('up');b.textContent=x.h;speak(x.say);st.up.push([x,b]);
+ if(st.up.length<2)return;st.lock=true;var a=st.up;st.up=[];
+ if(a[0][0].k===a[1][0].k){a.forEach(function(q){q[1].classList.add('ok')});chime([660,880]);st.n++;goodAnswer();st.lock=false;if(st.n*2>=st.c.length)finish(5)}
+ else after(1300,function(){a.forEach(function(q){q[1].classList.remove('up');q[1].textContent='⭐'});st.lock=false})}
+
+/* 5. קוראים מילה ובוחרים תמונה */
+function pics(){open('pics','🖼️','<div class="verse" id="gW"></div><div class="pick" id="gP"></div>','קִרְאוּ אֶת הַמִּלָּה, וּמִצְאוּ אֶת הַתְּמוּנָה!',function(){});
+ st.list=words().filter(function(w){return w.pic}).slice(0,5);picRound()}
+function picRound(){var w=st.list[st.n],u={};u[w.pic]=1;st.miss=0;st.t={label:w.w,say:wordSay(w.w)};
+ var o=shuffle([w].concat(words().filter(function(q){if(!q.pic||u[q.pic])return false;return u[q.pic]=1}).slice(0,2)));
+ $('gW').textContent=w.w;$('gP').innerHTML=o.map(function(x){return '<button data-act="gPic" data-arg="'+(x.w===w.w?1:0)+'">'+x.pic+'</button>'}).join('');$('gFb').textContent=dots(st.n,st.list.length)}
+function pic(ok,b){if(st.lock)return;
+ if(ok==='1'){st.lock=true;st.n++;chime([660,880]);speak(st.t.say);b.style.background='#b9ecc6';goodAnswer(st.t.label);$('gFb').textContent=dots(st.n,st.list.length);
+  if(st.n>=st.list.length)finish(5);else after(1500,function(){st.lock=false;picRound()})}
+ else{b.classList.add('no');st.miss++;badAnswer(st.t.label);speak(st.t.say);if(st.miss>=2)document.querySelector('#gP [data-arg="1"]').classList.add('hint')}}
+
+/* 6. מקליטים ושומעים את עצמנו: נשאר בזיכרון בלבד ונמחק מיד */
+var recd=null,stream=null,url=null;
+function wipe(){try{if(recd&&recd.state==='recording')recd.stop()}catch(e){}if(stream)stream.getTracks().forEach(function(t){t.stop()});if(url)URL.revokeObjectURL(url);recd=stream=url=null}
+function record(){wipe();open('record','🎙️','<div class="verse" id="gW"></div><div class="center" style="margin:22px 0;display:flex;gap:18px;justify-content:center;align-items:center"><button class="rec" id="gRec" data-act="gRec">🎙️</button><button class="listen" data-act="gSay">🔊</button><button class="listen" data-act="gNext">▶</button></div>',
+ 'קִרְאוּ בְּקוֹל, וְאָז תִּשְׁמְעוּ אֶת עַצְמְכֶם!',function(){});st.list=words();recShow();coach('#gRec','record')}
+function recShow(){var w=st.list[st.n%st.list.length];st.t={label:w.w,say:wordSay(w.w)};$('gW').textContent=w.w}
+function rec(){var r=st.run,b=$('gRec');
+ if(recd&&recd.state==='recording'){recd.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){speak('אֵין מִיקְרוֹפוֹן!');return}
+ try{speechSynthesis.cancel()}catch(e){}
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+  if(!live(r)){s.getTracks().forEach(function(t){t.stop()});return}
+  stream=s;var ch=[];recd=new MediaRecorder(s);recd.ondataavailable=function(e){ch.push(e.data)};
+  recd.onstop=function(){b.classList.remove('on');s.getTracks().forEach(function(t){t.stop()});
+   if(!live(r))return;url=URL.createObjectURL(new Blob(ch,{type:recd.mimeType}));var a=new Audio(url),u=url;ch=[];
+   a.onended=function(){URL.revokeObjectURL(u);if(live(r)){sayT();$('gFb').textContent='⭐'}};a.play()};
+  recd.start();b.classList.add('on');setTimeout(function(){if(recd&&recd.state==='recording')recd.stop()},6000)
+ }).catch(function(){speak('אֵין מִיקְרוֹפוֹן!')})}
+
+/* 7. עוזרים לילד ברחוב */
+function help(n){var p=syllables(),t=pickWeak(p);open('help','🙋','<div class="center"><span id="gHelp"></span><br><button class="listen" data-act="gSay">🔊</button></div><div class="opts" id="gO"></div>',
+  'אֲנִי מְחַפֵּשׂ אֶת הָאוֹת. תַּעַזְרוּ לִי?',function(){sayT()});
+ st.npc=n;st.t=t;st.miss=0;$('gHelp').innerHTML=avatarSVG(n.kind,110);
+ $('gO').innerHTML=shuffle([t].concat(distinct(p.filter(function(x){return x!==t}),t,2))).map(function(x){return '<button class="opt" data-act="gHelp" data-arg="'+(x===t?1:0)+'">'+x.label+'</button>'}).join('')}
+function helped(ok,b){if(st.lock)return;
+ if(ok==='1'){st.lock=true;b.classList.add('good');goodAnswer(st.t.label);speak('תּוֹדָה רַבָּה!');chime([660,880,990]);var n=st.npc;n.done();earn(2);after(1500,function(){st=null;closePanel()})}
+ else{b.classList.add('bad');st.miss++;badAnswer(st.t.label);sayT();if(st.miss>=2)document.querySelector('#gO [data-arg="1"]').classList.add('hint')}}
+
+/* 8. דגים את האות  9. קוטפים בפרדס: אוספים דווקא אות אחת, או דווקא נקודה אחת */
+function gather(kind){var fish=kind==='fish';
+ open(kind,fish?'🎣':'🍎','<div class="center" style="display:flex;gap:14px;justify-content:center;align-items:center"><span class="want" id="gWant"></span><button class="listen" data-act="gSay">🔊</button></div><div class="'+(fish?'pond':'orch')+'" id="gA">'+(fish?'<span class="rod" id="gRod"></span>':'<i class="tr"></i><i class="cr c1"></i><i class="cr c2"></i><i class="cr c3"></i>')+'</div>',
+  fish?'דּוּגוּ רַק אֶת הָאוֹת שֶׁאֲנִי אוֹמֶרֶת!':'קִטְפוּ רַק מָה שֶׁאֲנִי אוֹמֶרֶת!',function(){sayT()});
+ st.n=0;gatherRound()}
+function gatherRound(){var fish=st.kind==='fish',p=syllables(),byMark=!fish&&startAt!=='letters'&&st.n===1,all=[],t;
+ if(byMark){ /* אוספים לפי הנקודה: אותיות שונות, אותה נקודה */
+  var ms=gate?GATE_CFG.slice(0,gate+1).map(function(g){return g.m}):[GATE_CFG[0].m,''],m=mk(),nm=GATE_CFG[gate].say[pron==='chabad'?0:1],L=shuffle(LETTERS.filter(function(l){return !/[ךםןףץ]/.test(l[0])}));
+  t={label:'◌'+m,say:nm};for(var i=0;i<4;i++)all.push({h:L[i][0]+m,ok:1});var o=ms.filter(function(x){return x!==m});for(i=4;i<8;i++)all.push({h:L[i][0]+o[i%o.length],ok:0})}
+ else{t=pickWeak(p);for(i=0;i<4;i++)all.push({h:t.label,ok:1});var d=distinct(p.filter(function(x){return x!==t}),t,4);for(i=0;i<4&&d.length;i++)all.push({h:d[i%d.length].label,say:d[i%d.length].say,ok:0})}
+ st.t=t;st.miss=0;st.got=0;st.lock=false;$('gWant').textContent=t.label;all=shuffle(all);
+ [].forEach.call($('gA').querySelectorAll('.fi,.fr'),function(x){x.remove()});
+ var pos=[[20,15],[43,7],[66,15],[10,36],[33,30],[56,33],[78,37],[45,53]];
+ $('gA').insertAdjacentHTML('beforeend',all.map(function(x,i){
+  return fish?'<button class="fi'+(i%2?' rv':'')+'" data-act="gTake" data-arg="'+x.ok+'" data-say="'+(x.say||'')+'" style="top:'+(18+i*9.6)+'%;--c:'+COL[i%6]+';animation-duration:'+(13+i%4*2.2)+'s;animation-delay:-'+(i*3.7%13)+'s"><b>'+x.h+'</b></button>'
+   :'<button class="fr" data-act="gTake" data-arg="'+x.ok+'" data-say="'+(x.say||'')+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;--c:'+['#ff8a7a','#ffd34d','#ffab5c'][i%3]+';animation-delay:-'+i*.4+'s">'+x.h+'</button>'}).join(''));
+ basket()}
+function basket(){$('gFb').textContent=(st.kind==='fish'?'🪣 ':'🧺 ')+dots(st.got,4)}
+function take(ok,b){if(st.lock||b.classList.contains('got'))return;var fish=st.kind==='fish';
+ if(ok==='1'){b.classList.add('got');st.got++;chime([520+st.got*70,700+st.got*70]);basket();speak(st.t.say);
+  if(fish){var a=$('gA').getBoundingClientRect(),q=b.getBoundingClientRect(),rod=$('gRod');b.style.left=(q.left-a.left)+'px';b.style.top=(q.top-a.top)+'px';b.style.animation='none';void b.offsetWidth;rod.style.left=(q.left-a.left+q.width/2)+'px';rod.style.height=(q.top-a.top+10)+'px';b.classList.add('reel');after(650,function(){rod.style.height='0'})}
+  if(st.got>=4){st.lock=true;goodAnswer(st.t.label);st.n++;if(st.n>=2)finish(6);else after(1500,function(){gatherRound();sayT()})}}
+ else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');st.miss++;badAnswer(st.t.label);speak((b.dataset.say?'זֶה '+b.dataset.say+'. ':'')+st.t.say);
+  if(st.miss>=2)[].forEach.call($('gA').querySelectorAll('[data-arg="1"]:not(.got)'),function(x){x.classList.add('lit')})}}
+
+/* 10. הבית שלי: אות שנאספה היא מפתח לחפצים שמתחילים בה */
+var STUFF=[['א','אֲרוֹן','🗄️',0,5],['ב','בַּלּוֹן','🎈',0,4],['ג','גָּבִיעַ','🏆','גּוֹבִיעַ',6],['ד','דֶּלֶת','🚪','דֶּלֶס',5],['ה','הֲדַס','🌿',0,4],['ו','וֶרֶד','🌹',0,4],['ז','זֵר','💐','זֵייר',4],
+ ['ח','חַלּוֹן','🪟',0,6],['ט','טֶלֶפוֹן','☎️',0,6],['י','יוֹנָה','🕊️','יוֹינוֹ',5],['כ','כִּסֵּא','🪑','כִּסֵּיי',5],['ל','לֶחֶם','🍞',0,3],['מ','מִטָּה','🛏️','מִטּוֹ',8],['נ','נֵרוֹת','🕯️','נֵירוֹיס',5],
+ ['ס','סַפָּה','🛋️','סַפּוֹ',8],['ע','עָצִיץ','🪴','עוֹצִיץ',4],['פ','פְּרָחִים','🌷','פְּרוֹחִים',4],['צ','צַלַּחַת','🍽️','צַלַּחַס',3],['ק','קֻמְקוּם','🫖',0,5],['ר','רַכֶּבֶת','🚂','רַכֶּבֶס',6],['ש','שָׁעוֹן','🕰️','שׁוֹעוֹן',7],['ת','תְּמוּנָה','🖼️','תְּמוּנוֹ',5]];
+var SPOT={'🗄️':[80,52],'🎈':[60,22],'🏆':[44,50],'🚪':[92,48],'🌿':[8,68],'🌹':[36,52],'💐':[52,54],'🪟':[50,20],'☎️':[28,54],'🕊️':[70,14],'🪑':[62,74],'🍞':[46,72],'🛏️':[18,78],'🕯️':[40,68],'🛋️':[74,78],'🪴':[92,74],'🌷':[30,86],'🍽️':[54,74],'🫖':[38,76],'🚂':[52,92],'🕰️':[32,20],'🖼️':[14,24]};
+function has(b){return collected.concat(Object.keys(learnedSyl)).some(function(l){var c=l.charAt(0);return ({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c]||c)===b})}
+function thingSay(x){return pron==='chabad'&&x[3]?x[3]:x[1]}
+function home(sel){st=null;var mine=room.map(function(o){return o.e});
+ openPanel(panelHead('🏡')+'<div class="room" id="gRoom"><i class="win"></i><i class="rug"></i>'+room.map(function(o,i){return '<button class="th" data-act="hThing" data-arg="'+i+'" style="left:'+o.x+'%;top:'+o.y+'%;font-size:'+(/🛏️|🛋️|🗄️|🚪|🪟/.test(o.e)?'clamp(58px,17vw,96px)':'clamp(42px,11vw,64px)')+'">'+o.e+'</button>'}).join('')+'</div>'+
+  '<p class="center" style="margin:10px 0 0"><span class="pill" style="display:inline-flex">🪙 <span id="hCoins">'+coins+'</span></span></p><div class="keys">'+STUFF.map(function(x,i){var h=has(x[0]),o=mine.indexOf(x[2])>-1;
+   return '<button data-act="hBuy" data-arg="'+i+'" class="'+(h?'':'lock')+(o?' own':'')+'" style="background:'+(h?COL[i%6]:'')+'"><b>'+x[0]+'</b><span>'+(h?x[2]:'🔒')+'</span><small>'+(o?'✓':h?'🪙 '+x[4]:'')+'</small></button>'}).join('')+'</div>',started?'world':'menu');
+ if(!sel)speak(collected.length||Object.keys(learnedSyl).length?'הַבַּיִת שֶׁלָּכֶם! כָּל אוֹת שֶׁאֲסַפְתֶּם פּוֹתַחַת חֵפֶץ!':'אִסְפוּ אוֹתִיּוֹת, וְתִפְתְּחוּ חֲפָצִים לַבַּיִת!')}
+var mv=null;
+function homeAct(a,arg,b,ev){if(a==='hBuy'){var x=STUFF[+arg],k=b.closest('.keys').scrollTop;
+  if(!has(x[0])){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');var l=LETTERS.filter(function(q){return q[0].charAt(0)===x[0]})[0];speak('קֹדֶם נִמְצָא אֶת הָאוֹת '+letterSay(l)+'!');return}
+  if(room.some(function(o){return o.e===x[2]})){speak(thingSay(x));return}
+  if(coins<x[4]){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');speak('עוֹד קְצָת מַטְבְּעוֹת! בּוֹאוּ נְשַׂחֵק!');return}
+  setCoins(coins-x[4]);room.push({e:x[2],x:SPOT[x[2]][0],y:SPOT[x[2]][1]});chime([523,659,784]);confetti();home(1);speak(thingSay(x)+'!');$('gRoom').lastElementChild.classList.add('new');$('panelCard').scrollIntoView&&($('ov-panel').scrollTop=0);return}
+ var o=room[+arg],s=STUFF.filter(function(q){return q[2]===o.e})[0];if(mv!==null&&document.querySelector('.th.mv'))document.querySelector('.th.mv').classList.remove('mv');
+ if(mv===+arg){mv=null;return}mv=+arg;b.classList.add('mv');speak(thingSay(s))}
+/* נוגעים בחפץ, ואז נוגעים במקום החדש שלו */
+document.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#gRoom');if(!r||mv===null||e.target.closest('.th'))return;var q=r.getBoundingClientRect(),el=document.querySelector('.th.mv');if(!el){mv=null;return}
+ room[mv].x=Math.round(Math.max(7,Math.min(93,(e.clientX-q.left)/q.width*100)));room[mv].y=Math.round(Math.max(12,Math.min(92,(e.clientY-q.top)/q.height*100)));
+ el.style.left=room[mv].x+'%';el.style.top=room[mv].y+'%';el.classList.remove('mv');mv=null;chime([660])});
+
+/* אוצר: תמיד אותו פרס, אחרי חמש תשובות נכונות ברצף */
+var ch=document.createElement('div');ch.id='chest';ch.innerHTML='<button data-act="gChest" aria-label="אוצר"><span class="lid"></span><span class="bod"></span>'+
+ [[-120,-120],[-60,-170],[0,-190],[60,-170],[120,-120]].map(function(p){return '<span class="fly" style="--x:'+p[0]+'px;--y:'+p[1]+'px">🪙</span>'}).join('')+'</button>';document.body.appendChild(ch);
+var chT=null;
+window.openTreasure=function(){if(document.body.classList.contains('intro')||menuOpen||restShown)return;ch.className='on';speak('חָמֵשׁ בְּרֶצֶף! אוֹצָר!');clearTimeout(chT);chT=setTimeout(openChest,2600)};
+function openChest(){if(ch.className!=='on')return;clearTimeout(chT);ch.className='on open';earn(5);confetti();setTimeout(function(){ch.className=''},1500)}
+
+function hub(){hubOpen=true;var g=[['gFishing','🎣'],['gFruit','🍎'],['gKatch','🎈'],['gTrain','🚂'],['gMemory','🧠'],['gPics','🖼️'],['gListen','👂']];
+ if(startAt!=='letters'){g.push(['gNikud','🎯']);if(gate>0)g.push(['gOrder','📜']);if(micOK)g.push(['gRecord','🎙️'])}
+ else g=g.filter(function(x){return x[0]!=='gTrain'&&x[0]!=='gPics'});
+ openPanel(panelHead('🎮')+'<div class="hub">'+g.map(function(x,i){return '<button data-act="'+x[0]+'" style="background:'+COL[i%6]+'">'+x[1]+'</button>'}).join('')+'</div>','menu');
+ speak('בְּמָה נְשַׂחֵק?')}
+function act(a,arg,b){
+ if(a==='games'){hub();return true}
+ if(a==='garden'){goPlace(0,21,Math.PI,'🌷','גַּן הָאוֹתִיּוֹת!');return true}
+ if(a==='home'){home();return true}
+ if(a==='hBuy'||a==='hThing'){homeAct(a,arg,b);return true}
+ var starts={gFishing:function(){gather('fish')},gFruit:function(){gather('pick')},gKatch:katch,gTrain:train,gMemory:memory,gPics:pics,gOrder:order,gRecord:record,gListen:openListen,gNikud:openNikud};
+ if(starts[a]){starts[a]();if(a==='gListen'||a==='gNikud')panelReturn='menu';return true}
+ if(a==='gChest'){openChest();return true}
+ if(!/^g[A-Z]/.test(a)||!st)return false;
+ ({gSay:sayT,gCatch:function(){doCatch(arg,b)},gPiece:function(){piece(arg,b)},gFlip:function(){flip(+arg,b)},gPic:function(){pic(arg,b)},
+  gRec:rec,gNext:function(){st.n++;$('gFb').textContent='';recShow()},gHelp:function(){helped(arg,b)},gTake:function(){take(arg,b)}}[a]||function(){})();return true}
+/* יציאה מכל משחק עוצרת אותו */
+var _cp=closePanel;closePanel=function(){st=null;hubOpen=false;wipe();_cp()};
+var _sm=showMenu;showMenu=function(){st=null;hubOpen=false;wipe();_sm()};
+return{fish:function(){gather('fish')},fruit:function(){gather('pick')},home:home,catch:katch,train:train,memory:memory,pics:pics,order:order,record:record,help:help,act:act,hub:hub,state:function(){return st}}})();

@@ -242,7 +242,11 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
  #menuParentBtn{min-height:40px;margin-top:6px}
  .card{padding:10px 14px}
 }
-@media(min-width:900px) and (min-height:501px){#ov-menu{padding-top:16px}#ov-menu .card{max-width:860px}.menuGrid{grid-template-columns:repeat(3,1fr)}.menuGrid button{min-height:92px}.menuGrid .ic{font-size:38px}.menuGrid .wide{min-height:76px}#menuTitle{font-size:50px;line-height:1.3}}
+@media(min-width:900px) and (min-height:501px){#ov-menu{padding-top:16px}#ov-menu .card{max-width:960px}.menuGrid{grid-template-columns:repeat(5,1fr)}.menuGrid button{min-height:92px}.menuGrid .ic{font-size:38px}.menuGrid .wide{min-height:76px}#menuTitle{font-size:50px;line-height:1.3}}
+@media(max-height:500px) and (orientation:landscape){#ov-panel{padding-top:8px}#ov-panel .card{position:relative;max-width:660px;min-height:0;padding-top:12px}#ov-panel .panelNav{position:absolute;top:10px;left:12px;margin:0;z-index:3;gap:6px}#ov-panel .card>h2{margin:0 auto 4px;font-size:22px}#ov-panel .panelNav .back{padding:4px 12px}}
+/* תפריט בשלוש עמודות בנייד */
+@media(max-width:640px){.menuGrid{grid-template-columns:repeat(3,1fr)}.menuGrid button{min-height:80px;font-size:15px}.menuGrid .ic{font-size:32px}}
+@media(max-width:640px) and (max-height:720px){.menuGrid button{min-height:76px}.menuGrid .ic{font-size:30px}}
 /* ===== פתיחה ואלף שמראה איפה ללחוץ ===== */
 #ov-start{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:space-evenly;padding:20px}
 body.splash #ov-start{display:flex}
@@ -296,6 +300,9 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
     <select id="voiceSel"><option value="">הקול של המכשיר</option></select>
     <div class="seg" style="margin-top:8px" id="seg-pitch">
       <button data-v="1.25">קול ילדי</button><button data-v="1" class="sel">קול רגיל</button><button data-v="0.85">קול נמוך</button></div></fieldset>
+  <fieldset><legend>הקלטה עצמית במיקרופון</legend><div class="seg" id="seg-mic">
+    <button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
+    <p class="note">הילד שומע את עצמו. לא נשמר ולא נשלח.</p></fieldset>
   <fieldset><legend>זמן משחק יומי</legend><div class="seg" id="seg-time">
     <button data-v="10" class="sel">10 דקות</button><button data-v="15">15 דקות</button><button data-v="20">20 דקות</button></div></fieldset>
   <fieldset><legend>מיקום לזמני שבת</legend>
@@ -323,6 +330,11 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
   <button class="green" data-act="city"><span class="ic">🏙️</span>עיר</button>
   <button class="blue" data-act="train"><span class="ic">🚂</span>רכבת</button>
   <button class="pink" data-act="shop" data-arg="menu"><span class="ic">🛒</span>חנות</button>
+  <button class="gold" data-act="games"><span class="ic">🎮</span>משחקים</button>
+  <button class="green" data-act="home"><span class="ic">🏡</span>הבית שלי</button>
+  <button class="blue" data-act="gFishing"><span class="ic">🎣</span>דיג</button>
+  <button class="pink" data-act="gFruit"><span class="ic">🍎</span>פרדס</button>
+  <button class="blue" data-act="garden"><span class="ic">🌷</span>גן</button>
   <button class="gold" data-act="collection"><span class="ic">🎒</span>אוסף</button>
   <button class="green" data-act="missions"><span class="ic">⭐</span>משימות</button>
   <button class="blue" data-act="changeFriend"><span class="ic">👥</span>חבר</button>
@@ -353,7 +365,7 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
 <script>
 window.addEventListener('error',function(e){try{console.error(e.message||e)}catch(_){}});
 function $(id){return document.getElementById(id)}
-var gender='boy',startAt='points',pron='chabad',finalName='lange',builtFinal=null,pitch=1,friendKind='alef';
+var gender='boy',startAt='points',pron='chabad',finalName='lange',builtFinal=null,builtKey=null,pitch=1,friendKind='alef';
 var coins=6,playing=false,panelOpen=false,missionIdx=-1,rewarded={},owned=[];
 var started=false,menuOpen=true,panelReturn='world',pendingPlace=null,collected=[],learnedSyl={},playerGender=null,builtPron=null,builtStart=null;
 var scene=null,renderer=null,camera=null,marker={visible:false},orbs=[],MISSIONS=[];
@@ -406,6 +418,8 @@ document.addEventListener('click',function(e){
   else if(a==='speakFinal')speak(letterSay(LETTERS.filter(function(l){return l[0]==='ן'})[0]));
   else if(a==='closePanel')closePanel();
   else if(a==='kamatz')openKamatz(arg);
+  else if(a==='openGate')openGate(parseInt(arg,10));
+  else if(window.GAMES&&GAMES.act&&GAMES.act(a,arg,b)){}
   else if(a==='lockedGate')lockedGate(arg);
   else if(a==='goMission')goMission();
   else if(a==='setPron')setPron(arg);
@@ -430,7 +444,7 @@ document.addEventListener('change',function(e){
 function seg(id,fn){var el=$(id);el.addEventListener('click',function(e){if(e.target.tagName!=='BUTTON')return;
  [].forEach.call(el.children,function(b){b.classList.remove('sel')});e.target.classList.add('sel');fn(e.target.dataset.v)})}
 seg('seg-gender',function(v){gender=v});seg('seg-start',function(v){startAt=v});
-seg('seg-pron',function(v){pron=v});seg('seg-final',function(v){finalName=v});seg('seg-pitch',function(v){pitch=parseFloat(v)});
+seg('seg-pron',function(v){pron=v});seg('seg-mic',function(v){micOK=v==='1'});seg('seg-final',function(v){finalName=v});seg('seg-pitch',function(v){pitch=parseFloat(v)});
 var playMinutes=10,playStart=0,restShown=false;
 seg('seg-time',function(v){playMinutes=parseInt(v,10)});
 var PLACES={'ירושלים':{lat:31.78,lon:35.21,offset:40},'בני ברק':{lat:32.08,lon:34.83,offset:20},
@@ -489,13 +503,13 @@ function say(html,speakText,hold){$('bubble').innerHTML=html;$('bubbleWrap').sty
  clearTimeout(bubbleTimer);bubbleTimer=setTimeout(function(){$('bubbleWrap').style.display='none'},hold||6500)}
 function avatarSVG(kind,size){size=size||96;
  if(kind==='alef')return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100">'
- +'<text x="50" y="82" text-anchor="middle" font-size="86" font-weight="700" fill="#f2b705" stroke="#17324a" stroke-width="1.6" font-family="Frank Ruhl Libre,Heebo,serif">'+(typeof startAt!=='undefined'&&startAt==='letters'?'א':'אָ')+'</text>'
+ +'<text x="50" y="82" text-anchor="middle" font-size="86" font-weight="700" fill="#f2b705" stroke="#17324a" stroke-width="1.6" font-family="Frank Ruhl Libre,Heebo,serif">'+(typeof startAt==='undefined'||startAt==='letters'?'א':'א'+(typeof mk==='function'&&GATE_CFG?mk():'ָ'))+'</text>'
  +'<circle cx="40" cy="38" r="4.4" fill="#17324a"/><circle cx="60" cy="38" r="4.4" fill="#17324a"/>'
  +'<path d="M41 52 q9 8 18 0" stroke="#17324a" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>';
  if(kind==='girl')return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100"><path d="M28 96 L50 44 L72 96 Z" fill="#e2578c" stroke="#17324a" stroke-width="3"/><circle cx="50" cy="34" r="20" fill="#ffd9b3" stroke="#17324a" stroke-width="3"/><path d="M30 34 a20 20 0 0 1 40 0 l0 22 a6 6 0 0 1 -12 0 l0 -14 a8 8 0 0 0 -16 0 l0 14 a6 6 0 0 1 -12 0 Z" fill="#5a3a1e"/><circle cx="43" cy="34" r="2.6" fill="#17324a"/><circle cx="57" cy="34" r="2.6" fill="#17324a"/><path d="M43 43 q7 6 14 0" stroke="#17324a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100"><rect x="34" y="52" width="32" height="34" rx="8" fill="#2e7fc2" stroke="#17324a" stroke-width="3"/><path d="M38 58 l-4 24 M62 58 l4 24" stroke="#fff" stroke-width="3"/><circle cx="50" cy="34" r="20" fill="#ffd9b3" stroke="#17324a" stroke-width="3"/><path d="M34 24 a17 13 0 0 1 32 0 Z" fill="#17324a"/><path d="M31 30 q-3 16 2 24 M69 30 q3 16 -2 24" stroke="#5a3a1e" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="43" cy="35" r="2.6" fill="#17324a"/><circle cx="57" cy="35" r="2.6" fill="#17324a"/><path d="M43 44 q7 6 14 0" stroke="#17324a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'}
 document.querySelectorAll('[data-avatar]').forEach(function(el){el.innerHTML=avatarSVG(el.dataset.avatar)});
-var SYL=[['אָ','אוֹ'],['בָּ','בּוֹ',1],['בָ','ווֹ',1],['גָ','גוֹ'],['דָ','דוֹ'],
+var SYL_KAMATZ=[['אָ','אוֹ'],['בָּ','בּוֹ',1],['בָ','ווֹ',1],['גָ','גוֹ'],['דָ','דוֹ'],
 ['הָ','הוֹ'],['וָ','ווֹ'],['זָ','זוֹ'],['חָ','חוֹ'],['טָ','טוֹ'],['יָ','יוֹ'],
 ['כָּ','כּוֹ',1],['כָ','כוֹ',1],['לָךְ','לוֹךְ',2],['לָ','לוֹ'],['מָ','מוֹ'],['שָׁם','שׁוֹם',2],
 ['נָ','נוֹ'],['לָן','לוֹן',2],['סָ','סוֹ'],['עָ','עוֹ'],
@@ -511,6 +525,27 @@ var LETTERS=[['א','אָלֶף','אַלֶף'],['בּ','בֵּית','בֵּייס
 /* אות סופית: „לַינְגֶע נוּן” או „נוּן סוֹפִית”, לפי בחירת ההורה */
 function letterSay(l){var n=pron==='chabad'?l[2]:l[1];
  return finalName==='lange'&&/ סוֹפִית$/.test(n)?'לַינְגֶע '+n.replace(' סוֹפִית',''):n}
+/* ===== שערי הנקודות ===== */
+var GATE_CFG=[
+ {id:'kamatz',m:'\u05b8',say:['קוֹמֶץ','קָמַץ']},
+ {id:'patach',m:'\u05b7',say:['פַּסַח','פַּתַח']},
+ {id:'tzere',m:'\u05b5',say:['צֵיירֵי','צֵירֵי']},
+ {id:'segol',m:'\u05b6',say:['סֶגוֹל','סֶגּוֹל']}];
+var gate=0,gatesOpen=1,SYL=SYL_KAMATZ;
+function mk(){return GATE_CFG[gate].m}
+/* הצליל של מילה כמו שקוראים בחיידר */
+function ashk(w){
+ return w.replace(/ת(?![\u05b0-\u05bb]*\u05bc)/g,'ס').replace(/ש([\u05b0-\u05bc]*)\u05c2/g,'ס$1')
+  .replace(/\u05b8([\u05bc\u05c1]*)/g,'$1וֹ').replace(/\u05b5([\u05bc\u05c1]*)(?!י)/g,'\u05b5$1י').replace(/וֹ[הא]$/,'וֹ')}
+function wordSay(w){return pron==='chabad'?ashk(w):w}
+function sylFor(g){if(!g)return SYL_KAMATZ;var m=GATE_CFG[g].m;
+ return LETTERS.filter(function(l){return !/[ךםןףץ]/.test(l[0])}).map(function(l){var t=l[0]+m;
+  return[t,ashk(t).replace(/^ב(?!\u05bc)/,'ו'),/^(בּ|ב|כּ|כ|פּ|פ|תּ|ת|שׁ|שׂ)$/.test(l[0])?1:0]})}
+function setGate(g){gate=Math.max(0,Math.min(GATE_CFG.length-1,g));SYL=sylFor(gate);
+ LEARNED_NIKUD=GATE_CFG.slice(0,gate+1).map(function(x){return x.id});
+ NIKUD=NIKUD_ALL.filter(function(q){return q.needs.indexOf(GATE_CFG[gate].id)>-1&&
+  q.needs.every(function(n){return LEARNED_NIKUD.indexOf(n)>-1})}).slice(0,5)}
+function progKey(){return startAt==='letters'?'letters':'points'+(gate||'')}
 function phon(s){return pron==='chabad'?s[1]:s[0]}
 /* מבחן הניקוד: כל מסיח משנה סימן אחד בלבד, ורק סימנים שכבר נלמדו.
    needs = הנקודות שהמילה והמסיחים שלה צריכים; מילה נפתחת רק כשכולן נלמדו */
@@ -523,12 +558,22 @@ var NIKUD_ALL=[
  {word:'אַבָּא',needs:['kamatz','patach'],opts:['אַבָּא','אָבָּא','אַבַּא'],audio:{chabad:'אַבּוֹ',standard:'אַבָּא'}},
  {word:'סַבָּא',needs:['kamatz','patach'],opts:['סַבָּא','סָבָּא','סַבַּא'],audio:{chabad:'סַבּוֹ',standard:'סַבָּא'}},
  {word:'שַׁבָּת',needs:['kamatz','patach'],opts:['שַׁבָּת','שָׁבָּת','שַׁבַּת'],audio:{chabad:'שַׁבּוֹס',standard:'שַׁבָּת'}},
+ {word:'חַלָּה',needs:['kamatz','patach'],opts:['חַלָּה','חָלָּה','חַלַּה'],audio:{chabad:ashk('חַלָּה'),standard:'חַלָּה'}},
+ {word:'מַצָּה',needs:['kamatz','patach'],opts:['מַצָּה','מָצָּה','מַצַּה'],audio:{chabad:ashk('מַצָּה'),standard:'מַצָּה'}},
+ {word:'נֵר',needs:['kamatz','patach','tzere'],opts:['נֵר','נָר','נַר'],audio:{chabad:ashk('נֵר'),standard:'נֵר'}},
+ {word:'עֵץ',needs:['kamatz','patach','tzere'],opts:['עֵץ','עָץ','עַץ'],audio:{chabad:ashk('עֵץ'),standard:'עֵץ'}},
+ {word:'לֵב',needs:['kamatz','patach','tzere'],opts:['לֵב','לָב','לַב'],audio:{chabad:ashk('לֵב'),standard:'לֵב'}},
+ {word:'תֵּבָה',needs:['kamatz','patach','tzere'],opts:['תֵּבָה','תַּבָה','תֵּבַה'],audio:{chabad:ashk('תֵּבָה'),standard:'תֵּבָה'}},
+ {word:'לֶחֶם',needs:['kamatz','patach','tzere','segol'],opts:['לֶחֶם','לֵחֶם','לֶחַם'],audio:{chabad:ashk('לֶחֶם'),standard:'לֶחֶם'}},
+ {word:'סֵפֶר',needs:['kamatz','patach','tzere','segol'],opts:['סֵפֶר','סֶפֶר','סֵפַר'],audio:{chabad:ashk('סֵפֶר'),standard:'סֵפֶר'}},
+ {word:'שֶׁמֶשׁ',needs:['kamatz','patach','tzere','segol'],opts:['שֶׁמֶשׁ','שֵׁמֶשׁ','שֶׁמַשׁ'],audio:{chabad:ashk('שֶׁמֶשׁ'),standard:'שֶׁמֶשׁ'}},
+ {word:'דֶּגֶל',needs:['kamatz','patach','tzere','segol'],opts:['דֶּגֶל','דֵּגֶל','דֶּגַל'],audio:{chabad:ashk('דֶּגֶל'),standard:'דֶּגֶל'}},
  {word:'אִמָּא',needs:['kamatz','patach','chirik'],opts:['אִמָּא','אָמָּא','אַמָּא'],audio:{chabad:'אִמּוֹ',standard:'אִמָּא'}}];
 var NIKUD=NIKUD_ALL.filter(function(q){return q.needs.every(function(n){return LEARNED_NIKUD.indexOf(n)>-1})});
 var VERSE=[
  {w:'בְּרֵאשִׁית',k:false,a:{chabad:'בְּרֵיישִׁיס',standard:'בְּרֵאשִׁית'}},
  {w:'בָּרָא',k:true,a:{chabad:'בּוֹרוֹ',standard:'בָּרָא'}},
- {w:'אֱלֹהִים',k:false,a:{chabad:'אֱלוֹקִים',standard:'אֱלוֹהִים'}},
+ {w:'אֱלֹהִים',k:false,a:{chabad:'אֱלוֹקִים',standard:'אֱלוֹקִים'}},
  {w:'אֵת',k:false,a:{chabad:'אֵיס',standard:'אֵת'}},
  {w:'הַשָּׁמַיִם',k:true,a:{chabad:'הַשּׁוֹמַיִם',standard:'הַשָּׁמַיִם'}},
  {w:'וְאֵת',k:false,a:{chabad:'וְאֵיס',standard:'וְאֵת'}},
@@ -543,12 +588,12 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<640?1.2:1.35));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.14;
+var DAY_EXPO=1;renderer.toneMapping=THREE.NeutralToneMapping||THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=DAY_EXPO;
 $('gl').appendChild(renderer.domElement);
 addEventListener('resize',function(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight)});
-scene.add(new THREE.HemisphereLight(0xfff6dd,0x8fca7a,1.25));
-scene.add(new THREE.AmbientLight(0xfff6e0,.35));
+scene.add(new THREE.HemisphereLight(0xfff6dd,0x8fca7a,.62));
+scene.add(new THREE.AmbientLight(0xfff6e0,.08));
 var sun=new THREE.DirectionalLight(0xffe2ae,1.85);
 sun.position.set(38,52,26);sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
@@ -563,12 +608,22 @@ var SOFT={0x2e7fc2:0x6db3e8,0x2e9e5b:0x63c184,0x3f9e4d:0x7cc47f,0x57b368:0x93d29
  0xf2a705:0xf6bd60,0xf2c705:0xf6d365,0x7ac74f:0xa3d97e,0x7fb3d5:0xa8cfe8,0x333333:0x555b66,
  0x9b59b6:0xbc8fd9,0x17324a:0x35506b,0x5b768c:0x93a9ba,0x7a1f3d:0xa84a68,0x7a2b20:0xb06a55};
 function mat(c,rough){if(SOFT[c])c=SOFT[c];
- return new THREE.MeshStandardMaterial({color:c,roughness:rough==null?.58:Math.max(rough,.35),metalness:.04})}
-function box(w,h,d,c,x,y,z,parent){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
+ return new THREE.MeshStandardMaterial({color:c,roughness:rough==null?.42:Math.max(rough,.35),metalness:0})}
+var boxCache={};
+function softBox(w,h,d){var k=w+','+h+','+d;if(boxCache[k])return boxCache[k];
+ var mn=Math.min(w,h,d);if(mn<.45)return boxCache[k]=new THREE.BoxGeometry(w,h,d);
+ var b=Math.min(.24,mn*.22),x=w/2-b,y=h/2-b,q=b*.9,sh=new THREE.Shape();
+ sh.moveTo(-x+q,-y);sh.lineTo(x-q,-y);sh.quadraticCurveTo(x,-y,x,-y+q);sh.lineTo(x,y-q);sh.quadraticCurveTo(x,y,x-q,y);
+ sh.lineTo(-x+q,y);sh.quadraticCurveTo(-x,y,-x,y-q);sh.lineTo(-x,-y+q);sh.quadraticCurveTo(-x,-y,-x+q,-y);
+ var g=new THREE.ExtrudeGeometry(sh,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:4});
+ g.translate(0,0,-(d/2-b));return boxCache[k]=g}
+function box(w,h,d,c,x,y,z,parent){var m=new THREE.Mesh(softBox(w,h,d),mat(c));
  m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
 function cyl(rt,rb,h,c,x,y,z,parent,seg){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||24),mat(c));
  m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
-function sph(r,c,x,y,z,parent){var m=new THREE.Mesh(new THREE.SphereGeometry(r,24,18),mat(c));
+var sphCache={};
+function sphGeo(r){return sphCache[r]||(sphCache[r]=r<.3?new THREE.SphereGeometry(r,12,9):r<1?new THREE.SphereGeometry(r,18,14):new THREE.SphereGeometry(r,28,20))}
+function sph(r,c,x,y,z,parent){var m=new THREE.Mesh(sphGeo(r),mat(c));
  m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;(parent||scene).add(m);return m}
 function signTexture(big,small,bg,fg){var cv=document.createElement('canvas');cv.width=512;cv.height=256;
  var g=cv.getContext('2d');g.fillStyle=bg||'#fffdf4';
@@ -705,7 +760,7 @@ function floatSign(grp,phase){
  return grp}
 function letterColor(text){return PASTEL[(text.charCodeAt(0)||0)%PASTEL.length]}
 var colliders=[];
-var occluders=[];
+var occluders=[],houses=[];
 function collide(x,z,r){colliders.push({x:x,z:z,r:r})}
 var skyMesh=null;
 (function skyDome(){var cv=document.createElement('canvas');cv.width=16;cv.height=256;
@@ -743,13 +798,7 @@ function tree(x,z,s){var g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
  cyl(.22*s,.3*s,1.8*s,0x8a5a33,0,.9*s,0,g);
  sph(1.35*s,0x3f9e4d,0,2.7*s,0,g);sph(.95*s,0x57b368,-.85*s,2.1*s,.3*s,g);sph(.95*s,0x2e8b47,.85*s,2.2*s,-.25*s,g);
  collide(x,z,.7*s);occluders.push({g:g,x:x,z:z,r:1.9*s});return g}
-[[-8,-8],[8,-8],[-8,14],[8,14],[-20,-4],[20,-4],[-14,24],[14,24],[-34,-8],[34,-8],[-24,28],[24,28],[-36,18],[36,18]].forEach(function(p,i){tree(p[0],p[1],1+(i%3)*.22)});
-var flowerCols=[0xe2578c,0xffd75e,0xffffff,0xf4a9c0,0xe2574c];
-for(var fi=0;fi<90;fi++){var fa=Math.random()*Math.PI*2,fr=14+Math.random()*30;
- var fx=Math.cos(fa)*fr,fz=Math.sin(fa)*fr;
- if(Math.abs(fx)<5||Math.abs(fz)<5)continue;
- var fl=sph(.17,flowerCols[fi%5],fx,.3,fz);fl.castShadow=false;
- cyl(.03,.03,.3,0x2e8b47,fx,.15,fz).castShadow=false}
+[[-8,-8],[8,-8],[-8,14],[8,14],[-23,-8],[23,-8],[-14,24],[14,24],[-34,-8],[34,-8],[-24,28],[24,28],[-36,18],[36,18]].forEach(function(p,i){tree(p[0],p[1],1+(i%3)*.22)});
 var clouds=[];
 for(var ci=0;ci<7;ci++){var cg=new THREE.Group();
  cg.position.set(-70+ci*22,26+(ci%3)*4,-45+(ci%4)*22);scene.add(cg);
@@ -772,7 +821,7 @@ function lamp(x,z){cyl(.09,.12,3.4,0x17324a,x,1.7,z);
   var cone=new THREE.Mesh(new THREE.ConeGeometry(2.2,2.6,4),mat(0xd9a400));
   cone.position.set(x,9.9,3.4);cone.rotation.y=Math.PI/4;cone.castShadow=true;g.add(cone)});
  var sg=makeLetter3D('ב',0xf2b705,3.4);sg.position.set(0,12.4,2);g.add(floatSign(sg,1));
- collide(0,-19,9.2)})();
+ collide(0,-19,9.2);occluders.push({g:g,x:0,z:-19,r:8})})();
 function doorWin(g,w,h){box(1.15,2.1,.18,0x8a5a33,0,1.05,h/2+.05,g);
  box(w*.72,.34,.4,0xe2578c,0,1.78,h/2+.22,g);
  for(var fi=0;fi<7;fi++){var fx=-w*.3+fi*w*.1;
@@ -863,7 +912,7 @@ var BUILDERS={
 function buildHouse(kind,letter,name,x,z,rotY,signY){
  var g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotY||0;scene.add(g);
  BUILDERS[kind](g);houseSign(g,letter,name,signY||7.6);
- collide(x,z,3.6);occluders.push({g:g,x:x,z:z,r:3});return g}
+ collide(x,z,3.6);occluders.push({g:g,x:x,z:z,r:3});houses.push({g:g,kind:kind,x:x,z:z});return g}
 buildHouse('kipa','כ','בית כיפה',-17,-11,.5);
 buildHouse('chumash','ח','בית חומש',17,-11,-.5);
 buildHouse('sefer','ס','בית ספר תורה',-26,3,1.2,8.6);
@@ -901,7 +950,7 @@ versePos={x:7.5,z:5};
   [mat(0x8a5a33),mat(0x8a5a33),mat(0x8a5a33),mat(0x8a5a33),
    new THREE.MeshStandardMaterial({map:tex,roughness:.8}),mat(0x8a5a33)]);
  board.position.y=4.4;board.castShadow=true;g.add(board);
- collide(versePos.x,versePos.z,2.2)})();
+ collide(versePos.x,versePos.z,2.2);occluders.push({g:g,x:versePos.x,z:versePos.z,r:3})})();
 stationPos={x:0,z:37};
 (function alefStation(){var g=new THREE.Group();g.position.set(0,0,stationPos.z);scene.add(g);
  box(13,.7,5,0xe8dcc0,0,.35,0,g);
@@ -975,8 +1024,10 @@ function makeAlef(){var g=new THREE.Group(),body=new THREE.Group();body.position
  stroke([[.9,1.08],[.94,.66],[.7,.2],[.36,-.1]],.27,gold);
  stroke([[-.4,.12],[-.74,-.2],[-.94,-.62],[-.9,-1.04]],.27,gold);
  if(startAt!=='letters'){var dot=new THREE.MeshStandardMaterial({color:0xe2574c,roughness:.4});
-  var bar=add(new THREE.CapsuleGeometry(.12,.62,6,14),dot,0,-1.32,.05);bar.rotation.z=Math.PI/2;
-  add(new THREE.CapsuleGeometry(.11,.2,6,14),dot,0,-1.52,.05)}
+  if(gate<2){var bar=add(new THREE.CapsuleGeometry(.12,.62,6,14),dot,0,-1.34,.05);bar.rotation.z=Math.PI/2;
+   if(!gate)add(new THREE.CapsuleGeometry(.11,.2,6,14),dot,0,-1.54,.05)}
+  else (gate===2?[[-.26,-1.38],[.26,-1.38]]:[[-.28,-1.28],[.28,-1.28],[0,-1.6]]).forEach(function(p){
+   add(new THREE.SphereGeometry(.16,18,14),dot,p[0],p[1],.05)})}
  [[-.5,.62],[.02,.5]].forEach(function(p){
   sph(.25,0xffffff,p[0],p[1],.26,body).castShadow=false;
   var pu=sph(.125,0x17324a,p[0]+.03,p[1],.44,body);pu.castShadow=false;pu.material=new THREE.MeshStandardMaterial({color:0x17324a,roughness:.3});
@@ -1008,48 +1059,82 @@ var mBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,16,24,1,true),
 mBeam.position.y=8;marker.add(mBeam);
 marker.visible=false;
 orbs=[];
-function spawnOrbs(items){clearOrbs();var off=Math.max(0,missionIdx);
- var spots=[[-14,6],[14,6],[-12,-15],[12,-15],[-20,22],[20,22],[0,26],[-26,-6],[26,-6],[0,-33]];
- items.forEach(function(it,i){var p=spots[(off+i)%spots.length];
+function freeAt(x,z){return Math.hypot(x,z)<42&&colliders.every(function(c){return Math.hypot(c.x-x,c.z-z)>c.r+1.5})}
+var findHint=false,findRow=null;
+var FISH={x:-15.5,z:-33},TREE={x:20,z:-23.5};
+collide(-22,-31,5.2);collide(24,-29,4.4);
+INTERACTS.push({x:FISH.x,z:FISH.z,r:4.6,label:'🎣 ▶',open:function(){GAMES.fish()}},{x:TREE.x,z:TREE.z,r:4.4,label:'🍎 ▶',open:function(){GAMES.fruit()}});
+function spawnOrbs(m){clearOrbs();findHint=false;findRow=null;
+ var it=m.items[0],off=Math.max(0,missionIdx);
+ var spots=[[-14,6],[14,6],[-12,-15],[12,-15],[-20,22],[20,22],[0,26],[-26,-6],[26,-6],[0,-33],[-9,30],[9,30],[-32,6],[32,6]];
+ var used={},ok=[{label:it.label,say:it.say,pic:it.pic,ok:true}];used[it.pic||soundKey(it.say)]=1;
+ shuffle(m.pool||[]).forEach(function(x){var k=x.pic||soundKey(x.say);
+  if(ok.length<3&&!used[k]&&x.label!==it.label&&Math.abs((x.label.length)-(it.label.length))<9){used[k]=1;ok.push({label:x.label,say:x.say,pic:x.pic,ok:false})}});
+ ok=shuffle(ok);
+ for(var t=0;t<spots.length;t++){var p=spots[(off*3+t)%spots.length],dx=p[0]-playerPos.x,dz=p[1]-playerPos.z,d=Math.hypot(dx,dz);
+  if(d<13)continue;dx/=d;dz/=d;
+  var pts=ok.map(function(_,i){var o=(i-(ok.length-1)/2)*4.7;return[p[0]-dz*o,p[1]+dx*o]});
+  var st=[p[0]-dx*10.5,p[1]-dz*10.5];
+  if(freeAt(st[0],st[1])&&pts.every(function(q){return freeAt(q[0],q[1])&&freeAt((q[0]+st[0])/2,(q[1]+st[1])/2)})){findRow={x:st[0],z:st[1],cx:p[0],cz:p[1],look:1,pts:pts};break}}
+ if(!findRow)findRow={x:14,z:0,cx:24,cz:0,look:1,pts:ok.map(function(_,i){return[24,(i-1)*5.6]})};
+ ok.forEach(function(x,i){makeOrb(x,findRow.pts[i])});
+ if(ok.length<2)findHint=true;marker.visible=findHint}
+function makeOrb(it,p){
   var g=new THREE.Group();g.position.set(p[0],2.1,p[1]);scene.add(g);
-  var disc=cyl(1.18,1.18,.2,0xfff6dd,0,0,0,g);disc.rotation.x=Math.PI/2;
-  disc.material=new THREE.MeshStandardMaterial({color:0xfff6dd,roughness:.8,emissive:0xffe9a8,emissiveIntensity:.25});
-  var ring=new THREE.Mesh(new THREE.TorusGeometry(1.18,.09,10,36),
-   new THREE.MeshStandardMaterial({color:0xf2b705,roughness:.5,emissive:0xe8bc55,emissiveIntensity:.35}));
+  if(it.pic){var ps=makePic(it.pic);g.add(ps)}
+  else{
+  var disc=cyl(1.35,1.35,.24,0xffffff,0,0,0,g);disc.rotation.x=Math.PI/2;
+  disc.material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35,emissive:0xfff3cf,emissiveIntensity:.35});
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.13,12,40),
+   new THREE.MeshStandardMaterial({color:letterColor(it.label),roughness:.3}));
   g.add(ring);
-  var sg=makeLetter3D(it.label,letterColor(it.label),1.6,false);sg.position.z=.16;g.add(sg);
-  var sg2=makeLetter3D(it.label,letterColor(it.label),1.6,false);
-  sg2.position.z=-.16;sg2.rotation.y=Math.PI;g.add(sg2);
-  orbs.push({g:g,x:p[0],z:p[1],item:it,taken:false,baseY:2.1})})}
+  var sg=makeLetter3D(it.label,letterColor(it.label),1.75,false);sg.position.z=.18;g.add(sg)}
+  orbs.push({g:g,x:p[0],z:p[1],item:it,taken:false,baseY:2.3})}
+function makePic(e){var cv=document.createElement('canvas');cv.width=cv.height=256;var c=cv.getContext('2d');
+ c.beginPath();c.arc(128,128,120,0,7);c.fillStyle='#ffffff';c.fill();c.lineWidth=12;c.strokeStyle='#f6c95c';c.stroke();
+ c.font='140px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';c.fillText(e,128,138);
+ var t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+ var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,toneMapped:false}));sp.scale.set(3.4,3.4,1);return sp}
 function clearOrbs(){orbs.forEach(function(o){scene.remove(o.g)});orbs=[]}
 MISSIONS=[];
 
 
 function buildMissions(){
- builtPron=pron;builtStart=startAt;builtFinal=finalName;
+ builtPron=pron;builtStart=startAt;builtFinal=finalName;builtKey=progKey();
  MISSIONS=[];
- function find(key,label,sayName){
-  MISSIONS.push({key:key,type:'find',short:'🔍 '+label,say:(gender==='girl'?'מִצְאִי ':'מְצָא ')+sayName+'!',
-   items:[{label:label,say:sayName}]})}
+function find(key,label,sayName,pool,pic,upto){
+  MISSIONS.push({key:key,type:'find',short:pic?label:'🔍 '+label,pool:pool||[],pic:pic||null,upto:upto,
+   say:(gender==='girl'?'מִצְאִי ':'מְצָא ')+sayName+'!',items:[{label:label,say:sayName,pic:pic}]})}
+ function go(key,x,z,short,say,open,more){var m={key:key,type:'go',x:x,z:z,r:4.4,short:short,say:say,open:open};
+  for(var k in more||{})m[k]=more[k];MISSIONS.push(m)}
+ var G=window.GAMES||{};
  if(startAt==='letters'){
-  LETTERS.forEach(function(l,i){
-   find('findA'+i,l[0],letterSay(l));
-   if(i===7||i===15||i===23)MISSIONS.push({key:'listenA',type:'go',x:26,z:9,r:4.6,
-    short:'👂',say:'שִׁמְעוּ וּבַחֲרוּ!',open:openListen})});
+  var LP=LETTERS.map(function(l){return{label:l[0],say:letterSay(l)}});
+  LP.forEach(function(l,i){
+   find('findA'+i,l.label,l.say,LP.slice(0,i),null,i+1);
+   if(i===7||i===19||i===27)go('listenA'+i,26,9,'👂','שִׁמְעוּ וּבַחֲרוּ!',openListen,{upto:i+1});
+   if(i===11||i===23)go('catchA'+i,0,8,'🎈','תִּפְסוּ אֶת הַבַּלּוֹן!',function(){G.catch()},{upto:i+1});
+   if(i===5||i===29)go('fishA'+i,FISH.x,FISH.z,'🎣','דָּגִים אוֹתִיּוֹת!',function(){G.fish()},{upto:i+1});
+   if(i===17)go('pickA'+i,TREE.x,TREE.z,'🍎','קוֹטְפִים אוֹתִיּוֹת!',function(){G.fruit()},{upto:i+1});
+   if(i===15)go('memoryA',-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()},{upto:i+1})});
  }
- MISSIONS.push({key:'kamatz',type:'go',x:stationPos.x,z:stationPos.z-4.5,r:4.2,
-  short:'אָ',say:'לְכוּ אֶל הַתַּחֲנָה!',open:openKamatz});
- SYL.forEach(function(x,i){
-  find('findB'+i,x[0],pron==='chabad'?x[1]:x[0]);
-  if(i===6)MISSIONS.push({key:'listen',type:'go',x:26,z:9,r:4.6,short:'👂',
-   say:'שִׁמְעוּ וּבַחֲרוּ!',open:openListen});
-  if(i===13)MISSIONS.push({key:'nikud',type:'go',x:17,z:-5,r:4.6,short:'🎯',
-   say:'שִׁמְעוּ וּבַחֲרוּ!',open:openNikud});
-  if(i===20)MISSIONS.push({key:'listen',type:'go',x:26,z:9,r:4.6,short:'👂',
-   say:'שִׁמְעוּ וּבַחֲרוּ!',open:openListen})});
- MISSIONS.push({key:'verse',type:'go',x:versePos.x,z:versePos.z+3.4,r:4.2,
-  short:'בָּרָא',say:'לְכוּ אֶל הַמִּלָּה!',open:openVerse});
- MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
+ go('kamatz',stationPos.x,stationPos.z-4.5,'א'+mk(),'לְכוּ אֶל הַתַּחֲנָה!',openKamatz);
+ var SP=SYL.map(function(x){return{label:x[0],say:phon(x)}}),W=(window.WORDS?WORDS[gate]:[]).filter(function(w){return w.pic});
+ function pic(i){if(!W.length)return;var w=W[i%W.length];
+  find('pic'+i,w.w,wordSay(w.w),W.map(function(q){return{label:q.w,say:wordSay(q.w),pic:q.pic}}),w.pic)}
+ SP.forEach(function(x,i){
+  find('findB'+i,x.label,x.say,SP.slice(0,i));
+  if(i===4||i===19)go('catch'+i,0,8,'🎈','תִּפְסוּ אֶת הַבַּלּוֹן!',function(){G.catch()});
+  if(i===7||i===22)go('listen'+i,26,9,'👂','שִׁמְעוּ וּבַחֲרוּ!',openListen);
+  if(i===10||i===25)go('train'+i,stationPos.x,stationPos.z-4.5,'🚂','בּוֹנִים מִלָּה בָּרַכֶּבֶת!',function(){G.train()});
+  if(i===6)go('fish'+i,FISH.x,FISH.z,'🎣','דָּגִים אוֹתִיּוֹת!',function(){G.fish()});
+  if(i===21)go('pick'+i,TREE.x,TREE.z,'🍎','קוֹטְפִים אוֹתִיּוֹת!',function(){G.fruit()});
+  if(i===13)go('nikud',17,-5,'🎯','שִׁמְעוּ וּבַחֲרוּ!',openNikud);
+  if(i===16)go('memory',-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()});
+  if(i===12||i===18||i===24)pic(i)});
+ if(!gate)go('verse',versePos.x,versePos.z+3.4,'בָּרָא','לְכוּ אֶל הַמִּלָּה!',openVerse);
+ else go('order',versePos.x,versePos.z+3.4,'📜','מְסַדְּרִים אֶת הַפָּסוּק!',function(){G.order()});
+ if(owned.length<SHOP.length)MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
   short:'🛒',say:'קְנוּ בַּחֲנוּת!',open:openShop});
 }
 
@@ -1057,6 +1142,8 @@ function dist2(p,q){var dx=p.x-q.x,dz=p.z-q.z;return dx*dx+dz*dz}
 function missionTarget(){var m=MISSIONS[missionIdx];if(!m)return null;
  if(m.type==='collect'||m.type==='find'){var left=orbs.filter(function(o){return!o.taken});
   if(!left.length)return null;
+  if(!findHint&&findRow)return{x:findRow.x,z:findRow.z};
+  left=left.filter(function(o){return o.item.ok!==false});
   left.sort(function(a,b){return dist2(playerPos,a)-dist2(playerPos,b)});
   return{x:left[0].x,z:left[0].z}}
  return{x:m.x,z:m.z}}
@@ -1065,16 +1152,19 @@ function updateStars(){var total=MISSIONS.length||6,doneN=Math.max(0,Math.min(mi
  $('starBar').textContent='⭐ '+doneN+'/'+total}
 
 function startMission(i){missionIdx=i;var m=MISSIONS[i];
+ if(m&&m.key==='shop'&&!SHOP.some(function(x){return owned.indexOf(x.id)<0&&x.price<=coins})){startMission(i+1);return}
  updateStars();
  if(!m){marker.visible=false;
-  $('missionText').textContent='⭐ אָ ⭐';
+  $('missionText').textContent='⭐ א'+mk()+' ⭐';
   $('missionDist').textContent='';
-  say('🎉 אָ 🎉','חוֹתֶמֶת עַל שַׁעַר הַקָּמַץ!',8000);
+  var nx=gate+1<GATE_CFG.length;if(nx)gatesOpen=Math.max(gatesOpen,gate+2);
+  say('🎉 א'+mk()+' 🎉',nx?'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה, וְנִפְתַּח שַׁעַר חָדָשׁ!':'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה!',8000);
+  if(nx){var gk=progKey();prog[gk]=0;setTimeout(function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())openGate(gate+1)},6500)}
   confetti();chime([523,659,784,1046]);return}
  $('missionText').textContent=m.short;
  $('missionDist').textContent='';
  marker.visible=true;
- if((m.type==='collect'||m.type==='find')&&renderer)spawnOrbs(m.items);
+ if((m.type==='collect'||m.type==='find')&&renderer)spawnOrbs(m);
  say(m.short,m.say,6000)}
 
 function completeMission(key,coinsGain){if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key===key){
@@ -1096,7 +1186,7 @@ var boardTapped={};
 
 var boardTapped={};
 function openKamatz(ret){boardTapped={};
- openPanel(panelHead('אָ')+
+ openPanel(panelHead('א'+mk())+
   '<div class="board">'+SYL.map(function(x,i){
    return '<button class="tile'+(x[2]===1?' pair':'')+'" id="tile'+i+'" data-act="tapSyl" data-arg="'+i+'" aria-label="'+x[0]+'"><span class="L'+(x[2]===2?' word':'')+'">'+x[0]+'</span></button>'}).join('')+'</div>'+
   '<p class="feedback" id="boardFb">☆☆☆☆☆☆</p>'+
@@ -1106,9 +1196,9 @@ function openKamatz(ret){boardTapped={};
 
 /* שיטת החיידר: שם הנקודה, שם האות, ואז הצליל — קוֹמֶץ אַלֶף, אוֹ */
 function chederSay(i){var x=SYL[i];if(x[2]===2)return phon(x);
- var base=x[0].replace('\u05b8',''),l=LETTERS.filter(function(q){return q[0]===base})[0];
- return l?(pron==='chabad'?'קוֹמֶץ ':'קָמַץ ')+letterSay(l)+', '+phon(x):phon(x)}
-function tapSyl(i){speak(chederSay(i));$('tile'+i).classList.add('hit');boardTapped[i]=1;learnedSyl[i]=1;
+ var base=x[0].replace(mk(),''),l=LETTERS.filter(function(q){return q[0]===base})[0];
+ return l?GATE_CFG[gate].say[pron==='chabad'?0:1]+' '+letterSay(l)+', '+phon(x):phon(x)}
+function tapSyl(i){speak(chederSay(i));$('tile'+i).classList.add('hit');boardTapped[i]=1;learn(SYL[i][0]);
  var n=Math.min(6,Object.keys(boardTapped).length),st='';
  for(var k=0;k<6;k++)st+=k<n?'⭐':'☆';
  $('boardFb').textContent=st;
@@ -1120,6 +1210,15 @@ function finishKamatz(){closePanel();
  say('🌟','יָפֶה מְאֹד!',5000)}
 var listenRound=0,listenTarget=null,listenTries=0;
 
+/* ===== מעקב: מה נלמד, מה עוד מתבלבל, ורצף הצלחות ===== */
+var weak={},streak=0;
+function learn(label){learnedSyl[label]=1;if(collected.indexOf(label)<0)collected.push(label);if(window.onLearn)onLearn(label)}
+function goodAnswer(label){if(label&&weak[label]&&--weak[label]<=0)delete weak[label];
+ streak++;if(streak>=5){streak=0;if(window.openTreasure)setTimeout(openTreasure,700)}}
+function badAnswer(label){if(label)weak[label]=Math.min(4,(weak[label]||0)+2);streak=0}
+/* בחירה שמחזירה בעדינות את מה שהתבלבל */
+function pickWeak(pool){var w=pool.filter(function(x){return weak[x.label]});
+ return w.length&&Math.random()<.5?w[Math.floor(Math.random()*w.length)]:pool[Math.floor(Math.random()*pool.length)]}
 function shuffle(a){return a.slice().sort(function(){return Math.random()-.5})}
 
 function openListen(){listenRound=0;
@@ -1132,7 +1231,7 @@ function openListen(){listenRound=0;
 
 function listenPool(){
  var m=MISSIONS[missionIdx];
- if(m&&m.key==='listenA')return LETTERS.map(function(l){return{label:l[0],say:letterSay(l)}});
+ if((m&&m.key.indexOf('listenA')===0)||startAt==='letters')return LETTERS.slice(0,Math.max(6,m&&m.upto||collected.length)).map(function(l){return{label:l[0],say:letterSay(l)}});
  return SYL.map(function(x){return{label:x[0],say:phon(x)}})}
 /* אותיות שנשמעות אותו דבר (ס/שׂ/ת, א/ע, ט/תּ, כּ/ק, ח/כ, ב/ו) לא מופיעות יחד */
 function soundKey(t){
@@ -1140,7 +1239,7 @@ function soundKey(t){
  return t.replace(/ש\u05c2/g,'ס').replace(/ע/g,'א').replace(/ט/g,'תּ').replace(/ק/g,'כּ').replace(/ח/g,'כ')}
 function newListen(){listenTries=0;
  var pool=listenPool();
- listenTarget=pool[Math.floor(Math.random()*pool.length)];
+ listenTarget=pickWeak(pool);
  var used={};used[soundKey(listenTarget.say)]=1;
  pool=pool.filter(function(x){if(x===listenTarget)return true;return soundKey(x.say)!==soundKey(listenTarget.say)});
  var pair=pool.filter(function(x){return x!==listenTarget&&
@@ -1156,16 +1255,16 @@ function newListen(){listenTries=0;
 
 function playListen(){if(listenTarget)speak(listenTarget.say)}
 
-function answerListen(btn){
+function answerListen(btn){if(document.querySelector('#listenOpts .good'))return; /* לחיצה כפולה */
  if(btn.dataset.ok==='true'){btn.classList.add('good');chime([660,880]);
   speak('יָפֶה מְאֹד! '+listenTarget.say);
-  $('listenFb').textContent='⭐';listenRound++;
+  $('listenFb').textContent='⭐';listenRound++;goodAnswer(listenTarget.label);
   setTimeout(function(){if(listenRound>=5){closePanel();
-     if(MISSIONS[missionIdx]&&(MISSIONS[missionIdx].key==='listen'||MISSIONS[missionIdx].key==='listenA'))
+     if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key.indexOf('listen')===0)
       completeMission(MISSIONS[missionIdx].key,6);
      say('🌟','יָפֶה מְאֹד!',5000)}
     else{newListen();playListen()}},1100);
- }else{btn.classList.add('bad');listenTries++;
+ }else{btn.classList.add('bad');listenTries++;badAnswer(listenTarget.label);
   $('listenFb').textContent='👂';
   if(listenTries>=2)document.querySelector('#listenOpts .opt[data-ok="true"]').classList.add('hint');
   playListen()}}
@@ -1188,14 +1287,14 @@ function newNikud(){nikudTries=0;var q=NIKUD[nikudIdx];
 
 function playNikud(){speak(NIKUD[nikudIdx].audio[pron])}
 
-function answerNikud(btn){var q=NIKUD[nikudIdx];
+function answerNikud(btn){if(document.querySelector('#nikudOpts .good'))return;var q=NIKUD[nikudIdx];
  if(btn.dataset.ok==='true'){btn.classList.add('good');chime([660,880]);
-  speak('נָכוֹן! '+q.audio[pron]);$('nikudFb').textContent='⭐';nikudIdx++;
+  speak('נָכוֹן! '+q.audio[pron]);$('nikudFb').textContent='⭐';nikudIdx++;goodAnswer();
   setTimeout(function(){if(nikudIdx>=NIKUD.length){closePanel();
      if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key==='nikud')completeMission('nikud',6);
      say('🌟','יָפֶה מְאֹד!',5000)}
     else{newNikud();playNikud()}},1200);
- }else{btn.classList.add('bad');nikudTries++;
+ }else{btn.classList.add('bad');nikudTries++;badAnswer();
   $('nikudFb').textContent='👂';
   if(nikudTries>=2)document.querySelector('#nikudOpts .opt[data-ok="true"]').classList.add('hint');
   playNikud()}}
@@ -1207,7 +1306,7 @@ function openVerse(){
   '<p class="feedback" id="verseFb"></p>');
  speak('קִרְאוּ וְלַחֲצוּ!');coach('#panelCard .verse','verse')}
 function versePhonetic(){return VERSE.map(function(v){return v.a[pron]}).join(' ')}
-function tapVerse(){speak(pron==='chabad'?'בּוֹרוֹ':'בָּרָא');
+function tapVerse(){if($('verseFb').textContent)return;speak(pron==='chabad'?'בּוֹרוֹ':'בָּרָא');
  $('verseFb').textContent='⭐';chime([523,659,784]);
  setTimeout(function(){closePanel();
   if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key==='verse')completeMission('verse',5);
@@ -1245,17 +1344,19 @@ function placeHouse(it,pop){var pm=plotMarkers[it.id];if(pm&&scene){scene.remove
 /* ===== שמירה במכשיר: מטבעות, בתים, משימות והגדרות ההורה ===== */
 var prog={letters:0,points:0},SAVE_KEY='bereishit.save',lastSave='';
 function saveState(){try{
- if(started&&missionIdx>=0)prog[builtStart||startAt]=missionIdx;
+ if(started&&missionIdx>=0)prog[builtKey||progKey()]=missionIdx;
  var d=JSON.stringify({v:1,gender:gender,startAt:startAt,pron:pron,finalName:finalName,pitch:pitch,friend:started||hasSave?friendKind:null,
-  coins:coins,owned:owned,collected:collected,syl:learnedSyl,rewarded:rewarded,prog:prog,
+  coins:coins,owned:owned,collected:collected,syl:learnedSyl,rewarded:rewarded,prog:prog,gate:gate,gatesOpen:gatesOpen,weak:weak,mic:micOK,tapped:tapped,room:room,
   place:$('placeSel').value,minutes:playMinutes,voice:$('voiceSel').value||savedVoice});
  if(d!==lastSave){localStorage.setItem(SAVE_KEY,d);lastSave=d}}catch(e){}}
-var hasSave=false,savedVoice='';
+var hasSave=false,savedVoice='',micOK=false,tapped={},room=[];
 function loadState(){try{var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d||d.v!==1)return;
  gender=d.gender;startAt=d.startAt;pron=d.pron;finalName=d.finalName||'lange';syncSeg('seg-final',finalName);pitch=d.pitch;playMinutes=d.minutes;savedVoice=d.voice||'';
  syncSeg('seg-gender',gender);syncSeg('seg-start',startAt);syncSeg('seg-pron',pron);syncSeg('seg-pitch',pitch);syncSeg('seg-time',playMinutes);
  $('placeSel').value=d.place;if(savedVoice)$('voiceSel').value=savedVoice;
- coins=d.coins;collected=d.collected||[];learnedSyl=d.syl||{};rewarded=d.rewarded||{};prog=d.prog||prog;
+ coins=d.coins;collected=d.collected||[];learnedSyl=d.syl||{};rewarded=d.rewarded||{};prog=d.prog||prog;weak=d.weak||{};micOK=!!d.mic;tapped=d.tapped||{};room=d.room||[];syncSeg('seg-mic',micOK?'1':'0');gatesOpen=d.gatesOpen||1;
+ Object.keys(learnedSyl).forEach(function(k){if(/^\d+$/.test(k)){delete learnedSyl[k];if(SYL_KAMATZ[k])learnedSyl[SYL_KAMATZ[k][0]]=1}});
+ setGate(startAt==='letters'?0:(d.gate||0));
  if(d.friend){friendKind=d.friend;hasSave=true}
  (d.owned||[]).forEach(function(id){var it=SHOP.filter(function(x){return x.id===id})[0];
   if(it&&owned.indexOf(id)<0){owned.push(id);placeHouse(it)}})}catch(e){try{console.error(e)}catch(_){}}}
@@ -1307,7 +1408,7 @@ function continueGame(){
   chime([523,659]);speak('בַּחֲרוּ חָבֵר!');coach('#ov-friend [data-arg=alef]','friend');return}
  resumeWorld();
  var m=MISSIONS[missionIdx];
- say(m?m.short:'⭐ אָ ⭐',m?m.say:'יָפֶה מְאֹד!',6000)}
+ say(m?m.short:'⭐ א'+mk()+' ⭐',m?m.say:'יָפֶה מְאֹד!',6000)}
 
 function goPlace(x,z,angle,msg,speakText){
  if(shabbatLocked(new Date())){showRest(true);return}
@@ -1343,28 +1444,30 @@ function openLetters(ret){letterTapped={};
   '<button class="doneBtn" id="letterDone" disabled data-act="closePanel">▶ ⭐</button>',ret);
  speak('לִחְצוּ עַל כָּל אוֹת וְתִשְׁמְעוּ!');coach('#ltile0','ltile')}
 function tapLetter(i){speak(letterSay(LETTERS[i]));$('ltile'+i).classList.add('hit');letterTapped[i]=1;
- if(collected.indexOf(LETTERS[i][0])<0)collected.push(LETTERS[i][0]);
+ learn(LETTERS[i][0]);
  var n=Math.min(6,Object.keys(letterTapped).length),st='';
  for(var k=0;k<6;k++)st+=k<n?'⭐':'☆';
  $('letterFb').textContent=st;
  if(n>=6)$('letterDone').disabled=false}
-function startStage(v){
+function startStage(v,keep){
  if(shabbatLocked(new Date())){showRest(true);return}
  if(restShown)return;
- saveState();startAt=v;syncSeg('seg-start',v);
+ saveState();if(v==='letters')setGate(0);else if(!keep&&startAt==='letters')setGate(Math.min(gatesOpen,GATE_CFG.length)-1);
+ startAt=v;syncSeg('seg-start',v);
  speak(v==='letters'?'אוֹתִיּוֹת!':'נְקֻדּוֹת!');
  if(!started){continueGame();return}
- buildMissions();missionIdx=resumeAt(v);
+ buildMissions();missionIdx=resumeAt(progKey());
  if(renderer&&friendKind==='alef'&&friend){scene.remove(friend);friend=makeAlef();friend.position.copy(friendPos)}
  if(!renderer){if(v==='letters')openLetters('menu');else openKamatz('menu');return}
  resumeWorld();startMission(missionIdx)}
+function openGate(g){if(g>=gatesOpen)return;saveState();setGate(g);startStage('points',true)}
 function openGates(){
  openPanel(panelHead('🗺️')+
   '<button class="bigChoice" data-act="stage" data-arg="letters">א · אותיות ▶</button>'+
   '<button class="bigChoice" data-act="stage" data-arg="points">אָ · נקודות ▶</button>'+
-  '<div class="gates">'+GATES.map(function(g){
-   return g[2]
-    ?'<button class="gate open" data-act="kamatz" data-arg="menu" aria-label="'+g[0]+'"><span class="ex">'+g[1]+'</span>▶</button>'
+  '<div class="gates">'+GATES.map(function(g,gi){
+   return gi<gatesOpen&&gi<GATE_CFG.length
+    ?'<button class="gate open" data-act="openGate" data-arg="'+gi+'" aria-label="'+g[0]+'"><span class="ex">'+g[1]+'</span>▶</button>'
     :'<button class="gate locked" data-act="lockedGate" data-arg="'+g[0]+'" aria-label="'+g[0]+'"><span class="ex">'+g[1]+'</span>🔒</button>'
   }).join('')+'</div><p class="feedback" id="gateFb"></p>','menu');
  speak('בַּחֲרוּ!')}
@@ -1375,7 +1478,7 @@ function lockedGate(name){$('gateFb').textContent='🔒';speak('עוֹד נָע�
 
 function openCollection(){
  var total=MISSIONS.length||6,doneN=Math.max(0,Math.min(missionIdx,total));
- var syl=Object.keys(learnedSyl).map(function(i){return SYL[i][0]});
+ var syl=Object.keys(learnedSyl);
  var letters=collected.concat(syl.filter(function(x){return collected.indexOf(x)<0}));
  var houses=SHOP.filter(function(x){return owned.indexOf(x.id)>-1});
  openPanel(panelHead('🎒')+
@@ -1391,13 +1494,12 @@ function openCollection(){
 
 function openMissions(){
  if(!MISSIONS.length)buildMissions();
- var icons={kamatz:'אָ',listen:'👂',listenA:'👂',nikud:'🎯',verse:'בָּרָא',shop:'🛒'};
- openPanel(panelHead('⭐')+
+  openPanel(panelHead('⭐')+
   '<button class="bigChoice" data-act="gates">🗺️</button>'+
   '<div class="mlist">'+MISSIONS.map(function(m,i){
    var st=i<missionIdx?'✅':(i===Math.max(missionIdx,0)?'▶️':'☆');
    var cls=i<missionIdx?' done':(i===Math.max(missionIdx,0)?' cur':'');
-   return '<div class="mrow'+cls+'"><span class="st">'+st+'</span><span class="mic">'+(icons[m.key]||m.short.replace('🔍 ',''))+'</span></div>'}).join('')+'</div>'+
+   return '<div class="mrow'+cls+'"><span class="st">'+st+'</span><span class="mic">'+m.short.replace('🔍 ','')+'</span></div>'}).join('')+'</div>'+
   '<button class="doneBtn" data-act="goMission">'+(started?'👣 ▶':'▶️')+'</button>','menu');
  speak('לִחְצוּ, וְנֵלֵךְ!');coach('#panelCard .doneBtn','missions')}
 
@@ -1441,7 +1543,7 @@ function startGame(){if(shabbatLocked(new Date())){$('ov-parent').classList.remo
    player.scale.y=1+(moving?0:Math.sin(elapsed*2)*.015);
   friend.scale.y=1+Math.sin(elapsed*2+1.2)*.015;
   player.position.copy(playerPos);player.rotation.y=playerAngle}
-  if(builtPron!==pron||builtStart!==startAt||builtFinal!==finalName){saveState();buildMissions();var mi=resumeAt(startAt);
+  if(builtPron!==pron||builtStart!==startAt||builtFinal!==finalName){saveState();buildMissions();var mi=resumeAt(progKey());
    if(mi>=0&&mi<MISSIONS.length)startMission(mi);else updateStars()}
   resumeWorld();return}
  $('ov-friend').classList.add('on');
@@ -1456,7 +1558,7 @@ function pickFriend(f){friendKind=f;$('ov-friend').classList.remove('on');
  player.position.copy(playerPos);player.rotation.y=playerAngle;
  friend.position.copy(friendPos);
  playing=true;started=true;restShown=false;
- if(first){buildMissions();playStart=Date.now();setCoins(coins);startMission(resumeAt(startAt))}
+ if(first){buildMissions();playStart=Date.now();setCoins(coins);startMission(resumeAt(progKey()))}
  else updateStars();
  resumeWorld();
  if(pendingPlace){var pp=pendingPlace;pendingPlace=null;
@@ -1498,6 +1600,9 @@ renderer.domElement.addEventListener('pointerup',function(e){
  if(playing&&!uiBlocked()&&dragMoved<7&&performance.now()-dragT<350){
   var ndc=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
   var rc=new THREE.Raycaster();rc.setFromCamera(ndc,camera);
+  var oh=null;orbs.forEach(function(o){if(!oh&&!o.taken&&rc.intersectObject(o.g,true).length)oh=o});
+  if(oh){walkTarget={x:oh.x,z:oh.z};autoWalk=false;return}
+  if(window.worldTap&&worldTap(rc))return;
   var hit=rc.intersectObject(ground);
   if(hit.length)walkTarget={x:hit[0].point.x,z:hit[0].point.z}}});
 /* ===== אלף מראה איפה ללחוץ: פעם אחת לכל דבר חדש ===== */
@@ -1514,14 +1619,21 @@ function coachOff(){if(coachEl)coachEl.classList.remove('coached');coachEl=null;
 document.addEventListener('click',function(e){if(coachEl&&coachEl.contains(e.target))coachOff()},true);
 
 /* ===== סיפור הפתיחה: זריחה, רכבת האותיות, אלף מברכת ומדגימה ===== */
-var intro=null,introRun=0;
-var SKY_NIGHT=new THREE.Color(0x5b5f9e),SKY_DAWN=new THREE.Color(0xffb98a),SKY_DAY=new THREE.Color(0xffffff);
+var intro=null,introRun=0,tuneGain=null;
+/* מנגינה רכה מקורית לפתיחה, נוצרת במכשיר ונשמעת חלש מתחת לקול */
+function introTune(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ var G=tuneGain=AC.createGain();G.gain.value=.5;G.connect(AC.destination);
+ var N=[392,440,523,587,523,440,392,0,440,523,587,659,587,523,440,0,523,587,659,784,659,587,523,440,392,440,523,440,392,330,392,0],B=[196,220,262,196,220,262,196,196];
+ function n(f,t,d,v,ty){if(!f)return;var o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(g);g.connect(G);o.start(t);o.stop(t+d+.05)}
+ for(var r=0;r<2;r++)N.forEach(function(f,i){var t=AC.currentTime+.1+(r*32+i)*.36,k=r?.045:.1;n(f,t,.75,k,'triangle');n(f*2,t,.4,k*.25,'sine');if(i%4===0)n(B[i/4],t,1.5,k*.8,'sine')})}catch(e){}}
+function stopTune(){try{if(tuneGain){tuneGain.gain.linearRampToValueAtTime(0,AC.currentTime+.4);var g=tuneGain;setTimeout(function(){g.disconnect()},700);tuneGain=null}}catch(e){}}
+var SKY_NIGHT=new THREE.Color(0x7d7fd0),SKY_DAWN=new THREE.Color(0xffcdb8),SKY_DAY=new THREE.Color(0xffffff);
 function introSeen(){try{return localStorage.getItem('bereishit.intro')==='1'}catch(e){return false}}
 function setDawn(k){ /* 0 = לפני הזריחה, 1 = יום */
  var c=k<.5?SKY_NIGHT.clone().lerp(SKY_DAWN,k*2):SKY_DAWN.clone().lerp(SKY_DAY,k*2-1);
  occluders.forEach(function(o){o.g.visible=true});
  skyMesh.material.color.copy(c);scene.fog.color.set(0xd8f2fb).multiply(c);
- renderer.toneMappingExposure=.5+.64*k;sun.intensity=.25+1.6*k;
+ renderer.toneMappingExposure=DAY_EXPO*(.55+.45*k);sun.intensity=.25+1.6*k;
  sun.color.set(0xff9a5c).lerp(new THREE.Color(0xffe2ae),k);
  sunBall.position.y=sunHalo.position.y=-8+50*k}
 function smooth(k){k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
@@ -1552,13 +1664,13 @@ function startIntro(){
  if(player)player.visible=false;if(friend)friend.visible=false;marker.visible=false;
  orbs.forEach(function(o){o.g.visible=false});
  intro={phase:0,t:0,alef:a,orb:orb,reg:letterRegistry.length};trainAngle=Math.PI/2-1.5;setDawn(0);
- chime([392,494,587,784])}
-function endIntro(){if(!intro)return;var I=intro;intro=null;introRun++;
+ introTune()}
+function endIntro(){if(!intro)return;var I=intro;intro=null;introRun++;stopTune();
  try{speechSynthesis.cancel()}catch(e){}
  scene.remove(I.alef);scene.remove(I.orb);setDawn(1);
  document.body.classList.remove('intro');
  if(player)player.visible=true;if(friend)friend.visible=true;
- orbs.forEach(function(o){o.g.visible=!o.taken});marker.visible=started&&!!MISSIONS[missionIdx];
+ orbs.forEach(function(o){o.g.visible=!o.taken});var cm=MISSIONS[missionIdx];marker.visible=started&&!!cm&&(cm.type!=='find'||findHint);
  showMenu();if(!started)coach('#continueBtn','play')}
 function animateIntro(dt){var I=intro,now=performance.now();I.t+=Math.min(.5,(now-(I.last||now))/1000);I.last=now;var t=I.t,p=I.phase,a=I.alef,u=a.userData,tall=innerWidth<innerHeight;
  var from,to,look;
@@ -1599,11 +1711,13 @@ function animate(){requestAnimationFrame(animate);
   var s=Math.min(1,p.t),ease=1+2.2*Math.pow(s-1,3)+1.2*Math.pow(s-1,2);
   p.g.scale.set(ease,ease,ease);if(s>=1){p.g.scale.set(1,1,1);popping.splice(pi,1)}}
  orbs.forEach(function(o,i){if(o.taken)return;
-  o.g.position.y=o.baseY+Math.sin(elapsed*1.7+i*1.3)*.26;o.g.rotation.y+=dt*.55});
+  o.g.position.y=o.baseY+Math.sin(elapsed*1.7+i*1.3)*.26;
+  o.g.rotation.y=Math.atan2(camera.position.x-o.x,camera.position.z-o.z)+Math.sin(elapsed*1.3+i)*.16;
+  if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(elapsed*40)*.18}});
  if(marker.visible){mRing.rotation.z+=dt*1.6;
   mCone.position.y=5.4+Math.sin(elapsed*2.2)*.4;
   var t=missionTarget();if(t)marker.position.set(t.x,0,t.z)}
- coachPlace();
+ coachPlace();if(window.worldTick)worldTick(dt);
  if(intro)animateIntro(dt);
  else if(playing&&player){
   restTick+=dt;
@@ -1666,10 +1780,15 @@ function animate(){requestAnimationFrame(animate);
   if(m&&!uiBlocked()){
    if(m.type==='collect'||m.type==='find'){
     orbs.forEach(function(o){if(o.taken)return;
-     if(dist2(playerPos,o)<5.2){o.taken=true;scene.remove(o.g);
-      if(collected.indexOf(o.item.label)<0)collected.push(o.item.label);
+     if(dist2(playerPos,o)>=6.5)o.cool=false;
+     if(dist2(playerPos,o)<5.2){
+      if(o.item.ok===false){if(!o.cool){o.cool=true;o.shake=.5;autoWalk=false;walkTarget=null;badAnswer(m.items[0].label);
+        findHint=true;marker.visible=true;chime([330,294]);
+        say(m.pic?m.short:'<span class="serif">'+m.items[0].label+'</span>',(o.item.pic?'':'זֶה '+o.item.say+'. ')+m.say,4500)}return}
+      o.taken=true;scene.remove(o.g);goodAnswer(o.item.label);
+      if(!o.item.pic)learn(o.item.label);
       earn(1);say('<span class="serif">'+o.item.label+'</span>',o.item.say,3200);
-      var left=orbs.filter(function(x){return!x.taken}).length;
+      var left=orbs.filter(function(x){return!x.taken&&x.item.ok!==false}).length;
       if(left===0){clearOrbs();
        if(m.type==='find'){say('⭐ '+o.item.label,null,3500);completeMission(m.key,0)}
        else{say('🌟','יָפֶה מְאֹד!',5000);completeMission(m.key,0)}}
@@ -1698,6 +1817,12 @@ function animate(){requestAnimationFrame(animate);
   /* כשהולכים לבד ליעד, המצלמה מסתובבת אחרי הילד ורואים לאן מגיעים */
   if(walkTarget&&moving&&dragId===null){var cy=playerAngle+Math.PI-camYaw;
    while(cy>Math.PI)cy-=Math.PI*2;while(cy<-Math.PI)cy+=Math.PI*2;camYaw+=cy*Math.min(1,dt*1.6)}
+  /* הגענו: מסתובבים אל האותיות כדי שהילד יראה את כולן ויבחר */
+  if(findRow&&findRow.look&&!uiBlocked()&&Math.hypot(playerPos.x-findRow.x,playerPos.z-findRow.z)<4){
+   if(dragId!==null)findRow.look=0;var ly=Math.atan2(playerPos.x-findRow.cx,playerPos.z-findRow.cz)-camYaw;
+   while(ly>Math.PI)ly-=Math.PI*2;while(ly<-Math.PI)ly+=Math.PI*2;camYaw+=ly*Math.min(1,dt*4);
+   if(!moving){var lp=camYaw+Math.PI-playerAngle;while(lp>Math.PI)lp-=Math.PI*2;while(lp<-Math.PI)lp+=Math.PI*2;playerAngle+=lp*Math.min(1,dt*6)}
+   if(Math.abs(ly)<.02&&!moving)findRow.look=0}
   var camDist=innerWidth<640?15.5:13.5;
   var desired=new THREE.Vector3(
    playerPos.x+Math.sin(camYaw)*camDist,8.6,playerPos.z+Math.cos(camYaw)*camDist);
@@ -1708,7 +1833,7 @@ function animate(){requestAnimationFrame(animate);
    var k=Math.max(0,Math.min(1,((o.x-ax)*bx+(o.z-az)*bz)/(bx*bx+bz*bz||1)));
    o.g.visible=!(k<.86&&Math.hypot(ax+bx*k-o.x,az+bz*k-o.z)<o.r)});
  }else{
-  if(document.body.classList.contains('splash')){camera.position.set(26,20,74);camera.lookAt(-10,9,0)}else{
+  if(document.body.classList.contains('splash')){camera.position.set(26,20,74);camera.lookAt(-6,9,0)}else{
   var oa=elapsed*.07;
   camera.position.set(Math.sin(oa)*30,15,Math.cos(oa)*30);
   camera.lookAt(0,3,-4)}
@@ -1724,7 +1849,9 @@ updateMenu();
 setInterval(saveState,2000);
 addEventListener('pagehide',saveState);
 if(shabbatLocked(new Date()))showRest(true);
-else if(!introSeen()){document.body.classList.add('splash');setDawn(.42)}
+else if(!introSeen()){document.body.classList.add('splash');setDawn(.7)}
 </script>
+<script src="games.js"></script>
+<script src="world.js"></script>
 </body>
 </html>
