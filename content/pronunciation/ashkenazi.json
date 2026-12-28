@@ -98,6 +98,16 @@
       "written": "שָׁלוֹם",
       "say": "sholoim",
       "note": "אומרים sholoim, לא sholoyam. חולם אוֹי."
+    },
+    {
+      "written": "כָּל",
+      "say": "KOL",
+      "note": "קמץ קטן, אומרים kol לא kal."
+    },
+    {
+      "written": "כָּל הַכָּבוֹד",
+      "say": "KOL hakavod",
+      "note": "כל בקמץ קטן kol, והשאר טבעי. לא kal hakavod ולא כּוֹל הַכּוֹבוֹיְד."
     }
   ],
   "letter_names_say": {
