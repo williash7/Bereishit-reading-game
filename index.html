@@ -33,6 +33,7 @@ button{font-family:inherit;cursor:pointer;min-height:44px;touch-action:manipulat
 #arrow{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#ffd75e;border:3px solid #17324a;display:flex;align-items:center;justify-content:center;font-size:19px;color:#17324a}
 #arrow span{display:block;transition:transform .15s linear}
 #missionText{font-family:"Frank Ruhl Libre","Heebo",serif;font-size:36px;line-height:1.3}
+@media(min-width:760px){#mission{align-self:center;min-width:340px}}
 #mission small{display:block;font-size:14px;color:#48657d;font-weight:700}
 #walkBtn{pointer-events:auto;margin-inline-start:auto;background:#2e9e5b;color:#fff;border:3px solid #17324a;border-radius:999px;font-size:17px;font-weight:900;padding:9px 18px;box-shadow:0 4px 0 #17324a;white-space:nowrap}
 #bubbleWrap{position:fixed;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));inset-inline:0;z-index:25;display:none;justify-content:center;pointer-events:none;padding:0 120px}
@@ -1722,9 +1723,9 @@ function introSeen(){try{return localStorage.getItem('bereishit.intro')==='1'}ca
 function setDawn(k){ /* 0 = לפני הזריחה, 1 = יום */
  var c=k<.5?SKY_NIGHT.clone().lerp(SKY_DAWN,k*2):SKY_DAWN.clone().lerp(SKY_DAY,k*2-1);
  occluders.forEach(function(o){o.g.visible=!o.g.userData.off});
- skyMesh.material.color.copy(c);scene.fog.color.set(0xd8f2fb).multiply(c);
- renderer.toneMappingExposure=DAY_EXPO*(.55+.45*k);sun.intensity=.25+1.6*k;
- sun.color.set(0xff9a5c).lerp(new THREE.Color(0xffe2ae),k);
+ skyMesh.material.color.copy(c);scene.fog.color.set(0xdff0ea).multiply(c);
+ renderer.toneMappingExposure=DAY_EXPO*(.55+.45*k);sun.intensity=.25+2.2*k;
+ sun.color.set(0xff9a5c).lerp(new THREE.Color(0xffdda0),k);
  sunBall.position.y=sunHalo.position.y=-8+50*k}
 function smooth(k){k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)}
 function introPhase(n){var I=intro;if(!I)return;I.phase=n;I.t=0;
@@ -1870,14 +1871,15 @@ function animate(){requestAnimationFrame(animate);
   player.position.copy(playerPos);
   var py=onBridge?groundY(playerPos.x,playerPos.z):0;player.position.y=py+(moving&&!uiBlocked()?Math.abs(Math.sin(walkPhase))*.14:0);if(jumpT>=0){jumpT+=dt;if(jumpT>.72)jumpT=-1;else{player.position.y+=Math.sin(jumpT/.72*Math.PI)*2.3;if(window.FUN&&FUN.jumped)FUN.jumped()}}
   player.rotation.y=playerAngle;
-  var swing=moving&&!uiBlocked()?Math.sin(walkPhase)*.75:0;
+  var swing=moving&&!uiBlocked()?Math.sin(walkPhase)*.95:0;player.rotation.x=moving&&!uiBlocked()?.1:0;
   var u=player.userData;
   u.armL.rotation.x=swing;u.armR.rotation.x=u.hold?-.6:-swing;
   u.legL.rotation.x=-swing;u.legR.rotation.x=swing;
-  var back={x:playerPos.x-Math.sin(playerAngle)*3.1+Math.cos(playerAngle)*1.1,
-            z:playerPos.z-Math.cos(playerAngle)*3.1-Math.sin(playerAngle)*1.1};
+  /* החבר רץ לצד הילד, כדי שלא יסתיר את הדרך */
+  var back={x:playerPos.x+Math.sin(playerAngle)*.4+Math.cos(playerAngle)*2.9,
+            z:playerPos.z+Math.cos(playerAngle)*.4-Math.sin(playerAngle)*2.9};
   var fdx=back.x-friendPos.x,fdz=back.z-friendPos.z,fd=Math.hypot(fdx,fdz);
-  if(fd>.4){var fs=Math.min(fd,dt*6.4);
+  if(fd>.4){var fs=Math.min(fd,dt*(fd>5?16:moving?12:6.4));
    friendPos.x+=fdx/fd*fs;friendPos.z+=fdz/fd*fs;
    friend.rotation.y=Math.atan2(fdx,fdz)}
   if(onBridge)friendPos.z=Math.max(-1.4,Math.min(1.4,friendPos.z));
@@ -1937,17 +1939,16 @@ function animate(){requestAnimationFrame(animate);
    while(ly>Math.PI)ly-=Math.PI*2;while(ly<-Math.PI)ly+=Math.PI*2;camYaw+=ly*Math.min(1,dt*4);
    if(!moving){var lp=camYaw+Math.PI-playerAngle;while(lp>Math.PI)lp-=Math.PI*2;while(lp<-Math.PI)lp+=Math.PI*2;playerAngle+=lp*Math.min(1,dt*6)}
    if(Math.abs(ly)<.02&&!moving)findRow.look=0}
-  var camDist=innerWidth<640?15.5:13.5;
+  var tall=innerWidth<innerHeight,camDist=tall?14.2:12.2,camH=tall?7:5.6;
   var desired=new THREE.Vector3(
-   playerPos.x+Math.sin(camYaw)*camDist,8.6+py,playerPos.z+Math.cos(camYaw)*camDist);
+   playerPos.x+Math.sin(camYaw)*camDist,camH+py,playerPos.z+Math.cos(camYaw)*camDist);
   camera.position.lerp(desired,Math.min(1,dt*5));
-  camera.lookAt(playerPos.x,2.2+py,playerPos.z);
+  camera.lookAt(playerPos.x,(tall?2.7:3.25)+py,playerPos.z);if(window.sunFollow)sunFollow(playerPos.x,playerPos.z);
   /* הצל הולך עם הילד גם לשכונה */
-  var fr=Math.hypot(playerPos.x,playerPos.z)>40?1:0,qx=fr*Math.round(playerPos.x*.7/8)*8,qz=fr*Math.round(playerPos.z*.7/8)*8;if(sun.target.position.x!==qx||sun.target.position.z!==qz){sun.target.position.set(qx,0,qz);sun.position.set(38+qx,52,26+qz);sun.target.updateMatrixWorld()}
   /* עץ או בית שעומד בין המצלמה לילד — נעלם לרגע */
   occluders.forEach(function(o){var ax=camera.position.x,az=camera.position.z,bx=playerPos.x-ax,bz=playerPos.z-az;
    var k=Math.max(0,Math.min(1,((o.x-ax)*bx+(o.z-az)*bz)/(bx*bx+bz*bz||1)));
-   o.g.visible=!o.g.userData.off&&!(k<.86&&Math.hypot(ax+bx*k-o.x,az+bz*k-o.z)<o.r)});
+   o.g.visible=!o.g.userData.off&&!(k<.92&&Math.hypot(ax+bx*k-o.x,az+bz*k-o.z)<o.r)});
  }else{
   if(document.body.classList.contains('splash')){camera.position.set(26,20,74);camera.lookAt(-6,9,0)}else{
   var oa=elapsed*.07;
@@ -1977,6 +1978,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="siddur.js"></script>
 <script src="build.js"></script>
 <script src="market.js"></script>
+<script src="scenery.js"></script>
 <script src="fx.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
