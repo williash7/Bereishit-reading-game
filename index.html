@@ -1101,19 +1101,28 @@ function makeAlef(){var g=new THREE.Group(),body=new THREE.Group();body.position
  [[-.62,.26],[.32,.12]].forEach(function(p){sph(.11,0xf4a9c0,p[0],p[1],.26,body).castShadow=false});
  var armL=new THREE.Group(),armR=new THREE.Group(),legL=new THREE.Group(),legR=new THREE.Group();
  armL.position.set(-1.12,2.85,0);armR.position.set(1.16,2.8,0);armL.rotation.z=-.45;armR.rotation.z=.45;
- [armL,armR].forEach(function(a){cyl(.1,.1,.75,0xf2b705,0,-.36,0,a);sph(.19,0xffffff,0,-.8,0,a);g.add(a)});
+ /* זרוע עגולה עם מרפק, כדי שהנפנוף יהיה רך */
+ var fore=[armL,armR].map(function(a,i){function cap(l,y,p){var m=new THREE.Mesh(new THREE.CapsuleGeometry(.115,l,8,16),gold);m.position.y=y;m.castShadow=true;p.add(m)}
+  cap(.36,-.2,a);var f=new THREE.Group();f.position.y=-.38;a.add(f);cap(.34,-.17,f);sph(.2,0xffffff,0,-.45,0,f);var th=sph(.085,0xffffff,i?-.15:.15,-.4,.05,f);th.scale.y=1.4;g.add(a);return f});
  legL.position.set(-.9,.9,0);legR.position.set(.92,.9,0);
  [legL,legR].forEach(function(l){cyl(.13,.13,.62,0x2e7fc2,0,-.36,0,l);
   var sh=sph(.26,0xe2574c,0,-.72,.12,l);sh.scale.set(.9,.62,1.35);g.add(l)});
- g.userData={armL:armL,armR:armR,legL:legL,legR:legR,body:body,eyes:eyes};
+ g.userData={armL:armL,armR:armR,legL:legL,legR:legR,body:body,eyes:eyes,fore:fore};
  scene.add(g);return g}
 
 /* אלף חיה: ממצמצת, נושמת, מנתרת, מנופפת ומסתכלת סביב */
-function liveAlef(g,go,t){var u=g.userData,b=(t+.4)%3.6,bl=b<.18?Math.max(.08,Math.abs(b-.09)/.09):1,h=go?Math.abs(Math.sin(t*10)):0,n=Math.sin(t*2.2);
+/* כל תנועה עוברת בהדרגה מאחת לשנייה: הליכה, עמידה, נפנוף ומצמוץ */
+function softTo(a,b,k,dt){return a+(b-a)*(1-Math.exp(-k*dt))}
+function liveAlef(g,go,t){var u=g.userData,s=u.s||(u.s={t:t,w:0,v:0,p:0}),dt=Math.min(.06,Math.max(0,t-s.t));s.t=t;
+ s.w=softTo(s.w,go?1:0,7,dt);s.p+=dt*(2.2+7.2*s.w);var cyc=t%8.5,hi=!go&&cyc>3.2&&cyc<5.9;s.v=softTo(s.v,hi?1:0,hi?6:5,dt);
+ var b=(t+.4)%3.6,bl=b<.26?1-.92*Math.pow(Math.sin(b/.26*Math.PI),2):1,w=s.w,q=1-w,st=Math.sin(s.p),h=.5-.5*Math.cos(s.p*2),br=Math.sin(t*2.1),v=s.v,wa=Math.sin(t*7.6);
  u.eyes.forEach(function(e){e.scale.y=bl;e.rotation.y=Math.sin(t*.7)*.22});
- u.body.scale.set(1-(go?.06*h:.012*n),1+(go?.08*h:.018*n),1);u.body.rotation.z=go?Math.sin(t*10)*.07:Math.sin(t*1.1)*.03;u.body.position.y=2.12+(go?.08*h:.02*n);
- u.armL.rotation.z=-.45-(go?.25*h:0);u.armR.rotation.z=.45+(go?.25*h:Math.sin(t*.9)>.55?1.9+Math.sin(t*9)*.35:0)}
-var player=null,friend=null;
+ u.body.scale.set(1-.045*h*w-.012*br*q,1+.06*h*w+.018*br*q,1);u.body.rotation.z=st*.06*w+(Math.sin(t*1.1)*.03-.05*v)*q;u.body.position.y=2.12+.08*h*w+.02*br*q;
+ u.armL.rotation.set(st*.75*w+Math.sin(t*1.7)*.07*q,0,-.42-.16*w-.04*br*q);u.armR.rotation.set(-st*.75*w*(1-v)-Math.sin(t*1.7)*.07*q,0,.42+.16*w+.04*br*q+1.55*v);
+ u.fore[0].rotation.set(-.35*w-.12,0,.12);u.fore[1].rotation.set((-.35*w-.12)*(1-v),0,-.12*(1-v)+v*(.75+wa*.42));
+ u.legL.rotation.x=-st*.75*w;u.legR.rotation.x=st*.75*w;return h*w}
+var player=null,friend=null,friendGo=false,friendV=0,walkW=0;
+function turnTo(a,b,k,dt){var d=((b-a+Math.PI)%6.283185+6.283185)%6.283185-Math.PI;return a+d*(1-Math.exp(-k*dt))}
 playerPos=new THREE.Vector3(0,0,12);var playerAngle=Math.PI,walkPhase=0,moving=false;
 friendPos=new THREE.Vector3(2.4,0,13.4);
 marker=new THREE.Group();scene.add(marker);
@@ -1869,9 +1878,9 @@ function animate(){requestAnimationFrame(animate);
       else{var sd=(mx*cz-mz*cx)>=0?1:-1;playerPos.x+=cz/cd*sd*speed*dt*.9;playerPos.z-=cx/cd*sd*speed*dt*.9}}}});
   }
   player.position.copy(playerPos);
-  var py=onBridge?groundY(playerPos.x,playerPos.z):0;player.position.y=py+(moving&&!uiBlocked()?Math.abs(Math.sin(walkPhase))*.14:0);if(jumpT>=0){jumpT+=dt;if(jumpT>.72)jumpT=-1;else{player.position.y+=Math.sin(jumpT/.72*Math.PI)*2.3;if(window.FUN&&FUN.jumped)FUN.jumped()}}
+  var py=onBridge?groundY(playerPos.x,playerPos.z):0;player.position.y=py+(.5-.5*Math.cos(walkPhase*2))*.14*walkW;if(jumpT>=0){jumpT+=dt;if(jumpT>.72)jumpT=-1;else{player.position.y+=Math.sin(jumpT/.72*Math.PI)*2.3;if(window.FUN&&FUN.jumped)FUN.jumped()}}
   player.rotation.y=playerAngle;
-  var swing=moving&&!uiBlocked()?Math.sin(walkPhase)*.95:0;player.rotation.x=moving&&!uiBlocked()?.1:0;
+  walkW=softTo(walkW,moving&&!uiBlocked()?1:0,10,dt);var swing=Math.sin(walkPhase)*.95*walkW+Math.sin(elapsed*1.8)*.05*(1-walkW);player.rotation.x=.1*walkW;
   var u=player.userData;
   u.armL.rotation.x=swing;u.armR.rotation.x=u.hold?-.6:-swing;
   u.legL.rotation.x=-swing;u.legR.rotation.x=swing;
@@ -1879,19 +1888,20 @@ function animate(){requestAnimationFrame(animate);
   var back={x:playerPos.x+Math.sin(playerAngle)*.4+Math.cos(playerAngle)*2.9,
             z:playerPos.z+Math.cos(playerAngle)*.4-Math.sin(playerAngle)*2.9};
   var fdx=back.x-friendPos.x,fdz=back.z-friendPos.z,fd=Math.hypot(fdx,fdz);
-  if(fd>.4){var fs=Math.min(fd,dt*(fd>5?16:moving?12:6.4));
-   friendPos.x+=fdx/fd*fs;friendPos.z+=fdz/fd*fs;
-   friend.rotation.y=Math.atan2(fdx,fdz)}
+  /* מתחיל ללכת רק כשהתרחק, ונעצר כשהגיע; המהירות משתנה בהדרגה */
+  if(fd>(friendGo?.25:.9))friendGo=true;else friendGo=false;var fgo=friendGo;
+  friendV=softTo(friendV,fgo?Math.min(16,fd*4.2+(moving?5:1.5)):0,8,dt);
+  if(fd>.01){var fs=Math.min(fd,dt*friendV);friendPos.x+=fdx/fd*fs;friendPos.z+=fdz/fd*fs;
+   if(friendKind!=='alef'&&fgo)friend.rotation.y=turnTo(friend.rotation.y,Math.atan2(fdx,fdz),10,dt)}
   if(onBridge)friendPos.z=Math.max(-1.4,Math.min(1.4,friendPos.z));
-  friend.position.set(friendPos.x,(onBridge?groundY(friendPos.x,friendPos.z):0)+(fd>.4?Math.abs(Math.sin(elapsed*10))*.12:Math.sin(elapsed*2)*.05),friendPos.z);
+  friend.position.set(friendPos.x,(onBridge?groundY(friendPos.x,friendPos.z):0)+Math.sin(elapsed*2)*.03+.03,friendPos.z);
   /* אלף תמיד פונה אל הילד, כדי שהאות לא תיראה הפוכה */
-  if(friendKind==='alef')friend.rotation.y=Math.atan2(camera.position.x-friend.position.x,camera.position.z-friend.position.z);
-  var fu=friend.userData,fswing=fd>.4?Math.sin(elapsed*10)*.7:Math.sin(elapsed*2)*.12;
-  fu.armL.rotation.x=fswing;fu.armR.rotation.x=-fswing;
-  fu.legL.rotation.x=-fswing;fu.legR.rotation.x=fswing;
-  if(fu.body)liveAlef(friend,fd>.4,elapsed);
+  if(friendKind==='alef')friend.rotation.y=turnTo(friend.rotation.y,Math.atan2(camera.position.x-friend.position.x,camera.position.z-friend.position.z),9,dt);
+  var fu=friend.userData;
+  if(fu.body)friend.position.y+=liveAlef(friend,fgo,elapsed)*.12;
+  else{fu.w=softTo(fu.w||0,fgo?1:0,8,dt);var fswing=Math.sin(elapsed*10)*.7*fu.w+Math.sin(elapsed*2)*.12*(1-fu.w);fu.armL.rotation.x=fswing;fu.armR.rotation.x=-fswing;fu.legL.rotation.x=-fswing;fu.legR.rotation.x=fswing;friend.position.y+=Math.abs(Math.sin(elapsed*10))*.12*fu.w}
   /* גוף שזז עם ההליכה: נטייה, מעיכה ומתיחה רכה */
-  var sq=moving&&!uiBlocked()?Math.abs(Math.sin(walkPhase)):Math.abs(Math.sin(elapsed*1.6))*.18;player.scale.set(1-.035*sq,1+.05*sq,1-.035*sq);player.rotation.z=moving&&!uiBlocked()?Math.sin(walkPhase)*.05:0;
+  var sq=(.5-.5*Math.cos(walkPhase*2))*walkW+(.5-.5*Math.cos(elapsed*2.2))*.2*(1-walkW);player.scale.set(1-.035*sq,1+.05*sq,1-.035*sq);player.rotation.z=Math.sin(walkPhase)*.05*walkW;
   var m=MISSIONS[missionIdx];
   if(m&&!uiBlocked()){
    if(m.type==='collect'||m.type==='find'){
