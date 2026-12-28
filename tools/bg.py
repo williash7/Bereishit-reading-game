@@ -167,15 +167,145 @@ def b_savana(W,H):
     ac(-W*.38,6,1.25);ac(W*.4,6.5,1.05);ac(W*.17,8,.7)
     for x,y,r in((-W*.42,-.6,.6),(-W*.33,-1.0,.34),(W*.43,-.8,.7)):ball(r,'B9A58A',(x,y,1.6),None,(1.3,1,.8),ro=.85)
     for j in range(int(W*4)):x=R.uniform(-W/2,W/2);y=R.uniform(-3,2);grass(x,y,1.2,1.45+.05*y,['C9A94E','B79C45','8FB04E'][j%3])
+# --- ים ---
+def b_ship(c,i):
+    p=E(rot=(0,0,math.radians(10)));d_alef(E((-.95,0,1.75),s=.6,p=p))
+    H_=[(-2.6,1.75),(-2.1,.75),(-1.3,.1),(1.5,.1),(2.3,.8),(2.6,1.75)];poly(H_,.62,'C67F43',p,bev=.18);poly([(-2.75,2.0),(-2.62,1.6),(2.62,1.6),(2.75,2.0)],.72,YL,p,bev=.1)
+    for x in(-1.2,-.1,1.0):o=cone(.27,.27,.12,YL,(x,-.84,1.0),p);o.rotation_euler.x=math.pi/2;o=cone(.18,.18,.16,'8FDCFF',(x,-.86,1.0),p,ro=.1);o.rotation_euler.x=math.pi/2
+    tube([(.55,0,1.8),(.55,0,5.3)],.1,'8A5A33',p);poly([(.4,2.35),(.4,4.95),(-.75,4.2),(-1.25,3.6)] if 0 else [(.75,2.3),(2.5,2.45),(2.15,3.7),(.75,5.0)],.05,'FFFFFF',p,bev=.09);poly([(.85,2.95),(2.38,3.05),(2.25,3.5),(.8,3.6)],.08,'5AAEF5',p,bev=.06);poly([(.55,5.2),(1.35,5.45),(.55,5.75)],.04,RD,p,bev=.05)
+def b_buoy(c,i):
+    ball(1,'FFFFFF',(0,0,.15),None,(1.25,.8,.86),seg=44)
+    tube([(math.cos(a*math.pi/16)*1.32,math.sin(a*math.pi/16)*.85,-.42) for a in range(33)],.27,RD)
+    for a in(-1.57,-.6,.6,-2.5,2.5):ball(.3,'FFFFFF',(math.cos(a)*1.32,math.sin(a)*.85,-.42),None,(.75,1.1,1.02),seg=18) if a<0 else None
+    tube([(0,0,.95),(0,0,1.35)],.05,NV);poly([(0,1.05),(.5,1.2),(0,1.38)],.03,YL,bev=.04)
+def b_sea(c,i): # רצועת גלים מחזורית
+    W=24
+    for y,z,cc,n,h in((6,1.05,'4FB4E6',6,.75),(3,.6,'379FDB',5,.8),(0,.1,'2388C9',4,.9)):
+        for k in range(-n,2*n+1):ball(1,cc,(-12+(k+.5)*W/n+(y*.35),y,z-.35),None,(W/n*.62,1.6,h),ro=.25,seg=44)
+        box(80,1.6,2,cc,(0,y,z-1.3),bev=0)
+        for k in range(-n,2*n+1):x=-12+(k+.5)*W/n+(y*.35);tube([(x-W/n*.3,y-1.45,z+h*.22),(x,y-1.62,z+h*.42),(x+W/n*.3,y-1.45,z+h*.22)],.055,'E9FAFF')
+def b_ripple(c,i):tube([(-1.2,0,0),(-.6,0,.25),(0,0,0),(.6,0,.25),(1.2,0,0)],.09,'FFFFFF')
+def b_dolphin(c,i): # קופץ מן המים, פונה שמאלה
+    A='4F9FE0';L='F2FAFF'
+    def P(t):return (-2.1+4.1*t, 2.55+1.15*math.sin(math.pi*(.18+.8*t)))
+    def rr(t):return .30+.62*math.sin(math.pi*min(1,(t+.16)/1.05))**.8*(1-.42*t) if t<.9 else .2
+    n=44
+    for k in range(n+1):
+        t=k/n;x,z=P(t);r=rr(t);ball(r,A,(x,0,z),None,(1,.86,1),seg=30)
+        if .02<t<.72:ball(r*.86,L,(x-.03,-.2,z-.24*r-.1),None,(1,.9,.86),seg=26)
+    x,z=P(0);tube([(x+.1,-.02,z-.05),(x-.45,-.02,z-.28),(x-.8,-.02,z-.36)],.21,A);tube([(x+.1,-.04,z-.28),(x-.4,-.04,z-.5),(x-.68,-.04,z-.55)],.15,L)
+    tube([(x-.78,-.2,z-.5),(x-.35,-.24,z-.46),(x+.05,-.5,z-.3),(x+.3,-.62,z-.02)],.03,'2C5F8F')
+    ball(.19,'FFFFFF',(x+.42,-.6,z+.28),None,(1,.6,1.1),ro=.1);ball(.125,'14213D',(x+.38,-.7,z+.28),None,(1,.5,1.1),ro=.05);ball(.045,'FFFFFF',(x+.42,-.77,z+.35),emit=1);ball(.14,'FF9DB5',(x+.52,-.68,z-.08),None,(1,.4,.7),seg=14)
+    x,z=P(.47);poly([(-.5,0),(.55,-.05),(.75,.95),(.3,.75)],.07,A,bev=.12).location=(x,0,z+rr(.47)*.86)
+    x,z=P(.33);o=poly([(-.3,0),(.35,0),(.75,-1.05),(.25,-.75)],.06,'3F8ED2',bev=.11);o.location=(x,-.72,z-.35)
+    x,z=P(1);
+    for q in(-1,1):o=ball(.62,A,(x+.35,q*.28,z-.12+q*.22),None,(.95,.4,.26));o.rotation_euler.y=.75-q*.5
+    ball(1.7,'E9FAFF',(.1,0,.55),None,(1.35,.9,.2),ro=.3);ball(1.25,'8FD8F7',(.1,-.1,.72),None,(1.35,.9,.2),ro=.2)
+    for j in range(13):a=j*.52;h=.35*(j%4);ball(.09+.05*(j%3),'E9FAFF',(.1+math.cos(a)*(1.9-.2*(j%3)),-.5+math.sin(a)*.6,.95+h),ro=.1,seg=14)
+def b_ball(c,i):
+    k=[('FF6F7D','FFFFFF'),('FFC93C','FFFFFF'),('67CB6A','FFFFFF')][i];ball(1,'FFFFFF',(0,0,0),ro=.2,seg=48)
+    for q,s_ in((-1,1),(1,1)):ball(.72,k[0],(q*.62,0,0),None,(.58,1.12,1.18),ro=.2,seg=40)
+    ball(.3,YL if i!=1 else RD,(0,0,.86),None,(1,1,.5),ro=.2)
+def b_beach(W,H):
+    back(14,W*1.8,H*1.4,H/2,grad('be',[(0,'BFEBFA'),(.45,'DDF6FF'),(1,'58B6F0')]));ball(.95,'FFE27A',(-W*.3,13,H*.84),emit=1.1);cloud(W*.3,11,H*.86,.7);cloud(-W*.1,12,H*.72,.45);cloud(-W*.48,11,H*.62,.5)
+    for y,z,cc in((9,4.0,'54B7E8'),(6,3.3,'43A9E0'),(3,2.5,'3399D6'),(0,1.55,'2589CA'),(-3,.55,'1D7ABB')):
+        n=int(W/2.6)
+        for k in range(-n,n+1):x=k*2.6+y*.4;ball(1,cc,(x,y,z-.35),None,(1.75,1.5,.6),ro=.2,seg=40);tube([(x-.7,y-1.35,z-.12),(x,y-1.5,z+.02),(x+.7,y-1.35,z-.12)],.04,'E9FAFF')
+        box(W*2,1.5,3,cc,(0,y,z-1.75),bev=0)
+    for q in(-1,1):
+        x=q*W*.42;hill(x,7.5,1.9,1.0,'F2DDA0',4.1,1.5);tube([(x,7,4.6),(x+q*.1,7,6),(x-q*.25,7,7.2)],.15,'A8703F')
+        for a in range(6):b=a*1.047;tube([(x-q*.25,7,7.2),(x-q*.25+math.cos(b)*.7,7+math.sin(b)*.5,7.55),(x-q*.25+math.cos(b)*1.35,7+math.sin(b)*.9,6.95)],.13,'4FAF45')
+# --- הכותל ---
+def b_airb(c,i):
+    p=E();ball(2.1,RD,(0,0,5.0),p,(1,1,1.08),ro=.25,seg=60)
+    for k in range(6):
+        a=k*math.pi/3+.26;pts=[(math.cos(a)*2.1*math.sin(t)*1.0,math.sin(a)*2.1*math.sin(t),5.0+2.27*math.cos(t)) for t in [j*math.pi/14 for j in range(1,14)]];tube(pts,.3,[YL,'FFFFFF'][k%2],p)
+    cone(.75,.95,.4,YL,(0,0,2.75),p);d_alef(E((0,0,.75),s=.62,p=p))
+    for x in(-.72,.72):
+        for y in(-.4,.45):tube([(x,y,.9),(x*1.05,y,2.7)],.045,'8A5A33',p)
+    box(1.75,1.15,1.05,'D99A52',(0,0,.5),p,bev=.2);box(1.9,1.3,.2,'A9653A',(0,0,1.02),p,bev=.09)
+    for z in(.25,.6):box(1.8,1.2,.09,'B9783A',(0,0,z),p,bev=.04)
+def b_tzbox(c,i): # קופת צדקה
+    box(2.5,1.7,2.4,'4FA9F0',(0,0,1.3),bev=.26);box(2.75,1.95,.36,YL,(0,0,2.55),bev=.14);box(2.75,1.95,.3,YL,(0,0,.18),bev=.12);box(1.15,.5,.14,NV,(0,-.35,2.76),bev=.05)
+    text('צדקה',.95,'FFFFFF',(0,-.93,1.72),depth=.05,bevel=.02)
+    poly([(.42*math.sin(t)**3*1.05,.1+.36*math.cos(t)-.14*math.cos(2*t)-.06*math.cos(3*t)) for t in [j*math.pi/20 for j in range(40)]],.06,RD,bev=.09).location=(0,-.92,.78)
+    tube([(-.62,0,2.75),(-.55,0,3.35),(.55,0,3.35),(.62,0,2.75)],.1,YL)
+def b_coinb(c,i):
+    o=cone(1,1,.2,['FFC93C','FFD75E','FFB92E'][i],(0,0,0),seg=64,ro=.2);o.rotation_euler.x=math.pi/2;tube([(math.cos(a*math.pi/20)*.93,-.08,math.sin(a*math.pi/20)*.93) for a in range(41)],.09,'F0A21E',ro=.2)
+def b_kotel(W,H):
+    back(14,W*1.8,H*1.4,H/2,grad('ko',[(0,'E4F8FF'),(.6,'BDEBFF'),(1,'5AB8F0')]));cloud(-W*.3,12,H*.93,.5);cloud(W*.33,12,H*.95,.45)
+    z=2.75;row=0;top=H*.86
+    while z<top:
+        h=[1.12,1.0,1.04,.86,.72,.62,.56,.5,.5,.5][min(row,9)];x=-W*.75-R.random()*1.2
+        while x<W*.75:
+            w=h*(1.5+R.random()*1.0);c=['E9D3A4','E2C893','EFDCB4','DDC08A','E6CD9C'][R.randrange(5)];box(w-.05,1.0+.14*R.random(),h-.05,c,(x+w/2,5+R.random()*.1,z+h/2),bev=.09,ro=.85);x+=w
+        z+=h;row+=1
+    box(W*1.6,.6,top-2.6,'BFA06A',(0,5.35,(top+2.6)/2),bev=0,ro=.9)
+    for i in range(int(W*.9)):
+        x=R.uniform(-W*.5,W*.5);zz=R.choice([4.85,5.9,6.75,7.45]);
+        if abs(x)<1.7 and zz<6:continue
+        for j in range(6):ball(.13+.1*R.random(),['5DB850','4FA548','74C35F'][j%3],(x+R.uniform(-.32,.32),4.35-R.random()*.1,zz+R.uniform(-.22,.2)),ro=.8,seg=12)
+    for j in range(16):
+        for i in range(-10,11):box(1.62,2.15,.2,['EADBB8','E3D1A9','F0E3C6','DECBA0'][(i*3+j*5+R.randrange(2))%4],(i*1.66+(j%2)*.8,3.6-j*2.2,2.6),bev=.05,ro=.7)
+    box(W*1.6,60,.1,'CDB586',(0,-24,2.62),bev=0)
+    for x,y,q in((-W*.33,.6,1),(W*.31,1.2,-1),(W*.4,-.6,-1)):
+        o=E((x,y,2.75),s=.62);ball(.42,'FFFFFF',(0,0,.42),o,(1.3,.8,.85));ball(.26,'FFFFFF',(q*.42,-.05,.88),o);o2=cone(.07,.0,.2,'F0A21E',(q*.72,-.05,.86),o);o2.rotation_euler.y=q*math.pi/2;ball(.045,'14213D',(q*.5,-.28,.94),o);ball(.3,'E3EAF2',(-q*.1,-.25,.48),o,(1.3,.4,.6));ball(.25,'FFFFFF',(-q*.62,0,.5),o,(1.4,.6,.3))
+# --- הר ---
+def b_climber(c,i):
+    p=E();d_alef(E(s=1,p=p));e=E((.05,.45,.95),p=p);box(1.15,.6,1.25,'5AAEF5',(0,0,.55),e,bev=.22);box(.7,.25,.5,YL,(0,.35,.4),e,bev=.1)
+    tube([(-.62,-.32,2.55),(-.1,-.42,2.38),(.5,-.36,2.5)],.14,RD,p) if 0 else None
+def b_ledge(c,i):
+    ball(1,'8FA3B8',(0,.1,-.25),None,(1.5,.95,.72),ro=.8,seg=40);ball(.55,'9DB0C4',(-.85,-.25,-.35),None,(1.1,.9,.9),ro=.8);ball(.5,'8599AF',(.9,-.2,-.4),None,(1.1,.9,.85),ro=.8)
+    for x,z,r in((-1.0,.25,.5),(-.4,.42,.6),(.35,.42,.62),(1.0,.24,.5)):ball(r,'FFFFFF',(x,-.05,z),None,(1.15,1.25,.55),ro=.7,seg=28)
+    box(2.25,.2,1.42,'C98A4E',(0,-1.0,-.34),bev=.16);box(2.02,.22,1.2,'FFF3DA',(0,-1.05,-.34),bev=.12)
+def b_wall(c,i): # קיר הר מחזורי לגובה 14
+    P=14;R.seed(5)
+    box(40,1,60,'A9BDD2',(0,6,0),bev=0,ro=.9)
+    L=[(R.uniform(-12,12),R.uniform(0,P),R.uniform(1.1,2.3),R.randrange(3)) for _ in range(46)]
+    for x,z,r,k in L:
+        for q in(-1,0,1):ball(r,['9FB4CA','B4C7DA','95ABC3'][k],(x,5.4,z+q*P),None,(1.3,.55,.85),ro=.9,seg=24)
+    L=[(R.uniform(-12,12),(j+.5)*P/16,R.uniform(.7,1.4)) for j in range(16)]
+    for x,z,s_ in L:
+        for q in(-1,0,1):
+            for a,b,r in((-.9,0,.45),(-.2,.12,.6),(.55,.06,.52),(1.1,-.05,.35)):ball(r*s_,'FFFFFF',(x+a*s_,4.5,z+b*s_+q*P),None,(1.25,.8,.55),ro=.7,seg=20)
+    for x,z,s_ in((-10.4,2,1.0),(10.6,5,1.1),(-9.4,9,.9),(9.6,11.5,.95),(-5.2,12.5,.6),(4.8,7.2,.6)):
+        for q in(-1,0,1):
+            o=E((x,3.8,z+q*P),s=s_);cone(.16,.13,.5,WD,(0,0,.1),o)
+            for j in range(3):cone(.95-.22*j,.1,.95,'3F9E6B',(0,0,.75+j*.55),o);cone(.62-.16*j,.08,.5,'FFFFFF',(0,-.04,.98+j*.55),o)
+def b_snow(c,i):
+    ball(1.7,'FFFFFF',(0,.1,-.05),None,(1.35,.9,.3),ro=.7)
+    ball(1.15,'FFFFFF',(0,0,1.0),ro=.7,seg=44)
+    if i>1:
+        ball(.86,'FFFFFF',(0,0,2.45),ro=.7,seg=40);[ball(.1,NV,(0,-.84-.02*k,2.7-.3*k),seg=12) for k in range(3)]
+        for q in(-1,1):tube([(q*.7,0,2.6),(q*1.3,-.1,2.95),(q*1.75,-.1,3.35)],.07,'8A5A33');tube([(q*1.4,-.1,3.03),(q*1.75,-.1,2.98)],.05,'8A5A33')
+    if i>2:
+        ball(.74,'FFFFFF',(0,-.05,3.65),ro=.7,seg=40)
+        tube([(math.cos(a*math.pi/12)*.62,math.sin(a*math.pi/12)*.6-.02,3.12) for a in range(25)],.17,RD);tube([(.35,-.6,3.05),(.45,-.85,2.7),(.42,-.9,2.35)],.16,RD)
+        for q in(-1,1):ball(.1,'14213D',(q*.26,-.72,3.82),seg=14);ball(.12,'FF9DB5',(q*.44,-.64,3.55),None,(1,.4,.7),seg=12)
+        o=cone(.13,.02,.6,'FF9A3D',(0,-1.0,3.64));o.rotation_euler.x=math.pi/2;tube([(-.25,-.72,3.42),(-.1,-.78,3.32),(.1,-.78,3.32),(.25,-.72,3.42)],.035,NV)
+        ball(.62,'4FA9F0',(0,.02,4.1),None,(1.05,1.05,.75));tube([(math.cos(a*math.pi/12)*.68,.0+math.sin(a*math.pi/12)*.68,4.03) for a in range(25)],.13,'FFFFFF');ball(.18,'FFFFFF',(0,0,4.62))
+def b_snowball(c,i):ball(1,['FFFFFF','F2F9FF','FFFFFF'][i],(0,0,0),ro=.75,seg=48)
+def b_summit(W,H):
+    back(14,W*1.8,H*1.4,H/2,grad('su',[(0,'E6F7FF'),(.5,'AEE0FA'),(1,'4BA8EA')]));ball(.9,'FFE27A',(W*.33,13,H*.86),emit=1.1);cloud(-W*.32,11,H*.85,.6);cloud(W*.1,12,H*.7,.4)
+    for x,h,c in((-.42,6.6,'93A9C2'),(.02,5.8,'A3B8CE'),(.4,7.0,'8BA2BC'),(-.18,5.0,'B4C6D9'),(.22,5.0,'AEC1D5')):
+        o=cone(2.9,.05,h-1,c,(x*W,10 if h>5.5 else 8,1+(h-1)/2),seg=9,ro=.9);q=cone(1.14,.05,(h-1)*.36,'FFFFFF',(x*W,(10 if h>5.5 else 8)-.12,h-(h-1)*.17),seg=9,ro=.7)
+    hill(-W*.3,5,W*.5,2.6,'EAF5FF');hill(W*.32,4.5,W*.55,2.4,'F2F9FF');hill(0,1,W*1.1,1.7,'FFFFFF',-.2,6)
+    for x,y,s_ in((-.44,3.2,1.25),(-.33,3.8,.95),(.36,3.4,1.1),(.46,2.8,1.4)):
+        o=E((x*W,y,1.7),s=s_);cone(.16,.13,.5,WD,(0,0,.1),o)
+        for j in range(3):cone(.95-.22*j,.1,.95,'3F9E6B',(0,0,.75+j*.55),o);cone(.62-.16*j,.08,.5,'FFFFFF',(0,-.04,.98+j*.55),o)
+    for j in range(int(W*4)):ball(.05+.05*R.random(),'FFFFFF',(R.uniform(-W/2,W/2),-3,R.uniform(1,H)),seg=8,emit=.3)
 JOBS={}
-for n in('pond','orch','room','sky','savana'):
+for n in('pond','orch','room','sky','savana','beach','kotel','summit'):
     JOBS[n+'-p']=(globals()['b_'+n],'bg',(800,920));JOBS[n+'-l']=(globals()['b_'+n],'bg',(1360,560))
 for n,cs in(('fish',CO),('balloon',['FF6F7D','FFC93C','5AAEF5','67CB6A','A98BF2','FF9A4D']),('car',CO)):
     for i,c in enumerate(cs):JOBS[n+str(i)]=(globals()['b_'+n],'sp',(c,i))
 for i in range(3):JOBS['fruit'+str(i)]=(b_fruit,'sp',('',i))
 JOBS['carE']=(b_carE,'sp',('',0));JOBS['chest']=(b_chest,'sp',('',0));JOBS['lid']=(b_lid,'sp',('',0));JOBS['loco']=(lambda c,i:loco(E(rot=(0,0,0))),'sp',('',0))
-for n in('plane','puff','lion'):JOBS[n]=(globals()['b_'+n],'sp',('',0))
-JOBS['land']=(b_land,'strip',('',0))
+for n in('plane','puff','lion','ship','buoy','ripple','dolphin','airb','tzbox','climber','ledge'):JOBS[n]=(globals()['b_'+n],'sp',('',0))
+JOBS['land']=(b_land,'strip',('',0));JOBS['sea']=(b_sea,'strip',('',0));JOBS['wall']=(b_wall,'vert',('',0))
+for n in('ball','coinb','snowball'):
+    for i in range(3):JOBS[n+str(i)]=(globals()['b_'+n],'sp',('',i))
+for i in(1,2,3):JOBS['snow'+str(i)]=(b_snow,'sp',('',i))
 if __name__=='__main__':
     want=sys.argv[1:] or list(JOBS)
     if want[0]=='bg':want=[k for k in JOBS if JOBS[k][1]=='bg']
@@ -195,6 +325,8 @@ if __name__=='__main__':
             # מרכז התמונה = גובה H/2 במישור הקיר (y ייחוס)
             y0={'room':4.7}.get(n[:-2],0);d=co.matrix_world.to_3x3()@Vector((0,0,1));co.location=Vector((0,y0,H/2/ math.cos(math.radians(tilt)) if n[:-2]!='room' else H*.42+H*.08))+d*40
             cam.ortho_scale=max(Wd,H);S.render.film_transparent=False;S.cycles.samples=40;S.render.resolution_x,S.render.resolution_y=a;bgn.inputs[1].default_value=.8
+        elif kind=='vert':
+            f(*a);co.rotation_euler=(math.radians(90),0,0);co.location=(0,-40,7);cam.ortho_scale=24;S.render.film_transparent=False;S.cycles.samples=32;S.render.resolution_x,S.render.resolution_y=1200,700;bgn.inputs[1].default_value=.8
         elif kind=='strip':
             f(*a);co.rotation_euler=(math.radians(82),0,0);bpy.context.view_layer.update();co.location=Vector((0,0,2))+co.matrix_world.to_3x3()@Vector((0,0,40));cam.ortho_scale=24
             S.render.film_transparent=True;S.cycles.samples=32;S.render.resolution_x,S.render.resolution_y=1440,300;bgn.inputs[1].default_value=.8
