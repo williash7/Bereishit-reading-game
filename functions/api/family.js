@@ -1,15 +1,16 @@
 /* שמירת ההתקדמות של משפחה, כדי להמשיך ממכשיר אחר.
-   אין חשבון, אין דוא״ל ואין סיסמה: רק קוד משפחה אקראי בן 10 ספרות.
-   הקוד עצמו לא נשמר במסד, רק טביעת אצבע שלו (SHA-256).
+   נכנסים עם קוד משפחה אקראי בן 10 ספרות וסיסמה שההורה בחר. אין דוא״ל.
+   הקוד לא נשמר במסד, רק טביעת אצבע שלו. הסיסמה לא מגיעה לכאן כלל: המכשיר שולח מפתח שנגזר ממנה (PBKDF2),
+   וגם ממנו נשמרת רק טביעת אצבע.
    דורש חיבור D1 בשם DB. כל עוד אין חיבור — מחזיר 503, והמשחק פשוט מסתיר את האפשרות. */
-const MAX_KIDS = 12, MAX_DATA = 90000, KID = /^[a-z0-9]{10,24}$/, CODE = /^\d{10}$/;
+const MAX_KIDS = 12, MAX_DATA = 90000, KID = /^[a-z0-9]{10,24}$/, CODE = /^\d{10}$/, PASS = /^[0-9a-f]{64}$/;
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const hex = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 let ready = false;
 async function init(db) {
   if (ready) return;
   await db.batch([
-    db.prepare('CREATE TABLE IF NOT EXISTS fam (h TEXT PRIMARY KEY, made INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS fam (h TEXT PRIMARY KEY, made INTEGER NOT NULL, p TEXT NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS kid (h TEXT NOT NULL, id TEXT NOT NULL, rev INTEGER NOT NULL, ts INTEGER NOT NULL, data TEXT NOT NULL, PRIMARY KEY (h, id))'),
     db.prepare('CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, day INTEGER NOT NULL)')
   ]);
@@ -33,17 +34,25 @@ export async function onRequestPost({ request, env }) {
   if (!b || typeof b !== 'object') return J({ err: 'json' }, 400);
   if (b.op === 'ping') return J({ ok: 1 });
   if (typeof b.code !== 'string' || !CODE.test(b.code)) return J({ err: 'code' }, 400);
+  if (typeof b.key !== 'string' || !PASS.test(b.key)) return J({ err: 'pass' }, 403);
   try {
     const db = env.DB, ip = request.headers.get('cf-connecting-ip') || '?';
     await init(db);
-    const h = await hex('bereishit-family|' + b.code), now = Date.now();
+    const h = await hex('bereishit-family|' + b.code), lock = k => hex('bereishit-pass|' + b.code + '|' + k), now = Date.now();
     if (b.op === 'new') {
       if (await count(db, 'n', ip, true) > 20) return J({ err: 'slow' }, 429);
-      const r = await db.prepare('INSERT INTO fam (h,made) VALUES (?1,?2) ON CONFLICT(h) DO NOTHING').bind(h, now).run();
+      const r = await db.prepare('INSERT INTO fam (h,made,p) VALUES (?1,?2,?3) ON CONFLICT(h) DO NOTHING').bind(h, now, await lock(b.key)).run();
       return r.meta.changes ? J({ ok: 1 }) : J({ err: 'taken' }, 409);
     }
-    if (await count(db, 'f', ip, false) >= 20) return J({ err: 'slow' }, 429);
-    if (!await db.prepare('SELECT 1 AS x FROM fam WHERE h=?1').bind(h).first()) { await count(db, 'f', ip, true); return J({ err: 'none' }, 404) }
+    if (await count(db, 'f', ip, false) >= 20 || await count(db, 'h', h, false) >= 60) return J({ err: 'slow' }, 429);
+    const f = await db.prepare('SELECT p FROM fam WHERE h=?1').bind(h).first();
+    if (!f) { await count(db, 'f', ip, true); return J({ err: 'none' }, 404) }
+    if (f.p !== await lock(b.key)) { await count(db, 'f', ip, true); await count(db, 'h', h, true); return J({ err: 'pass' }, 403) }
+    if (b.op === 'pass') {
+      if (!PASS.test(b.next || '')) return J({ err: 'data' }, 400);
+      await db.prepare('UPDATE fam SET p=?2 WHERE h=?1').bind(h, await lock(b.next)).run();
+      return J({ ok: 1 });
+    }
     if (b.op === 'pull') {
       const r = await db.prepare('SELECT id,rev,ts,data FROM kid WHERE h=?1').bind(h).all();
       return J({ ok: 1, kids: r.results });

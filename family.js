@@ -47,19 +47,21 @@ function take(id,data,rev){var c=JSON.parse(data),k=kid(id);if(!k){unpack(id,c,r
 function core(p){return hash(JSON.stringify([p.ep,p.del,Object.keys(p.keys).sort().map(function(k){return[k,p.keys[k]]})]))}
 load();
 /* --- הענן --- */
-function api(b,keep){return fetch('api/family',{method:'POST',headers:{'content-type':'application/json'},body:b=JSON.stringify(b),keepalive:!!keep&&b.length<60000}).then(function(r){return r.json().then(function(j){j.st=r.status;return j},function(){return{err:'net',st:r.status}})},function(){return{err:'net',st:0}})}
+/* הסיסמה לא נשמרת ולא נשלחת. נגזר ממנה מפתח, והוא נשמר במכשיר */
+function derive(p,cd){var e=new TextEncoder();return crypto.subtle.importKey('raw',e.encode(p.trim().normalize('NFC')),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('bereishit|'+cd),iterations:210000},k,256)}).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')})}
+function api(b,keep){if(!b.key&&F.key)b.key=F.key;return fetch('api/family',{method:'POST',headers:{'content-type':'application/json'},body:b=JSON.stringify(b),keepalive:!!keep&&b.length<60000}).then(function(r){return r.json().then(function(j){j.st=r.status;return j},function(){return{err:'net',st:r.status}})},function(){return{err:'net',st:0}})}
 function holy(){try{return typeof holyNow==='function'&&holyNow(new Date())}catch(e){return false}}
 function touch(){var k=kid(F.active);if(!k||frozen)return;var s=sig(pack(k));if(s!==k.last){k.last=s;k.ts=Date.now();store()}}
 /* מעלים כל ילד שהשתנה. אם מכשיר אחר הקדים — ממזגים ומנסים שוב */
-function push(keep){if(!F.code||frozen||busy||F.bad==='none'||holy())return Promise.resolve();touch();var L=F.kids.filter(function(k){return k.sig!==sig(pack(k))&&!F.pend[k.id]});if(!L.length)return Promise.resolve();busy=true;
+function push(keep){if(!F.code||frozen||busy||F.bad==='none'||F.bad==='pass'||holy())return Promise.resolve();touch();var L=F.kids.filter(function(k){return k.sig!==sig(pack(k))&&!F.pend[k.id]});if(!L.length)return Promise.resolve();busy=true;
  return L.reduce(function(p,k){return p.then(function(){return one(k,keep,0)})},Promise.resolve()).then(function(){busy=false;store();status()},function(){busy=false})}
 function one(k,keep,n){var p=pack(k),s=sig(p),id=k.id;return api({op:'push',code:F.code,id:id,rev:k.rev||0,data:JSON.stringify(p)},keep).then(function(j){
   if(j.ok){k.rev=j.rev;k.sig=s;F.saved=Date.now();F.bad='';return}
   if(j.err==='old'&&j.kid&&n<2){if(id===F.active&&playingNow()){F.pend[id]={data:j.kid.data,rev:j.kid.rev};return}var ch=take(id,j.kid.data,j.kid.rev);store();if(id===F.active&&ch){reload();return}return one(k,keep,n+1)}
-  F.bad=j.err==='none'?'none':'net'})}
+  F.bad=j.err==='none'||j.err==='pass'?j.err:'net'})}
 function playingNow(){function on(i){var e=document.getElementById(i);return !!e&&e.classList.contains('on')}if(!document.body)return false;
  return !on('ov-menu')||on('ov-panel')||on('ov-parent')||on('ov-friend')||!!window.tripOn||document.body.classList.contains('intro')||(scr!==''&&scr!=='pick')}
-function pull(){if(!F.code||frozen||holy())return Promise.resolve(false);lastPull=Date.now();return api({op:'pull',code:F.code}).then(function(j){if(frozen)return false;if(!j.ok){F.bad=j.err==='none'?'none':'net';status();return false}F.bad='';F.saved=F.saved||Date.now();var again=false;touch();
+function pull(){if(!F.code||frozen||holy())return Promise.resolve(false);lastPull=Date.now();return api({op:'pull',code:F.code}).then(function(j){if(frozen)return false;if(!j.ok){F.bad=j.err==='none'||j.err==='pass'?j.err:'net';status();if(j.err==='pass')ui();return false}F.bad='';F.saved=F.saved||Date.now();var again=false;touch();
   j.kids.forEach(function(c){var k=kid(c.id);if(k&&k.rev===c.rev)return;if(c.id===F.active&&playingNow()){F.pend[c.id]={data:c.data,rev:c.rev};return}var a=F.active;if(take(c.id,c.data,c.rev)&&c.id===a)again=true});
   if(kid(F.active).del)again=true;store();status();if(again){reload();return true}ui();return push().then(function(){return false})})}
 function reload(){if(frozen)return;freeze();if(scr!=='pick'&&scr!=='code'&&scr!=='who')try{sessionStorage.setItem('brs.hi','1')}catch(e){}cover();location.reload()}
@@ -83,12 +85,13 @@ function reset(){var k=kid(F.active);k.ep=(k.ep||0)+1;k.ts=Date.now();k.pic='';d
 /* --- קוד המשפחה --- */
 function code(){var a=new Uint32Array(10),s='';crypto.getRandomValues(a);for(var i=0;i<10;i++)s+=a[i]%10;return s}
 function nice(c){return c.slice(0,3)+'-'+c.slice(3,6)+'-'+c.slice(6)}
-function turnOn(n){var c=code();return api({op:'new',code:c}).then(function(j){if(j.ok){F.code=c;F.bad='';store();return push().then(function(){return true})}if(j.err==='taken'&&!(n>3))return turnOn((n||0)+1);return false})}
+function turnOn(pw,n){var c=code(),ky;return derive(pw,c).then(function(k){ky=k;return api({op:'new',code:c,key:k})}).then(function(j){if(j.ok){F.code=c;F.key=ky;F.bad='';store();return push().then(function(){return true})}if(j.err==='taken'&&!(n>3))return turnOn(pw,(n||0)+1);return false})}
 function link(){return location.origin+location.pathname.replace(/index\.html$/,'')+'#k='+F.code}
 /* התחברות במכשיר חדש. who: לאיזה ילד לצרף משחק שכבר היה כאן */
-function join2(c,who){return api({op:'pull',code:c}).then(function(j){if(!j.ok)return j;var a=F.active,me=kid(a),had=has(a),L=j.kids.filter(function(k){try{return !JSON.parse(k.data).del}catch(e){return false}});
+function setPass(pw){return derive(pw,F.code).then(function(k){if(F.bad==='pass')return api({op:'pull',code:F.code,key:k}).then(function(j){if(j.ok){F.key=k;F.bad='';store();push()}return j});return api({op:'pass',code:F.code,next:k}).then(function(j){if(j.ok){F.key=k;store()}return j})})}
+function join2(c,who,ky){return api({op:'pull',code:c,key:ky}).then(function(j){if(!j.ok)return j;var a=F.active,me=kid(a),had=has(a),L=j.kids.filter(function(k){try{return !JSON.parse(k.data).del}catch(e){return false}});
   if(had&&who===undefined&&L.length){j.ask=L.map(function(k){var d=JSON.parse(k.data);return{id:k.id,name:d.name,pic:d.pic,g:d.g}});return j}
-  try{saveState()}catch(e){}touch();var mine=pack(me);F.code=c;F.pend={};F.kids.forEach(function(k){k.rev=0;k.sig=''});
+  try{saveState()}catch(e){}touch();var mine=pack(me);F.code=c;F.key=ky;F.bad='';F.pend={};F.kids.forEach(function(k){k.rev=0;k.sig=''});
   j.kids.forEach(function(k){if(k.id!==a)take(k.id,k.data,k.rev);else take(a,k.data,k.rev)});
   if(who&&kid(who)&&who!==a){var t=kid(who),p=pack(t);mine.ep=p.ep;mine.name=p.name;mine.g=p.g;var rv=t.rev,sg=t.sig;unpack(who,merge(mine,p),rv);t.sig=sg;drop(a,who)}
   else if(!had&&L.length&&!L.some(function(k){return k.id===a}))drop(a,L[0].id);
@@ -96,7 +99,7 @@ function join2(c,who){return api({op:'pull',code:c}).then(function(j){if(!j.ok)r
 /* הפרופיל הריק שהיה במכשיר לא נחוץ יותר */
 function drop(a,to){var o=keysOf(to);F.kids=F.kids.filter(function(k){return k.id!==a});wipeLive();F.active=to;putKeys(to,o);del('brsfam.d.'+to)}
 function has(id){try{var s=JSON.parse(keysOf(id)['bereishit.save']||'null');return !!(s&&(s.friend||Object.keys(s.syl||{}).length))}catch(e){return false}}
-function off(erase){var c=F.code;function end(){F.code='';F.saved=0;F.pend={};F.kids=F.kids.filter(function(k){return !k.del});F.kids.forEach(function(k){k.rev=0;k.sig=''});store();ui()}
+function off(erase){var c=F.code;function end(){F.code='';F.key='';F.bad='';F.saved=0;F.pend={};F.kids=F.kids.filter(function(k){return !k.del});F.kids.forEach(function(k){k.rev=0;k.sig=''});store();ui()}
  if(!erase){return push().then(end)}return api({op:'erase',code:c}).then(function(j){if(j.ok||j.err==='none')end();else{F.bad='net';ui()}return j})}
 
 /* ================= מסכים ================= */
@@ -122,12 +125,13 @@ function tile(k,f){return '<button class="kd'+(k.g==='girl'?' g':'')+(k.id===F.a
 function draw(){var h='',b='<button class="bk" data-f="back" aria-label="חזרה">▶</button>';
  if(scr==='pick'){var L=alive();h=(st.back?b:'')+'<h1>מִי מְשַׂחֵק?</h1><div class="ks'+(L.length>5?' many':'')+'">'+L.map(function(k){return tile(k,'pick')}).join('')+(L.length<12?'<button class="kd plus" data-f="add" aria-label="ילד חדש"><span class="no">+</span><b>חדש</b></button>':'')+'</div>'}
  else if(scr==='form'){var k=st.id?kid(st.id):null;h=b+'<div class="bx"><h2>'+(st.first?'איך קוראים לילד שכבר משחק כאן?':k?'שינוי שם':'ילד חדש')+'</h2><input id="famName" maxlength="16" placeholder="שם פרטי" autocomplete="off" value="'+esc(k?k.name:'')+'"><div class="rw">'+btn('sex','בן','bt'+(st.g!=='girl'?' s':' w'),'boy')+btn('sex','בת','bt'+(st.g==='girl'?' s':' w'),'girl')+'</div><div class="er"></div>'+btn('okForm','✓ '+(k?'שמירה':'מתחילים'),'bt ok')+'</div>'}
- else if(scr==='code'){h=b+'<div class="bx"><h2>המשך ממכשיר אחר</h2><p>כתבו את קוד המשפחה. הוא מופיע במכשיר הראשון, בעמוד ההורים.</p><input id="famCode" inputmode="numeric" maxlength="14" dir="ltr" placeholder="000-000-0000" autocomplete="off" value="'+(st.c?nice(st.c):'')+'"><div class="er">'+(st.er||'')+'</div>'+btn('okCode',st.wait?'רגע…':'✓ חיבור','bt ok')+'</div>'}
+ else if(scr==='code'){h=b+'<div class="bx"><h2>המשך ממכשיר אחר</h2><p>כתבו את קוד המשפחה, שמופיע במכשיר הראשון בעמוד ההורים, ואת הסיסמה שבחרתם.</p><input id="famCode" inputmode="numeric" maxlength="14" dir="ltr" placeholder="000-000-0000" autocomplete="off" value="'+(st.c?nice(st.c):'')+'"><input id="famPass" maxlength="40" placeholder="סיסמה" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(st.pw||'')+'"><div class="er">'+(st.er||'')+'</div>'+btn('okCode',st.wait?'רגע…':'✓ חיבור','bt ok')+'</div>'}
+ else if(scr==='pass'){h=b+'<div class="bx"><h2>'+(F.bad==='pass'?'הסיסמה הוחלפה':F.code?'סיסמה חדשה':'בחירת סיסמה')+'</h2><p>'+(F.bad==='pass'?'הסיסמה הוחלפה במכשיר אחר. כתבו את הסיסמה החדשה.':F.code?'אחרי השינוי, בכל מכשיר אחר יהיה צריך לכתוב את הסיסמה החדשה.':'כדי להיכנס ממכשיר אחר צריך גם את קוד המשפחה וגם את הסיסמה הזו. כתבו אותה לעצמכם.')+'</p><input id="famPass" maxlength="40" placeholder="לפחות 6 תווים" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="er"></div>'+btn('okPass','✓ '+(F.code?'שמירה':'הפעלה'),'bt ok')+'</div>'}
  else if(scr==='who'){h=b+'<h1>של מי המשחק שכבר כאן?</h1><div class="ks many">'+st.ask.map(function(k){return tile(k,'whoIs')}).join('')+'<button class="kd plus" data-f="whoIs" data-a="" aria-label="ילד אחר"><span class="no">+</span><b>ילד אחר</b></button></div>'}
  el.innerHTML='<div class="in">'+h+'</div>'}
-var EM={none:'אין קוד כזה. בדקו שוב את הספרות.',slow:'יותר מדי ניסיונות. נסו שוב בעוד שעה.',net:'אין חיבור לאינטרנט. נסו שוב.',code:'בקוד יש 10 ספרות.',off:'השמירה בענן עוד לא פועלת.'};
+var EM={none:'אין קוד כזה. בדקו שוב את הספרות.',slow:'יותר מדי ניסיונות. נסו שוב בעוד שעה.',net:'אין חיבור לאינטרנט. נסו שוב.',code:'בקוד יש 10 ספרות.',pass:'הסיסמה לא נכונה.',off:'השמירה בענן עוד לא פועלת.'};
 function er(t){var e=el.querySelector('.er');if(e)e.textContent=t}
-function connect(c,who){st.wait=1;return join2(c,who).then(function(j){st.wait=0;if(j.ask){show('who',{c:c,ask:j.ask});return}if(j.ok){try{sessionStorage.removeItem('brs.hi')}catch(e){}set('bereishit.intro','1');reload();return}show('code',{c:c,er:EM[j.err]||EM.net,from:st.from})})}
+function connect(c,who,pw,ky){st.wait=1;return(ky?Promise.resolve(ky):derive(pw,c)).then(function(k){ky=k;return join2(c,who,k)}).then(function(j){st.wait=0;if(j.ask){show('who',{c:c,ask:j.ask,ky:ky});return}if(j.ok){try{sessionStorage.removeItem('brs.hi')}catch(e){}set('bereishit.intro','1');reload();return}show('code',{c:c,pw:pw,er:EM[j.err]||EM.net})},function(){show('code',{c:c,pw:pw,er:EM.net})})}
 function click(e){var b=e.target.closest&&e.target.closest('[data-f]');if(!b||b.disabled||frozen)return;e.stopPropagation();var f=b.dataset.f,a=b.dataset.a,k;
  if(f==='pick'){try{chime([523,784])}catch(x){}k=kid(a);say2('שָׁלוֹם '+(k.name||'')+'!');sw(a)}
  else if(f==='open')show('pick',{back:1});
@@ -140,15 +144,16 @@ function click(e){var b=e.target.closest&&e.target.closest('[data-f]');if(!b||b.
   if(st.id){k=kid(st.id);k.name=n;var sx=k.g!==st.g;k.g=st.g;k.ts=Date.now();if(sx&&k.id===F.active&&typeof gender!=='undefined'&&gender!==st.g){gender=st.g;try{syncSeg('seg-gender',gender);saveState()}catch(x){}}store();push();if(st.then)show('form',{g:'boy',ret:st.ret});else if(st.ret==='pick')show('pick',{back:1});else hide()}
   else{k=add(n,st.g);sw(k.id)}}
  else if(f==='code')show('code',{});
- else if(f==='okCode'){if(st.wait)return;var d=el.querySelector('#famCode').value.replace(/\D/g,'');if(d.length!==10){er(EM.code);return}b.textContent='רגע…';connect(d)}
- else if(f==='whoIs')connect(st.c,a||null);
+ else if(f==='okCode'){if(st.wait)return;var d=el.querySelector('#famCode').value.replace(/\D/g,'');if(d.length!==10){er(EM.code);return}var w=el.querySelector('#famPass').value;if(!w.trim()){er('כתבו גם את הסיסמה');return}b.textContent='רגע…';connect(d,undefined,w)}
+ else if(f==='pass')show('pass',{});
+ else if(f==='okPass'){if(st.wait)return;var q=el.querySelector('#famPass').value,old=F.bad==='pass';if(q.trim().length<6&&!old){er('לפחות 6 תווים');return}st.wait=1;b.textContent='רגע…';(F.code?setPass(q).then(function(j){return j.ok?1:j.err}):turnOn(q).then(function(k){return k?1:'net'})).then(function(k){st.wait=0;if(k===1){hide();return}b.textContent='✓ שמירה';er(EM[k]||EM.net)},function(){st.wait=0;er(EM.net)})}
+ else if(f==='whoIs'){if(!st.wait)connect(st.c,a||null,'',st.ky)}
  else if(f==='del'||f==='erase'||f==='off'){if(!b.dataset.x){b.dataset.x=1;b.classList.add('x');b.textContent={del:'למחוק? לחצו שוב',erase:'בטוח? לחצו שוב',off:'לנתק? לחצו שוב'}[f];setTimeout(function(){if(b.isConnected)ui()},5000);return}if(f==='del')remove(a);else off(f==='erase')}
- else if(f==='on'){b.disabled=true;b.textContent='רגע…';turnOn().then(function(ok){if(!ok)F.bad='net';ui()})}
- else if(f==='share'){var t='ממשיכים לשחק ב„בראשית” ממכשיר אחר: '+link()+'\nקוד המשפחה: '+nice(F.code);if(navigator.share)navigator.share({text:t}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
+ else if(f==='share'){var t='ממשיכים לשחק ב„בראשית” ממכשיר אחר: '+link()+'\nקוד המשפחה: '+nice(F.code)+'\nצריך גם את הסיסמה המשפחתית.';if(navigator.share)navigator.share({text:t}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener')}
  else if(f==='qr'){st.qr=!st.qr;if(window.qrcode||!st.qr)ui();else{var sc=document.createElement('script');sc.src='qr.js';sc.onload=ui;document.head.appendChild(sc)}}}
 /* --- עמוד ההורים וכפתור הילד במפה --- */
 function qr(){try{var q=qrcode(0,'M');q.addData(link());q.make();var n=q.getModuleCount(),p='';for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(q.isDark(y,x))p+='M'+(x+2)+' '+(y+2)+'h1v1h-1z';return '<svg viewBox="0 0 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><path fill="#000" d="'+p+'"/></svg>'}catch(e){return''}}
-function ago(){if(F.bad==='none')return'⚠️ הקוד הזה כבר לא קיים בענן';if(F.bad)return'⚠️ אין חיבור כרגע. ההתקדמות נשמרת במכשיר, ותעלה כשיהיה אינטרנט';if(!F.saved)return'';var m=Math.round((Date.now()-F.saved)/6e4);return'✓ נשמר '+(m<1?'עכשיו':m===1?'לפני דקה':m<60?'לפני '+m+' דקות':'היום או קודם')}
+function ago(){if(F.bad==='none')return'⚠️ הקוד הזה כבר לא קיים בענן';if(F.bad==='pass')return'⚠️ הסיסמה הוחלפה במכשיר אחר. ההתקדמות נשמרת כאן במכשיר בלבד';if(F.bad)return'⚠️ אין חיבור כרגע. ההתקדמות נשמרת במכשיר, ותעלה כשיהיה אינטרנט';if(!F.saved)return'';var m=Math.round((Date.now()-F.saved)/6e4);return'✓ נשמר '+(m<1?'עכשיו':m===1?'לפני דקה':m<60?'לפני '+m+' דקות':'היום או קודם')}
 function status(){var e=document.getElementById('famSt');if(e)e.textContent=ago()}
 function ui(){var p=document.getElementById('famP'),c=document.getElementById('famChip'),L=alive(),me=kid(F.active);
  if(c)c.innerHTML=face(me,'<i>🙂</i>')+'<span>'+esc(me.name||'ילדים')+'</span>';
@@ -156,8 +161,8 @@ function ui(){var p=document.getElementById('famP'),c=document.getElementById('f
  var s=document.getElementById('famHave');if(s)s.style.display=cloud?'':'none';
  if(!p)return;
  p.innerHTML='<legend>ילדים במכשיר הזה</legend>'+L.map(function(k){return '<div class="ln">'+face(k,'<i>🙂</i>')+'<b>'+esc(label(k))+(k.id===F.active&&L.length>1?' ⭐':'')+'</b>'+btn('edit','שם','sb',k.id)+(L.length>1?btn('del','מחיקה','sb r',k.id):'')+'</div>'}).join('')+'<div class="fbr">'+(L.length<12?btn('add','+ הוספת ילד','sb g'):'')+(L.length>1?btn('open','החלפת ילד','sb'):'')+'</div>'+
- (!cloud?'':'<h3>המשך ממכשיר אחר</h3>'+(F.code?'<p class="note">זה קוד המשפחה. כותבים אותו במכשיר השני, או סורקים. מי שיש לו הקוד רואה את שמות הילדים ואת ההתקדמות, אז שומרים אותו במשפחה.</p><div class="cd">'+nice(F.code)+'</div>'+(st.qr?qr():'')+'<p class="note" id="famSt">'+ago()+'</p><div class="fbr">'+btn('share','שליחת הקוד','sb g')+btn('qr',st.qr?'הסתרת הברקוד':'ברקוד לסריקה','sb')+btn('off','ניתוק המכשיר','sb r')+btn('erase','מחיקה מהענן','sb r')+'</div>':
-  '<p class="note">ההתקדמות של כל הילדים נשמרת גם בענן, ואפשר להמשיך מטלפון או ממחשב אחר. נשמרים רק השם שכתבתם, התמונה של הדמות וההתקדמות. בלי דוא״ל ובלי סיסמה.</p>'+(F.bad?'<p class="note">⚠️ לא הצליח. נסו שוב.</p>':'')+'<div class="fbr">'+btn('on','הפעלה','sb g')+btn('code','יש לי קוד','sb')+'</div>'))}
+ (!cloud?'':'<h3>המשך ממכשיר אחר</h3>'+(F.code?'<p class="note">זה קוד המשפחה. כותבים אותו במכשיר השני, או סורקים. צריך גם את הסיסמה שבחרתם. מי שיש לו את שניהם רואה את שמות הילדים ואת ההתקדמות.</p><div class="cd">'+nice(F.code)+'</div>'+(st.qr?qr():'')+'<p class="note" id="famSt">'+ago()+'</p><div class="fbr">'+btn('share','שליחת הקוד','sb g')+btn('qr',st.qr?'הסתרת הברקוד':'ברקוד לסריקה','sb')+btn('pass',F.bad==='pass'?'כתיבת הסיסמה החדשה':'שינוי סיסמה',F.bad==='pass'?'sb g':'sb')+btn('off','ניתוק המכשיר','sb r')+btn('erase','מחיקה מהענן','sb r')+'</div>':
+  '<p class="note">ההתקדמות של כל הילדים נשמרת גם בענן, ואפשר להמשיך מטלפון או ממחשב אחר. נשמרים רק השם שכתבתם, התמונה של הדמות וההתקדמות. נכנסים עם קוד משפחה וסיסמה, בלי דוא״ל.</p>'+(F.bad?'<p class="note">⚠️ לא הצליח. נסו שוב.</p>':'')+'<div class="fbr">'+btn('pass','הפעלה','sb g')+btn('code','יש לי קוד','sb')+'</div>'))}
 /* תמונת הילד עם הבגדים שלו */
 var shot='';
 function photo(){var k=kid(F.active);if(frozen||!window.MARKET||!MARKET.state||!MARKET.state().wearOn||!window.BUILD||!BUILD.portrait||typeof hasSave==='undefined')return;var w=gender+(get('bereishit.market')||'').replace(/"day":"[^"]*"/,'');if(w===shot)return;shot=w;if(k.pw===hash(w)&&k.pic)return;try{var u=BUILD.portrait();if(u){k.pic=u;k.pw=hash(w);k.g=gender;store();ui()}}catch(e){console.error(e)}}
