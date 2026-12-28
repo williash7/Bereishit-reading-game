@@ -341,6 +341,39 @@ def q_pesach(p):
 def q_shma(p):
     d_bed(E((0,.1,0),s=.72,p=p));ball(.42,'FFE07A',(.95,.3,2.3),p);[ball(.09,'FFE69A',(x,.3,z),p) for x,z in((-.9,2.2),(-.3,2.6),(.3,2.15))]
 F['kupas']=kupas
+# --- סחורה לשוק ---
+def bk(c,t,tc=YL):
+    def f(p):
+        box(1.5,.42,1.95,'FFF8E6',(.06,0,1.02),p,bev=.04);[box(1.62,.1,2.05,c,(0,y,1.03),p,bev=.05) for y in(-.24,.24)];box(.16,.56,2.05,c,(-.78,0,1.03),p,bev=.07);[box(w,.05,h_,tc,(x,-.3,z),p,bev=.01) for x,z,w,h_ in((.05,1.88,1.25,.05),(.05,.2,1.25,.05),(-.57,1.04,.05,1.7),(.67,1.04,.05,1.7))]
+        t(p,tc)
+    return f
+def tx(a,s_=.8,z=1.05):return lambda p,c:text(a,s_,c,(.05,-.31,z),p,depth=.04,bevel=0)
+F['sidurb']=bk('A8385F',tx('סדור',.52));F['chumashb']=bk('2F8F63',tx('חמש',.58));F['tehilim']=bk('3558A8',tx('תהלים',.42))
+def sip(p,c):
+    ball(.3,YL,(.05,-.28,1.35),p,(1,.3,1));[tube([(.05+math.cos(a*.785)*.38,-.3,1.35+math.sin(a*.785)*.38),(.05+math.cos(a*.785)*.5,-.3,1.35+math.sin(a*.785)*.5)],.035,YL,p) for a in range(8)];ball(.3,'5CBB4C',(-.2,-.28,.55),p,(1.3,.3,.8));ball(.28,'7CCB5A',(.35,-.28,.5),p,(1.2,.3,.8))
+F['sipur']=bk('4FA9F0',sip,WH)
+def cake(p):
+    cone(1.15,1.15,.08,'EAF4FF',(0,0,.04),p);cone(.95,.95,.45,'F4B6C6',(0,0,.32),p);cone(.97,.97,.1,WH,(0,0,.56),p);cone(.66,.66,.42,'FFE9C9',(0,0,.8),p);cone(.68,.68,.1,'FF8FB0',(0,0,1.02),p);[ball(.12,WH,(math.cos(a*.6283)*.9,math.sin(a*.6283)*.9,.63),p) for a in range(10)];[ball(.13,'E2394A',(math.cos(a*1.2566)*.45,math.sin(a*1.2566)*.45,1.13),p) for a in range(5)];ball(.17,'E2394A',(0,0,1.15),p)
+F['cake']=cake
+def bread(p):
+    box(2.1,1.0,.9,'C9803C',(0,0,.48),p,bev=.3);[ball(.5,'DE9A54',(x,0,.85),p,(.75,1,.62)) for x in(-.75,-.25,.25,.75)];[box(.08,.8,.06,'F3CE93',(x,0,1.14),p,bev=.02) for x in(-.5,0,.5)]
+F['bread']=bread;F['honey']=lambda p:q_dvash(E(s=.8,p=p));F['raash']=lambda p:q_raashan(E(s=.9,p=p))
+def cookies(p):
+    cone(1.05,1.0,.08,'EAF4FF',(0,0,.05),p)
+    for i,(x,y,z) in enumerate(((-.4,-.2,.16),(.42,-.15,.16),(0,.4,.16),(0,-.02,.33))):cone(.44,.42,.16,'D9A055',(x,y,z),p);[ball(.06,['6B3A20','E2394A','4FA9F0'][k%3],(x+.24*math.cos(k*1.05+i),y+.24*math.sin(k*1.05+i),z+.09),p) for k in range(6)]
+F['cookies']=cookies
+def svivon(p):
+    e=E((0,0,.05),p=p);e.rotation_euler.y=.12;cone(.03,.52,.6,PU,(0,0,.32),e);box(.78,.78,.8,PU,(0,0,1.0),e,bev=.07);cone(.09,.09,.55,YL,(0,0,1.65),e);ball(.13,YL,(0,0,1.95),e);text('נ',.6,WH,(0,-.41,1.0),e,depth=.03,bevel=0)
+F['svivon']=svivon
+def doll(p):
+    cone(.72,.25,1.15,'FF7FA6',(0,0,.62),p);cone(.74,.74,.09,WH,(0,0,.1),p);ball(.4,'FFD9B3',(0,0,1.5),p);ball(.44,'8A5A33',(0,.08,1.58),p);[ball(.17,'8A5A33',(q*.45,.05,1.38-.18*k),p) for q in(-1,1) for k in range(2)];ball(.41,'FFD9B3',(0,-.05,1.47),p,(.95,.95,.92));eyes(p,.14,-.42,1.52,.05);tube([(-.1,-.42,1.36),(0,-.44,1.31),(.1,-.42,1.36)],.02,'C24A4A',p);[tube([(q*.24,0,1.05),(q*.6,-.05,.8)],.1,'FF7FA6',p) for q in(-1,1)];[ball(.11,'FFD9B3',(q*.63,-.05,.76),p) for q in(-1,1)];[ball(.13,'4FA9F0',(q*.13,-.2,1.95),p,(1,.5,.7)) for q in(-1,1)]
+F['doll']=doll
+def kite(p):
+    e=E((0,0,1.6),p=p);e.rotation_euler.y=.35
+    for x,z,c in((-.45,.5,RD),(.45,.5,YL),(-.45,-.62,BL),(.45,-.62,'5CBB4C')):
+        me=bpy.data.meshes.new('t');X=1 if x>0 else -1;Z=1.05 if z>0 else -1.35;me.from_pydata([(0,-.04,0),(X*.95,-.04,0),(0,-.04,Z),(0,.04,0),(X*.95,.04,0),(0,.04,Z)],[],[(0,1,2),(3,5,4),(1,4,5,2),(0,2,5,3),(0,3,4,1)]);me.materials.append(mat(c));link(bpy.data.objects.new('t',me),e)
+    tube([(0,-.07,-1.35),(0,-.07,1.05)],.03,WD,e);tube([(-.95,-.07,0),(.95,-.07,0)],.03,WD,e);tube([(0,0,-1.35),(.25,0,-1.6),(-.15,0,-1.9),(.2,0,-2.1)],.03,WH,e);[ball(.1,[RD,YL,BL][k],(.12-.1*k,0,-1.55-.2*k),e,(1.4,.5,.7)) for k in range(3)]
+F['kite']=kite
 Q=dict(kipa=st(q_kipa),chumash=st(d_book,.87,.9),sefer=st(d_scroll,.87,.95),tefilin=st(q_tefilin),etrog=st(q_etrog),gavia=st(d_cup,.87,.8),dvash=st(q_dvash),raashan=st(q_raashan,1.0),suka=st(q_suka),shofar=st(q_shofar),nerot=st(d_candles,.87,.85),tzitzit=st(q_tzitzit,1.0),chala=st(d_chala,.87,.95),mezuza=st(d_door,.87,.95),kupa=st(q_kupa),lulav=st(q_lulav),havdala=st(q_havdala),lev=st(q_lev),zayit=st(q_zayit),talit=st(q_talit),yayin=st(q_yayin),sidur=st(q_sidur),arava=st(q_arava),pesach=st(q_pesach),shma=st(q_shma))
 ALL={'f_'+k:v for k,v in F.items()};ALL.update({'q_'+k:v for k,v in Q.items()})
 i=M_.index("def bake(name):");j=M_.index("if __name__==",i);exec(M_[i:j].replace("ALL[name](root);","ALL[name](root);lite();"))

@@ -95,6 +95,9 @@ function makePicS(e){return makePic(e)}
 var NAME={kipa:['כִּפָּה','כִּפּוֹ'],chumash:['חֻמָּשׁ','חֻמַּשׁ'],sefer:['סֵפֶר תּוֹרָה','סֵייפֶר תּוֹירוֹ'],tefilin:['תְּפִלִּין','תְּפִלִּין'],etrog:['אֶתְרוֹג','אֶסְרוֹיג'],gavia:['גָּבִיעַ','גּוֹבִיעַ'],dvash:['דְּבַשׁ','דְּבַשׁ'],raashan:['רַעֲשָׁן','רַעֲשׁוֹן']};
 SHOP.forEach(function(s){if(s.kind!=='gavia')NAME[s.kind]=[s.name,s.audio]});
 NAME.kupa=['צְדָקָה','צְדוֹקוֹ'];NAME.havdala=['הַבְדָּלָה','הַבְדּוֹלוֹ'];NAME.lev=['לֵב. וְאָהַבְתָּ','לֵייב. וְאוֹהַבְתּוֹ'];NAME.zayit=['זֵיתִים','זֵייסִים'];NAME.talit=['טַלִּית','טַלִּיס'];NAME.yayin=['יַיִן לְקִדּוּשׁ','יַיִן לְקִדּוּשׁ'];NAME.sidur=['סִדּוּר','סִדּוּר'];NAME.arava=['עֲרָבוֹת','עֲרוֹבוֹיס'];NAME.pesach=['פֶּסַח','פֶּסַח'];NAME.shma=['קְרִיאַת שְׁמַע','קְרִיאַס שְׁמַע'];
+NAME.cave=['מְעָרָה','מְעוֹרוֹ'];
+/* מערה סודית מאחורי בית הכנסת */
+var cave=new THREE.Group();cave.position.set(0,0,-38);cave.userData.what='cave';scene.add(cave);collide(0,-39,3.4);
 NAME.mikdash=['בֵּית הַכְּנֶסֶת','בֵּייס הַכְּנֶסֶס'];
 var HOLY={sidur:1,shma:1,talit:1,sefer:1,tefilin:1,chumash:1,mezuza:1,mikdash:1},FX={dvash:'🍯',etrog:'🍋',chala:'🍞',nerot:'✨',garden:'🍋',suka:'🌿',gavia:'🍇',kipa:'⭐',raashan:'🎵',shofar:'🎵',tzitzit:'⭐'};
 var react=[],parts=[],pool=[];
@@ -119,11 +122,12 @@ window.worldTap=function(rc){var best=null;function add(o,fn){if(!o||!o.visible)
  garden.forEach(function(o){add(o.l,function(){var l=LETTERS[o.i];o.w=1.2;chime([660,880]);say('<span class="serif">'+l[0]+'</span>',letterSay(l),2600)})});
  sheep.forEach(function(s){add(s.g,function(){s.hop=1;tone(420,0,.12,'triangle',.08,380);tone(390,.12,.5,'triangle',.08,360)})});
  birds.forEach(function(b){add(b.g,function(){b.up=3;tone(1500,0,.1,'sine',.06,2000);tone(1700,.16,.12,'sine',.06,2200)})});
- if(window.BUILD&&BUILD.taps)BUILD.taps(add);
+ if(window.BUILD&&BUILD.taps)BUILD.taps(add);if(window.FUN)FUN.taps(add);
+ add(cave,function(){if(started&&BUILD.ready())flyIn(0,-36,'door',function(){BUILD.enter('cave')})});scene.children.forEach(function(g){if(g.isGroup&&g.userData.what==='stall')add(g,function(){if(started)flyIn(shopPos.x,shopPos.z,'awn',function(){MARKET.open('world')})})});
  add(pond,function(){if(started)GAMES.fish()});add(orchard,function(){if(started)GAMES.fruit()});
  add(fountain,function(){gush=1;for(var i=0;i<8;i++)tone(700+rnd(i)*700,i*.08,.09,'sine',.05,1200)});
  add(train,function(){tone(740,0,.28,'triangle',.09);tone(740,.36,.6,'triangle',.09);puffs=1;say('🚂','רַכֶּבֶת הָאוֹתִיּוֹת!',2600)});
- houses.forEach(function(h){add(h.g,function(){if(window.BUILD&&BUILD.ready()&&started){BUILD.enter(h.kind);return}tapHouse(h.kind,h.g)})});add(temple,function(){if(window.BUILD&&BUILD.ready()&&started){BUILD.enter('mikdash');return}tapHouse('mikdash',temple,11)});
+ houses.forEach(function(h){add(h.g,function(){if(window.BUILD&&BUILD.ready()&&started){flyIn(h.x,h.z,'door',function(){BUILD.enter(h.kind)});return}tapHouse(h.kind,h.g)})});add(temple,function(){if(window.BUILD&&BUILD.ready()&&started){flyIn(0,-12,'door',function(){BUILD.enter('mikdash')});return}tapHouse('mikdash',temple,11)});
  if(best&&friend)add(friend,function(){hop=1;speak(['אַתֶּם נֶהְדָּרִים!','בּוֹאוּ נְשַׂחֵק!','אֵיזֶה יֹפִי!'][Math.floor(T)%3])});else if(friend)add(friend,function(){hop=1;speak('בּוֹאוּ נְשַׂחֵק!')});
  var gh=rc.intersectObject(ground)[0];if(!best||(gh&&gh.distance<best.d))return false;best.fn();return true};
 var hop=0,puffs=0;

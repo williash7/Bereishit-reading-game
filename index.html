@@ -369,7 +369,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
  <button class="wp wp-stages" data-act="stage" data-arg="map" aria-label="שלבים" style="--px:19%;--py:29%;--lx:92%;--ly:20%"><img src="assets/bg/v_stages.webp" alt="" draggable="false"><span>שלבים</span></button>
  <button class="wp wp-city" data-act="city" aria-label="עיר" style="--px:81%;--py:24%;--lx:76%;--ly:20%"><img src="assets/bg/v_city.webp" alt="" draggable="false"><span>עיר</span></button>
  <button class="wp wp-train" data-act="train" aria-label="רכבת" style="--px:19%;--py:45%;--lx:9%;--ly:53%"><img src="assets/bg/v_train.webp" alt="" draggable="false"><span>רכבת</span></button>
- <button class="wp wp-shop" data-act="shop" data-arg="menu" aria-label="חנות" style="--px:81%;--py:41%;--lx:26%;--ly:53%"><img src="assets/bg/v_shop.webp" alt="" draggable="false"><span>חנות</span></button>
+ <button class="wp wp-shop" data-act="shop" data-arg="menu" aria-label="שוק" style="--px:81%;--py:41%;--lx:26%;--ly:53%"><img src="assets/bg/v_shop.webp" alt="" draggable="false"><span>שוק</span></button>
  <button class="wp wp-games" data-act="games" aria-label="משחקים" style="--px:50%;--py:60.5%;--lx:91%;--ly:53%"><img src="assets/bg/v_games.webp" alt="" draggable="false"><span>משחקים</span></button>
  <button class="wp wp-home" data-act="home" aria-label="הבית שלי" style="--px:81%;--py:58%;--lx:74%;--ly:53%"><img src="assets/bg/v_home.webp" alt="" draggable="false"><span>הבית שלי</span></button>
  <button class="wp wp-pond" data-act="gFishing" aria-label="דיג" style="--px:19%;--py:60.5%;--lx:6%;--ly:85%"><img src="assets/bg/v_pond.webp" alt="" draggable="false"><span>דיג</span></button>
@@ -426,13 +426,14 @@ var INTERACTS=[
  {x:26,z:9,r:5,label:'👂 ▶',open:function(){openListen()}},
  {x:17,z:-5,r:5,label:'🎯 ▶',open:function(){openNikud()}},
  {x:7.5,z:8.4,r:4.6,label:'א ▶',open:function(){openLetters()}},
- {x:-10,z:11.6,r:4.8,label:'🛒 ▶',open:function(){openShop()}}];
+ {x:-10,z:11.6,r:4.8,label:'🛒 ▶',open:function(){flyIn(shopPos.x,shopPos.z,'awn',function(){MARKET.open('world')})}}];
 /* one delegated tap handler for every button (no inline onclick) */
 document.addEventListener('click',function(e){
  var b=e.target&&e.target.closest?e.target.closest('[data-act]'):null;
  if(!b||b.disabled)return;
  var a=b.dataset.act,arg=b.dataset.arg;
  try{
+  if(window.TR&&TR.hold(a,b))return;
   if(a==='menu')goMenu();
   else if(a==='intro')startIntro();
   else if(a==='skipIntro')endIntro();
@@ -444,7 +445,8 @@ document.addEventListener('click',function(e){
   else if(a==='tapLetter')tapLetter(parseInt(arg,10));
   else if(a==='city')goCity();
   else if(a==='train')goTrain();
-  else if(a==='shop')openShop(arg);
+  else if(a==='shop'){if(window.MARKET)MARKET.open(arg);else openShop(arg)}
+  else if(window.MARKET&&MARKET.act(a,arg,b)){}
   else if(a==='collection')openCollection();
   else if(a==='missions')openMissions();
   else if(a==='changeFriend')changeFriend();
@@ -516,7 +518,7 @@ function holyNow(now){var p=PLACES[$('placeSel').value]||PLACES['ירושלים'
  var a=kind(td),b=kind(tm);if(a&&now.getTime()<s+42*6e4)return a;if(b&&now.getTime()>=s-p.offset*6e4)return b;return null}
 function shabbatLocked(now){return !!holyNow(now)}
 var restHoly=false;
-function showRest(shabbat){if(window.TRIPS)TRIPS.end();if(window.BUILD)BUILD.exit(1);restShown=true;restHoly=!!shabbat;if(shabbat)document.body.classList.remove('splash');autoWalk=false;walkTarget=null;
+function showRest(shabbat){if(window.TRIPS)TRIPS.end();if(window.BUILD)BUILD.exit(1);if(window.MARKET)MARKET.exit(1);restShown=true;restHoly=!!shabbat;if(shabbat)document.body.classList.remove('splash');autoWalk=false;walkTarget=null;
  var h=shabbat&&holyNow(new Date())||{s:1,y:''},G={rosh:['שָׁנָה טוֹבָה!','שׁוֹנוֹ טוֹיבוֹ!'],kipur:['גְּמַר חֲתִימָה טוֹבָה!','גְּמַר חֲסִימוֹ טוֹיבוֹ!'],chag:['חַג שָׂמֵחַ!','חַג סוֹמֵיחַ!']}[h.y],t=[],v=[];if(h.s){t.push('שַׁבָּת שָׁלוֹם!');v.push('שַׁבּוֹס שׁוֹלוֹם!')}if(G){t.push(G[0]);v.push(pron==='chabad'?G[1]:G[0])}
  $('restTitle').textContent=shabbat?t.join(' '):'🌟';
  $('restText').textContent=shabbat?'🕯️🕯️':'🚂 💤';
@@ -1187,7 +1189,7 @@ function find(key,label,sayName,pool,pic,upto){
  /* שלב שבו נלמדה אות של יעד: יוצאים למסע */
  var tr=window.TRIPS&&TRIPS.forStage(gate);if(tr)go('trip',0,21,'🗺️','יוֹצְאִים לַמַּסָּע!',function(){TRIPS.go(tr)});
  if(gate%3===2&&window.BUILD&&BUILD.goods)MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
-  short:'🛒',say:'קְנוּ בַּחֲנוּת!',open:openShop});
+  short:'🛒',say:'קְנוּ בַּשּׁוּק!',open:function(){flyIn(shopPos.x,shopPos.z,'awn',function(){MARKET.open('world',function(){completeMission('shop',0)})})}});
 }
 
 function dist2(p,q){var dx=p.x-q.x,dz=p.z-q.z;return dx*dx+dz*dz}
@@ -1206,6 +1208,7 @@ function updateStars(){var total=MISSIONS.length||6,doneN=Math.max(0,Math.min(mi
 function startMission(i){missionIdx=i;var m=MISSIONS[i];
  if(m&&m.key==='shop'&&!(window.BUILD&&BUILD.goods&&BUILD.goods().some(function(x){return x.open&&x.price<=coins}))){startMission(i+1);return}
  updateStars();
+ if(!m&&window.celebrate&&started)celebrate();
  if(!m){marker.visible=false;
   $('missionText').textContent='⭐ '+stageName()+' ⭐';
   $('missionDist').textContent='';
@@ -1572,7 +1575,7 @@ function startGame(){if(shabbatLocked(new Date())){$('ov-parent').classList.remo
  if(!introSeen()){startIntro();return}
  if(started){
   if(playerGender!==gender&&player){scene.remove(player);
-   player=makeChild(gender,gender==='girl'?0xe2578c:0x2e7fc2,0x2b3a67);playerGender=gender;
+   player=makeChild(gender,gender==='girl'?0xe2578c:0x2e7fc2,0x2b3a67);if(window.MARKET&&MARKET.dressMe)MARKET.dressMe(player);playerGender=gender;
    player.scale.y=1+(moving?0:Math.sin(elapsed*2)*.015);
   friend.scale.y=1+Math.sin(elapsed*2+1.2)*.015;
   player.position.copy(playerPos);player.rotation.y=playerAngle}
@@ -1586,7 +1589,7 @@ function pickFriend(f){friendKind=f;$('ov-friend').classList.remove('on');
  if(!renderer){started=true;playing=true;buildMissions();missionIdx=0;updateMenu();openKamatz('menu');return}
  var first=!started;
  if(player)scene.remove(player);if(friend)scene.remove(friend);
- player=makeChild(gender,gender==='girl'?0xe2578c:0x2e7fc2,0x2b3a67);playerGender=gender;
+ player=makeChild(gender,gender==='girl'?0xe2578c:0x2e7fc2,0x2b3a67);if(window.MARKET&&MARKET.dressMe)MARKET.dressMe(player);playerGender=gender;
  friend=f==='alef'?makeAlef():makeChild(f,f==='girl'?0x9b59b6:0x2e9e5b,0x5a3a1e);
  player.position.copy(playerPos);player.rotation.y=playerAngle;
  friend.position.copy(friendPos);
@@ -1923,6 +1926,7 @@ function animate(){requestAnimationFrame(animate);
   camera.lookAt(0,3,-4)}
  }
  frameNo++;
+ if(window.fxAfter&&!window.tripOn)fxAfter(dt);if(window.fxCam&&playing&&!intro)fxCam(dt);
  if(!window.tripOn&&!/splash|fresh|film/.test(document.body.className)&&(intro||!uiBlocked()||frameNo%3===0))renderer.render(scene,camera);
  }catch(err){var el=$('err');el.style.display='block';el.textContent='אופס: '+err.message}
 }
@@ -1943,6 +1947,8 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="journeys.js"></script>
 <script src="siddur.js"></script>
 <script src="build.js"></script>
+<script src="market.js"></script>
+<script src="fx.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){
