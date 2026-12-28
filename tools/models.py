@@ -258,7 +258,7 @@ def face(p,z,s=1):
     ball(.085*s,'FFC49E',(0,-.83*s,z-.1*s),p,seg=10);tube([(-.2*s,-.75*s,z-.22*s),(-.1*s,-.79*s,z-.32*s),(.1*s,-.79*s,z-.32*s),(.2*s,-.75*s,z-.22*s)],.036*s,'A33B3B',p)
 KP='20263A'
 def kipah(p,cols=(KP,),rim='141826',seam='39415C',letter=None,tc=YL,band=None):
-    e,P=cap(p,.905,(0,.14,2.74),ang=47,tilt=20,cols=cols,panels=6,rim=rim,seam=seam,rt=.036)
+    e,P=cap(p,.88,(0,.12,2.735),ang=50,tilt=11,cols=cols,panels=6,rim=rim,seam=seam,rt=.036)
     if band:[ball(.045,band[i%2],P(i*math.pi/14,math.radians(40+3*(i%2))),e,seg=6) for i in range(28)]
     if letter:x=P(-math.pi/2,math.radians(20));o=text(letter,.5,tc,(x[0],x[1],x[2]+.02),e,depth=.03,bevel=0);o.rotation_euler.x=math.radians(20)
 def boyb(c,v):
@@ -446,6 +446,19 @@ def bbody(c,kind=''):
             tube([(math.cos(i*.524)*.4,math.sin(i*.524)*.36,2.12) for i in range(13)],.075,WH,p)
         elif kind=='coat':
             cone(.78,.5,1.45,c,(0,0,1.3),p,seg=26);[ball(.07,WH,(0,-.62-.1*i,1.75-i*.33),p,seg=8) for i in range(4)];[box(.3,.08,.26,'F2A92B',(q*.36,-.62,1.05),p,bev=.03) for q in(-1,1)];tube([(math.cos(i*.524)*.45,.05+math.sin(i*.524)*.42,2.1) for i in range(13)],.12,'F2A92B',p)
+        elif kind=='vest':
+            cone(.68,.51,.98,'2F6FB8',(0,.02,1.4),p,seg=24);poly([(-.2,0),(.2,0),(0,-.62)],.03,WH,p,bev=.03).location=(0,-.48,2.03);[ball(.05,YL,(0,-.55-.035*i,1.36-i*.2),p,seg=8) for i in range(3)]
+        elif kind=='jacket':
+            cone(.71,.53,1.02,'8A5A33',(0,.02,1.38),p,seg=24);poly([(-.17,0),(.17,0),(.12,-.95),(-.12,-.95)],.03,WH,p,bev=.03).location=(0,-.53,2.0);[box(.24,.08,.2,'6B4424',(q*.36,-.56,1.12),p,bev=.03) for q in(-1,1)];tube([(math.cos(i*.524)*.42,.04+math.sin(i*.524)*.39,2.1) for i in range(13)],.1,'F0DFC0',p)
+        elif kind=='dubon':
+            [ball(.8-.06*k,c,(0,.02,.98+k*.33),p,(1,.94,.3),seg=22) for k in range(4)];tube([(0,-.72,.9),(0,-.72,1.4),(0,-.55,1.98)],.035,WH,p);tube([(math.cos(i*.524)*.5,.06+math.sin(i*.524)*.46,2.13) for i in range(13)],.15,'F6E7CB',p)
+        elif kind=='pj':
+            for i in range(12):a=i*.5236;ball(.075,[YL,WH][i%2],(math.cos(a)*(.6-.05*(i%3)),math.sin(a)*(.6-.05*(i%3)),1.15+.27*(i%3)),p,(1,1,1),seg=6)
+            poly([(-.24,.0),(.24,0),(0,-.2)],.03,WH,p,bev=.03).location=(0,-.44,2.04);[ball(.05,WH,(0,-.52-.045*i,1.72-i*.25),p,seg=8) for i in range(3)]
+        elif kind=='zip':
+            cone(.68,.51,1.02,c,(0,.02,1.4),p,seg=24);tube([(0,-.67,.9),(0,-.58,1.45),(0,-.48,1.98)],.04,'DDE6F0',p);box(.09,.06,.2,YL,(0,-.6,1.5),p,bev=.02);ball(.46,c,(0,.36,2.1),p,(1.15,.7,.6),seg=16);[tube([(q*.13,-.47,1.98),(q*.15,-.56,1.65)],.03,WH,p) for q in(-1,1)];box(.7,.1,.3,'2F8F63',(0,-.63,1.1),p,bev=.05)
+        elif kind=='lvush':
+            [tube([(q*.24,-.44,2.05),(q*.27,-.56,1.5),(q*.3,-.64,.98)],.05,'20263A',p) for q in(-1,1)];poly([(-.24,0),(-.03,-.1),(-.24,-.2)],.04,'E2394A',p,bev=.02).location=(0,-.47,2.08);poly([(.24,0),(.03,-.1),(.24,-.2)],.04,'E2394A',p,bev=.02).location=(0,-.47,2.08);[ball(.05,YL,(0,-.5-.05*i,1.75-i*.27),p,seg=8) for i in range(3)]
         elif kind=='robe':
             cone(1.0,.5,1.75,c,(0,.06,1.16),p,seg=28);tube([(math.cos(i*.2618)*1.0,.06+math.sin(i*.2618)*1.0,.32) for i in range(25)],.12,WH,p);tube([(math.cos(i*.524)*.5,.02+math.sin(i*.524)*.46,2.08) for i in range(13)],.15,WH,p);tube([(0,-.5,2.0),(0,-.75,1.2),(0,-.98,.4)],.09,WH,p)
             [ball(.06,'2B2440',(math.cos(i*.785)*1.08,.06+math.sin(i*.785)*1.08,.36),p,seg=6) for i in range(8)];[ball(.09,YL,(q*.5,-.62,1.2+.4*k),p,seg=8) for q in(-1,1) for k in range(2)]
@@ -463,6 +476,14 @@ def gbody(c,v=YL,kind=''):
                 for i in range(18):
                     a=i*2.4;h=.5+.16*(i%5);r_=1.08-.37*(h-.3)+.02
                     for k in range(5):ball(.06,[WH,'FF8FB0'][i%2],(math.cos(a)*r_+.07*math.cos(k*1.257)*-math.sin(a),math.sin(a)*r_+.07*math.cos(k*1.257)*math.cos(a),h+.07*math.sin(k*1.257)),p,seg=6)
+            elif kind in('vest','jacket','dubon','zip','suit','blouse','pj'):
+                T=dict(vest='2F6FB8',jacket='8A5A33',dubon='E2574C',zip='3DB87A',suit='20263A',blouse=WH,pj=None)[kind]
+                if T and kind!='dubon':cone(.75,.47,.78,T,(0,0,1.7),p,seg=28);ball(.47,T,(0,.0,1.97),p,(1.1,.95,.5),seg=18)
+                if kind=='dubon':[ball(.86-.09*k,T,(0,0,1.15+k*.3),p,(1,.95,.3),seg=22) for k in range(4)];tube([(math.cos(i*.524)*.48,.04+math.sin(i*.524)*.44,2.13) for i in range(13)],.15,'F6E7CB',p);tube([(0,-.79,1.0),(0,-.7,1.5),(0,-.52,1.98)],.035,WH,p)
+                if kind in('vest','suit','blouse'):[ball(.05,YL,(0,-.5-.1*i,1.8-i*.25),p,seg=8) for i in range(3)]
+                if kind=='jacket':tube([(math.cos(i*.524)*.42,.04+math.sin(i*.524)*.39,2.12) for i in range(13)],.1,'F0DFC0',p);[box(.24,.08,.2,'6B4424',(q*.38,-.66,1.25),p,bev=.03) for q in(-1,1)]
+                if kind=='zip':tube([(0,-.81,1.03),(0,-.64,1.5),(0,-.47,1.98)],.04,'DDE6F0',p);ball(.46,T,(0,.36,2.1),p,(1.15,.7,.6),seg=16);box(.09,.06,.2,YL,(0,-.68,1.45),p,bev=.02)
+                if kind=='pj':[ball(.08,[YL,WH][i%2],(math.cos(i*2.4)*(1.05-.37*(.2+.2*(i%5))),math.sin(i*2.4)*(1.05-.37*(.2+.2*(i%5))),.5+.2*(i%5)),p,seg=6) for i in range(20)]
             elif kind=='shabbat':[ball(.05,YL,(0,-.47-.05*i,1.8-i*.2),p,seg=8) for i in range(3)];[tube([(math.cos(i*math.pi/12)*R_,math.sin(i*math.pi/12)*R_,z) for i in range(25)],.05,YL,p) for R_,z in((.96,.62),(.9,.78))]
             else:[ball(.09,WH,(math.cos(i*math.pi/4+.2)*.93,math.sin(i*math.pi/4+.2)*.93,.75),p,seg=8) for i in range(8)]
     return f
@@ -501,14 +522,76 @@ def leg2(c,kind):
         tube([(0,0,.05),(0,0,-.45),(0,0,-.85)],.18,c,p)
         if kind=='boot':cone(.25,.235,.45,'FFC93A',(0,-.02,-.68),p,seg=16);ball(.29,'FFC93A',(0,-.12,-.92),p,(.88,1.4,.62),seg=16);box(.44,.72,.1,'E2A21F',(0,-.1,-1.03),p,bev=.04)
         elif kind=='run':ball(.28,'F0465A',(0,-.12,-.92),p,(.86,1.42,.64),seg=16);box(.44,.76,.12,WH,(0,-.11,-1.02),p,bev=.05);[box(.24,.05,.045,WH,(0,-.24-.1*i,-.76-.03*i),p,bev=.01) for i in range(3)]
+        elif kind=='sandal':ball(.24,SK if c!='FFFFFF' else WH,(0,-.12,-.94),p,(.85,1.35,.5),seg=16);box(.44,.76,.1,'8A5A33',(0,-.11,-1.03),p,bev=.04);[tube([(-.22,y,-.98),(0,y-.02,-.79),(.22,y,-.98)],.045,'B9743C',p) for y in(-.3,-.08)]
+        elif kind=='croc':ball(.3,'4FA9F0',(0,-.13,-.92),p,(.9,1.4,.66),seg=16);box(.5,.8,.12,'2E7FC2',(0,-.12,-1.02),p,bev=.05);[ball(.04,'20507F',(x,y,-.735-.04*abs(x)*4+(.02 if y>-.2 else -.03)),p,seg=6) for x in(-.1,0,.1) for y in(-.18,-.32)]
         else:ball(.27,'20263A',(0,-.12,-.93),p,(.85,1.4,.62),seg=16);box(.42,.7,.1,'3A4157',(0,-.1,-1.03),p,bev=.04);ball(.1,'FFE9A8',(0,-.36,-.86),p,(1,.6,.5),seg=8)
     return f
 W={'bhead':bhead,'ghead':ghead}
-for k,(c,kd) in dict(blue=(BL,''),green=('3DB87A',''),stripe=('F0563F','stripe'),suit=('20263A','suit'),coat=('FFC93A','coat'),robe=('7A3FC0','robe')).items():W['bb_'+k]=bbody(c,kd);W['ba_'+k]=arm(c)
-for k,(c,v,kd) in dict(pink=('FF7FA6',YL,''),purple=(PU,YL,''),sky=('5CC4F0','FF8FB0','flowers'),shabbat=('33457F',YL,'shabbat'),coat=('FFC93A','F2A92B',''),robe=('D9447C',YL,'robe')).items():W['gb_'+k]=gbody(c,v,kd);W['ga_'+k]=arm(c)
-for k in('dress','run','boot'):W['bl_'+k]=leg2('39456B',k);W['gl_'+k]=leg2('FFFFFF',k)
+for k,(c,kd) in dict(blue=(BL,''),green=('3DB87A',''),stripe=('F0563F','stripe'),suit=('20263A','suit'),coat=('FFC93A','coat'),robe=('7A3FC0','robe'),white=('FFFFFF',''),vest=('FFFFFF','vest'),jacket=('8A5A33','jacket'),dubon=('E2574C','dubon'),pj=('8FCBF5','pj'),zip=('3DB87A','zip'),lvush=('FFFFFF','lvush')).items():W['bb_'+k]=bbody(c,kd);W['ba_'+k]=arm(c)
+for k,(c,v,kd) in dict(pink=('FF7FA6',YL,''),purple=(PU,YL,''),sky=('5CC4F0','FF8FB0','flowers'),shabbat=('33457F',YL,'shabbat'),coat=('FFC93A','F2A92B',''),robe=('D9447C',YL,'robe'),blouse=('33457F',YL,'blouse'),vest=('FFFFFF','2F6FB8','vest'),jacket=('F2C14E','8A5A33','jacket'),dubon=('5B7FC4',YL,'dubon'),pj=('B9A3F2',WH,'pj'),zip=('33457F',YL,'zip'),suit=('20263A',YL,'suit')).items():W['gb_'+k]=gbody(c,v,kd);W['ga_'+k]=arm(c)
+for k in('dress','run','boot','sandal','croc'):W['bl_'+k]=leg2('39456B',k);W['gl_'+k]=leg2('FFFFFF',k)
 W['h_black']=kipah;W['h_navy']=lambda p:kipah(p,('2F5FC4','F7FAFF'),'1F4596','DCE7FF');W['h_alef']=lambda p:kipah(p,('2B3F8F',),'E8B93A','4660B8','א');W['h_color']=lambda p:kipah(p,('E2394A','FFC93A','3DB87A','4FA9F0','9B7BEF','FF9A4D'),'20263A',None)
 W['h_crown']=hcrown;W['h_kasket']=hkasket;W['h_bow']=hbow('FF5D8F');W['h_bow2']=hbow('4FA9F0');W['h_wreath']=hwreath;W['h_keshet']=hkeshet;W['x_glass']=xglass;W['x_bag']=xbag
+# --- אביזרים: אותיות (רשימה: content/shop/clothing-by-letter.json) ---
+def rg(p,rx,ry,z,t,c,y0=0,n=25):tube([(math.cos(i*6.2832/(n-1))*rx,y0+math.sin(i*6.2832/(n-1))*ry,z) for i in range(n)],t,c,p)
+def nscarf(p):
+    [rg(p,.52,.48,z,.13,c,-.02) for z,c in((2.02,'E2574C'),(2.16,'FFC93A'))];tube([(.2,-.5,2.05),(.27,-.66,1.7),(.28,-.72,1.15)],.13,'E2574C',p);[tube([(.2+k*.07,-.72,1.1),(.2+k*.07,-.74,.95)],.025,'FFC93A',p) for k in range(3)];rg(E((.28,-.71,1.3),p=p),.14,.14,0,.04,'FFC93A',n=13)
+def nsudar(p):
+    for a in range(13):t=-2.6+a*.4333;ball(.24,['9B7BEF','B79CF5'][a%2],(math.sin(t)*.62,-math.cos(t)*-.5 if 0 else .02+math.cos(t)*.5,1.98-.05*abs(a-6)),p,(1,1,.7),seg=10)
+    for q in(-1,1):tube([(q*.25,-.5,1.95),(q*.16,-.7,1.6),(q*.22,-.76,1.25)],.1,'9B7BEF',p)
+    ball(.13,YL,(0,-.6,1.8),p,seg=8)
+def ntie(p):poly([(-.09,0),(.09,0),(.07,-.14),(-.07,-.14)],.04,'C23A4B',p,bev=.02).location=(0,-.56,2.03);o=poly([(-.06,0),(.06,0),(.13,-.62),(0,-.78),(-.13,-.62)],.035,'E2394A',p,bev=.02);o.location=(0,-.59,1.89);o.rotation_euler.x=math.pi/2-.16;[box(.2,.03,.05,YL,(0,-.68-.05*k,1.62-k*.2),p,bev=.01,rot=0) for k in range(2)]
+def nchain(p):
+    for i in range(13):a=math.pi+i*math.pi/12;ball(.075,['FF8FB0',WH,YL][i%3],(math.cos(a)*.46,-.38-.2*math.sin(i*math.pi/12),2.04-.26*math.sin(i*math.pi/12)),p,seg=8)
+    poly(heart(.14),.04,'E2394A',p,bev=.03).location=(0,-.66,1.68)
+def wbelt(R_,z,av):
+    def f(p):
+        if av:[rg(p,R_,R_*.97,z+.09*k,.075,c) for k,c in enumerate(('E2394A',YL,'E2394A'))];[tube([(q*.05-.12,-R_-.04,z),(q*.09-.14,-R_-.1,z-.3),(q*.1-.16,-R_-.12,z-.55)],.055,'E2394A',p) for q in(-1,1)];ball(.13,YL,(-.12,-R_-.05,z+.07),p,seg=8)
+        else:cone(R_+.03,R_+.02,.17,'5A3A22',(0,0,z+.03),p,seg=26);box(.27,.08,.24,YL,(0,-R_-.03,z+.03),p,bev=.03);box(.14,.1,.11,'5A3A22',(0,-R_-.04,z+.03),p,bev=.01)
+    return f
+def otalit(c,st,L):
+    def f(p):
+        for y,rr in((-1,.0),(1,.0)):
+            for z,w,yy in((1.15,1.02,.665),(1.45,.98,.61),(1.75,.9,.545)):box(w,.09,.33,c,(0,y*yy,z),p,bev=.04)
+            for z in(1.08,1.2):box(1.03,.1,.045,st,(0,y*.675,z),p,bev=.01)
+            for x in(-.44,.44):
+                [ball(.045,WH,(x,y*.72,1.0-k*.07),p,seg=6) for k in range(3)];[tube([(x+k*.03,y*.72,.8),(x+k*.06,y*.74,.62),(x+k*.08,y*.75,L)],.024,WH,p) for k in(-1,0,1)]
+        for x in(-.33,.33):tube([(x,-.5,1.85),(x*1.1,-.3,2.17),(x*1.1,.3,2.17),(x,.5,1.85)],.1,c,p)
+    return f
+def rwatch(p):cone(.2,.2,.09,'2E7FC2',(0,-.05,-.76),p,seg=16);o=cone(.12,.12,.08,YL,(0,-.25,-.76),p,seg=16);o.rotation_euler.x=math.pi/2;o=cone(.09,.09,.1,WH,(0,-.26,-.76),p,seg=14);o.rotation_euler.x=math.pi/2;box(.015,.02,.07,NV,(0,-.32,-.74),p,bev=0);box(.05,.02,.015,NV,(.02,-.32,-.76),p,bev=0)
+def ssock(p):[cone(.205-.005*k,.205-.005*k,.09,[RD,WH][k%2],(0,0,-.46-k*.085),p,seg=16) for k in range(5)]
+def ipurse(p):box(.62,.24,.46,'D9447C',(0,-.05,-.28),p,bev=.09);box(.64,.26,.12,'B52F63',(0,-.05,-.1),p,bev=.05);ball(.06,YL,(0,-.2,-.16),p,seg=8);tube([(-.24,-.05,-.08),(0,-.05,.16),(.24,-.05,-.08)],.035,YL,p)
+def ibottle(p):cone(.2,.2,.62,'4FC3F0',(0,-.08,.05),p,seg=16);cone(.2,.1,.16,'4FC3F0',(0,-.08,.44),p,seg=16);cone(.12,.12,.14,'E2574C',(0,-.08,.57),p,seg=12);cone(.21,.21,.2,WH,(0,-.08,.02),p,seg=16)
+def ihadas(p):
+    for x in(-.12,0,.12):
+        tube([(0,-.05,-.25),(x*.6,-.05,.3),(x*1.6,-.05,.95)],.03,'7A4A28',p)
+        for k in range(5):[ball(.09,['2F8F4E','3DA35C'][k%2],(x*(.5+.25*k)+q*.09,-.05,.15+k*.18),p,(1,.5,1.2),seg=6) for q in(-1,1)]
+def ilulav(p):
+    for x,h in((0,2.1),(-.05,1.95),(.05,1.95)):tube([(x,-.05,-.4),(x,-.05,.8),(x*1.8,-.05,h)],.055,['8BC34A','7CB342','9CCC65'][int(abs(x)*20)+(x>0)],p)
+    for q in(-1,1):[ball(.09,'2F8F4E' if q<0 else '9CCB6B',(q*(.15+.02*k),-.05,.2+k*.17),p,(.8,.6,1.3),seg=6) for k in range(6)]
+    cone(.12,.13,.4,'D9B45A',(0,-.05,-.05),p,seg=10)
+def iumb(p):
+    e=E((-.3,0,0),p=p);tube([(.3,-.05,-.35),(.3,-.05,1.2),(0,-.05,2.1),(0,-.05,3.1)],.045,'8A5A33',e);tube([(.3,-.05,-.33),(.3,-.17,-.45),(.3,-.28,-.35)],.05,'E2394A',e)
+    for k in range(8):
+        me=bpy.data.meshes.new('u');v=[];f=[]
+        for j in range(6):
+            for i in range(4):a=(k+i/3)*math.pi/4;t=j/5*1.12;rr=1.55*math.sin(t);v.append((math.cos(a)*rr,-.05+math.sin(a)*rr,2.05+1.2*math.cos(t)-(.08*math.sin(i/3*math.pi) if j==5 else 0)*-1))
+        for j in range(5):
+            for i in range(3):q=j*4+i;f+=[(q,q+4,q+5,q+1)]
+        n0=len(v);v+=[(x,y,z-.03) for x,y,z in v];f+=[tuple(n0+i for i in reversed(g)) for g in f[:15]];me.from_pydata(v,[],f);me.materials.append(mat([RD,YL][k%2]));[setattr(g,'use_smooth',True) for g in me.polygons];link(bpy.data.objects.new('u',me),e)
+    ball(.08,YL,(0,-.05,3.3),e,seg=8)
+def istick(p):tube([(0,-.05,.55),(0,-.05,-.3),(0,-.05,-.98)],.055,'8A5A33',p);tube([(0,-.05,.5),(0,-.12,.72),(0,-.3,.72),(0,-.38,.56)],.06,'8A5A33',p);[rg(E((0,-.05,z),p=p),.06,.06,0,.03,YL,n=9) for z in(.4,-.85)]
+def icompass(p):
+    e=E((0,-.2,.05),p=p);e.rotation_euler.x=.5;g=E(p=e);g.rotation_euler.x=math.pi/2;cone(.3,.3,.12,YL,(0,0,0),g,seg=22);cone(.24,.24,.14,WH,(0,0,0),g,seg=22);poly([(-.05,0),(.05,0),(0,.2)],.02,'E2394A',e,bev=.01).location=(0,-.09,0);poly([(-.05,0),(.05,0),(0,-.2)],.02,NV,e,bev=.01).location=(0,-.09,0);ball(.07,YL,(0,0,.34),e,seg=8)
+def ibino(p):
+    for q in(-1,1):o=cone(.15,.12,.46,'2E3650',(q*.17,-.22,.06),p,seg=14);o.rotation_euler.x=math.pi/2;o=cone(.16,.16,.08,'5A6484',(q*.17,-.44,.06),p,seg=14);o.rotation_euler.x=math.pi/2;o=cone(.12,.12,.1,'9FE3FF',(q*.17,-.45,.06),p,seg=14);o.rotation_euler.x=math.pi/2
+    box(.2,.2,.1,YL,(0,-.2,.08),p,bev=.03)
+def ibook(p):e=E((0,-.2,.12),p=p);e.rotation_euler.x=-.25;box(.62,.16,.8,'FFF8E6',(.02,0,0),e,bev=.03);[box(.68,.05,.86,'3558A8',(0,y,0),e,bev=.02) for y in(-.1,.1)];box(.07,.24,.86,'3558A8',(-.33,0,0),e,bev=.03);poly([(.16*math.sin(i*math.pi/5)*(1 if i%2==0 else .5),.16*math.cos(i*math.pi/5)*(1 if i%2==0 else .5)) for i in range(10)],.02,YL,e,bev=.01).location=(.03,-.14,.05)
+def itorch(p):
+    tube([(0,-.05,.0),(0,-.05,-.2)],.035,NV,p);cone(.23,.26,.1,NV,(0,-.05,-.75),p,seg=14);cone(.19,.21,.4,'FFE99A',(0,-.05,-.5),p,seg=14);[tube([(math.cos(a)*.22,-.05+math.sin(a)*.22,-.72),(math.cos(a)*.2,-.05+math.sin(a)*.2,-.28)],.025,NV,p) for a in(.8,2.4,3.9,5.5)];cone(.26,.06,.17,NV,(0,-.05,-.22),p,seg=14);rg(E((0,-.05,.02),p=p),.1,.03,0,.03,YL,n=11)
+def iraash(p):tube([(0,-.05,-.3),(0,-.05,.45)],.06,'A8703F',p);box(.72,.3,.32,RD,(.14,-.05,.5),p,bev=.05);[box(.75,.32,.06,YL,(.14,-.05,z),p,bev=.02) for z in(.33,.67)];ball(.09,'9B7BEF',(0,-.05,-.32),p,seg=8)
+def itote(p):box(.72,.26,.68,'3DB87A',(0,-.05,-.52),p,bev=.08);box(.74,.28,.14,'2F8F63',(0,-.05,-.8),p,bev=.05);tube([(-.22,-.05,-.2),(-.16,-.05,.05),(.16,-.05,.05),(.22,-.05,-.2)],.04,'2F8F63',p);poly(heart(.17),.03,YL,p,bev=.02).location=(0,-.21,-.48)
+for k,f_ in dict(n_scarf=nscarf,n_sudar=nsudar,n_tie=ntie,n_chain=nchain,b_belt=wbelt(.7,1.02,0),g_belt=wbelt(.74,1.36,0),b_avnet=wbelt(.72,1.0,1),g_avnet=wbelt(.76,1.34,1),o_talit=otalit('FFFDF6','2E3345',.3),o_tzitzit=otalit('F6EBD0','20263A',.16),r_watch=rwatch,s_sock=ssock,i_purse=ipurse,i_bottle=ibottle,i_hadas=ihadas,i_lulav=ilulav,i_umb=iumb,i_stick=istick,i_compass=icompass,i_bino=ibino,i_book=ibook,i_torch=itorch,i_raash=iraash,i_tote=itote).items():W[k]=f_
 LIMB={'boyleg','girlleg'}|{'boyarm'+k for k in BC}|{'girlarm'+k for k in GC}
 # --- רחוב השוק: כל חנות היא חפץ ענק ---
 def awn(p,w,y,z,c,d=1.3):
@@ -565,7 +648,7 @@ def m_cave(p):
     for i in range(26):a=i*2.4;r_=.62*math.sqrt(i);ball(1.05,['A9B7C4','B9C6D1','97A6B4','7CC45A'][i%4 if i>4 else i%3],(math.cos(a)*r_*.95,1.9+math.sin(a)*r_*.55,.4+1.9*max(0,1-r_/3.4)),p,(1.1,1,.9),seg=10)
     cylY(.95,.5,'2B2440',(0,-1.1,1.0),p,seg=22);cylY(.8,.3,'8A5A33',(0,-1.36,.95),p,seg=22);ball(.1,YL,(.45,-1.55,.95),p,seg=8);[box(.05,.06,1.4,'6B4424',(x,-1.53,.95),p,bev=0) for x in(-.4,0,.4)];tube([(1.05*math.cos(k*math.pi/8),-1.35,1.0+1.05*math.sin(k*math.pi/8)) for k in range(9)],.16,'D8E0E8',p)
 MK={'k_'+n[2:]:globals()[n] for n in('m_sclothes','m_sfurn','m_stoys','m_sbake','m_sbooks','m_sgarden','m_sgift','m_cave')}
-ALL={k[2:]:v for k,v in list(globals().items()) if k.startswith('m_')};WR={'w_'+k:v for k,v in W.items()};ALL.update(WR);[ALL.pop(n[2:]) for n in list(ALL) if 0];[ALL.pop(k[2:],None) for k in MK];ALL.update(MK);LIMB|={k for k in WR if k[2:5] in('ba_','ga_','bl_','gl_')}
+ALL={k[2:]:v for k,v in list(globals().items()) if k.startswith('m_')};WR={'w_'+k:v for k,v in W.items()};ALL.update(WR);[ALL.pop(n[2:]) for n in list(ALL) if 0];[ALL.pop(k[2:],None) for k in MK];ALL.update(MK);LIMB|={k for k in WR if k[2:5] in('ba_','ga_','bl_','gl_') or k[2:4] in('i_','r_','s_')}
 def bake(name):
     """AO לכל קודקוד בעזרת קרניים, צבע אפוי, ונרמול לקובץ קטן"""
     import numpy as np

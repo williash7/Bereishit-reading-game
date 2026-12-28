@@ -1843,7 +1843,7 @@ function animate(){requestAnimationFrame(animate);
   player.rotation.y=playerAngle;
   var swing=moving&&!uiBlocked()?Math.sin(walkPhase)*.75:0;
   var u=player.userData;
-  u.armL.rotation.x=swing;u.armR.rotation.x=-swing;
+  u.armL.rotation.x=swing;u.armR.rotation.x=u.hold?-.6:-swing;
   u.legL.rotation.x=-swing;u.legR.rotation.x=swing;
   var back={x:playerPos.x-Math.sin(playerAngle)*3.1+Math.cos(playerAngle)*1.1,
             z:playerPos.z-Math.cos(playerAngle)*3.1-Math.sin(playerAngle)*1.1};
