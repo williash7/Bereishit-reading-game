@@ -459,7 +459,7 @@ document.addEventListener('click',function(e){
   else if(a==='pickFriend')pickFriend(arg);
   else if(a==='parentStart')startGame();
   else if(a==='resetAll')resetAll(b);
-  else if(a==='speakExample')speak(wordSay('שָׁלוֹם'));
+  else if(a==='speakExample')speak('שָׁלוֹם');
   else if(a==='speakFinal')speak(letterSay(LETTERS.filter(function(l){return l[0]==='ן'})[0]));
   else if(a==='closePanel')closePanel();
   else if(a==='kamatz')openKamatz(arg);
@@ -537,8 +537,8 @@ $('restBtn').addEventListener('pointerdown',function(){restHold=setTimeout(funct
  $('ov-rest').classList.remove('on');restShown=false;playStart=Date.now()},1200)});
 ['pointerup','pointerleave'].forEach(function(ev){
  $('restBtn').addEventListener(ev,function(){clearTimeout(restHold)})});
-/* שלום: בלי ניקוד ליו״ד הקול מוסיף „יַם”, ולכן חיריק מפורש */
-var ASHK_PHRASE=[[/ש[\u05b8\u05c1]{2}לוֹם|ש[\u05c1]?וֹלוֹים/g,'שׁוֹלוֹיִם']];
+/* שלום בדיבור רגיל נשאר „שלום”. רק בצורת הקריאה: חיריק מפורש ליו״ד, אחרת הקול מוסיף „יַם”. „בּוֹ” לבדו נקרא נכון יותר עם א׳ */
+var ASHK_PHRASE=[[/ש[\u05c1]?וֹלוֹים/g,'שׁוֹלוֹיִם'],[/(^|[ ,])(בּוֹ)(?=[!., ]|$)/g,'$1בּוֹא']];
 /* הקול לא נקטע: מה שהמשחק אומר מעצמו מחכה שהמשפט הקודם ייגמר. נגיעה של הילד עונה מיד. */
 var spk=null,spkQ=[],lastTap=0,spkN=0;
 ['pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,function(){lastTap=performance.now()},true)});
@@ -1530,7 +1530,7 @@ function startStage(v,keep){
  if(renderer&&friendKind==='alef'&&friend){scene.remove(friend);friend=makeAlef();friend.position.copy(friendPos)}
  if(!renderer){if(v==='letters')openLetters('menu');else openKamatz('menu');return}
  resumeWorld();startMission(missionIdx)}
-function openGate(g){if(g>=gatesOpen)return;saveState();setGate(g);startStage('points',true)}
+function openGate(g){if(g>=gatesOpen)return;saveState();setGate(g);$('ov-panel').classList.remove('on');panelOpen=false;panelReturn='world';startStage('points',true)}
 function openGates(){
  openPanel(panelHead('🗺️')+'<div class="gates">'+STAGES.map(function(x,gi){var t=(x.l.length?x.l.join(''):'')||(x.p.length?'א'+POINTS[x.p[0]][0]:'⭐');
    return gi<gatesOpen?'<button class="gate open'+(gi===gate?' cur':'')+'" data-act="openGate" data-arg="'+gi+'"><span class="ex">'+t+'</span>'+(gi<gatesOpen-1?'⭐':'▶')+'</button>'
@@ -1571,7 +1571,7 @@ function syncSeg(id,val){[].forEach.call($(id).children,function(b){
  b.classList.toggle('sel',b.dataset.v===String(val))})}
 function setPron(v){pron=v;syncSeg('seg-pron',v);
  document.querySelectorAll('[data-pron]').forEach(function(b){b.classList.toggle('sel',b.dataset.pron===v)});
- speak(wordSay('שָׁלוֹם'))}
+ speak('שָׁלוֹם')}
 function setPitch(v){pitch=parseFloat(v);syncSeg('seg-pitch',v);
  document.querySelectorAll('[data-pitch]').forEach(function(b){b.classList.toggle('sel',b.dataset.pitch===String(v))});
  speak('שָׁלוֹם!')}

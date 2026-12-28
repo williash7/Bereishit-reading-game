@@ -108,6 +108,16 @@
       "written": "כָּל הַכָּבוֹד",
       "say": "KOL hakavod",
       "note": "כל בקמץ קטן kol, והשאר טבעי. לא kal hakavod ולא כּוֹל הַכּוֹבוֹיְד."
+    },
+    {
+      "written": "בָּ",
+      "say": "BO",
+      "note": "קמץ בית עם דגש bo, לא bvo."
+    },
+    {
+      "written": "בָ",
+      "say": "VO",
+      "note": "קמץ בית בלי דגש vo."
     }
   ],
   "letter_names_say": {
