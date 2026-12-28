@@ -61,8 +61,8 @@
     },
     {
       "written": "כָּל הַכָּבוֹד",
-      "say": "כּוֹל הַכּוֹבוֹיְד",
-      "note": "קמץ אוֹ וחולם אוֹי. לא kal hakavod."
+      "say": "כָּל הַכָּבוֹד",
+      "note": "אומרים כל הכבוד כרגיל, בהגייה טבעית. לא כּוֹל הַכּוֹבוֹיְד, זה מגוחך."
     },
     {
       "written": "כָּל",
@@ -70,12 +70,18 @@
     },
     {
       "written": "הַכָּבוֹד",
-      "say": "הַכּוֹבוֹיְד"
+      "say": "כָּל הַכָּבוֹד",
+      "note": "אומרים כל הכבוד כרגיל, בהגייה טבעית. לא כּוֹל הַכּוֹבוֹיְד, זה מגוחך."
     },
     {
       "written": "ה",
       "say": "הֵי",
       "note": "שם האות הא בהגייה שלנו הֵי. לא לתת לקול האוטומטי לקרוא אותה כמו מילה אחרת."
+    },
+    {
+      "written": "פתח",
+      "say": "PAtach",
+      "note": "אומרים patach, לא pasach, ומלעיל PA-tach לא pa-TACH."
     }
   ],
   "letter_names_say": {
@@ -111,5 +117,58 @@
     "שׂ": "שִׂין",
     "תּ": "תָּו",
     "ת": "תָו"
+  },
+  "praise_note": "ביטויי שבח נאמרים טבעי, כמו שמדברים, לא בהגזמה פונטית.",
+  "point_names_say": {
+    "קמץ": {
+      "say": "KOmetz",
+      "stress": "milel",
+      "note": "קומץ, מלעיל"
+    },
+    "פתח": {
+      "say": "PAtach",
+      "stress": "milel",
+      "note": "פתח, לא pasach, ומלעיל PA-tach לא pa-TACH"
+    },
+    "צירי": {
+      "say": "TZErei",
+      "stress": "milel"
+    },
+    "סגול": {
+      "say": "SEgol",
+      "stress": "milel"
+    },
+    "שווא": {
+      "say": "SHVA",
+      "stress": "milel"
+    },
+    "חולם": {
+      "say": "CHOIlem",
+      "stress": "milel"
+    },
+    "חיריק": {
+      "say": "CHIRik",
+      "stress": "milel"
+    },
+    "קובוץ": {
+      "say": "KUButz",
+      "stress": "milel"
+    },
+    "שורוק": {
+      "say": "SHUruk",
+      "stress": "milel"
+    },
+    "חטף־קמץ": {
+      "say": "CHATAF KOmetz",
+      "stress": "milel"
+    },
+    "חטף־פתח": {
+      "say": "CHATAF PAtach",
+      "stress": "milel"
+    },
+    "חטף־סגול": {
+      "say": "CHATAF SEgol",
+      "stress": "milel"
+    }
   }
 }
