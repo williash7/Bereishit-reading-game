@@ -294,16 +294,138 @@ def b_summit(W,H):
         o=E((x*W,y,1.7),s=s_);cone(.16,.13,.5,WD,(0,0,.1),o)
         for j in range(3):cone(.95-.22*j,.1,.95,'3F9E6B',(0,0,.75+j*.55),o);cone(.62-.16*j,.08,.5,'FFFFFF',(0,-.04,.98+j*.55),o)
     for j in range(int(W*4)):ball(.05+.05*R.random(),'FFFFFF',(R.uniform(-W/2,W/2),-3,R.uniform(1,H)),seg=8,emit=.3)
+# --- מדבר (ג) ---
+def b_jeep(c,i): # פונה שמאלה
+    p=E(rot=(0,0,math.radians(10)));d_alef(E((.35,.1,1.35),s=.62,p=p))
+    box(4.0,1.75,.85,'3DB87A',(0,0,1.05),p,bev=.26);box(1.35,1.65,.42,'3DB87A',(-1.25,0,1.6),p,bev=.2);box(4.15,1.85,.2,NV,(0,0,.68),p,bev=.08)
+    tube([(-.62,-.72,1.75),(-.42,-.72,2.55),(-.42,.72,2.55),(-.62,.72,1.75)],.07,NV,p);tube([(1.55,-.72,1.4),(1.55,-.72,2.35),(1.55,.72,2.35),(1.55,.72,1.4)],.09,NV,p)
+    for x in(-1.25,1.25):
+        for r_,h,k,y in((.62,.42,'39435E',-.86),(.3,.5,YL,-.88),(.62,.42,'39435E',.86)):cone(r_,r_,h,k,(x,y,.6),p,seg=40).rotation_euler.x=math.pi/2
+    for y in(-.5,.5):ball(.2,'FFF3B0',(-2.0,y,1.2),p,(.5,1,1),emit=.5)
+    o=cone(.45,.45,.22,'39435E',(2.1,0,1.35),p);o.rotation_euler.y=math.pi/2;star_=poly(star(.3,.14),.03,YL,p,bev=.04);star_.location=(.55,-.9,1.12)
+def b_sign(c,i):
+    for x in(-.75,.75):cone(.1,.1,1.3,'A8703F',(x,.05,-.55),None)
+    box(2.7,.22,1.5,'C98A4E',(0,0,.35),bev=.2);box(2.42,.25,1.24,'FFF3DA',(0,-.03,.35),bev=.14)
+    ball(.55,'E9BE72',(-.75,-.1,-1.15),None,(1.4,.9,.4),ro=.9);ball(.55,'E9BE72',(.75,-.1,-1.15),None,(1.4,.9,.4),ro=.9)
+    ball(.34,'57B35A',(1.45,-.1,-.62),None,(.7,.7,1.7),ro=.7);tube([(1.45,-.1,-.55),(1.85,-.1,-.5),(1.88,-.1,-.1)],.14,'57B35A',ro=.7)
+def b_dunes(c,i):
+    W=24
+    for y,cc,L in((6,'F6D48C',((-8,1.5),(0,1.9),(8,1.6))),(2,'EFC677',((-11,1.0),(-4,1.2),(4,.95),(11,1.05))),(-1,'E6B765',((-7,.75),(1,.65),(9,.8)))):
+        for x,h in L:
+            for k in(-1,0,1):hill(x+k*W,y,5.6,h,cc,-.1,2.4)
+        box(90,2,2,cc,(0,y,-.75),bev=0,ro=.9)
+    for x in(-9,-1.5,6.5):
+        for k in(-1,0,1):
+            ball(.3,'57B35A',(x+k*W,-1.8,1.05),None,(.8,.8,2),ro=.7);tube([(x+k*W,-1.8,1.1),(x+k*W+.45,-1.8,1.15),(x+k*W+.48,-1.8,1.55)],.12,'57B35A',ro=.7);tube([(x+k*W,-1.8,.9),(x+k*W-.42,-1.8,.95),(x+k*W-.45,-1.8,1.3)],.11,'57B35A',ro=.7)
+def b_camel(c,i): # גמל, פונה שמאלה
+    A='E3AE6B';D='B97A3E';L='F7DDB0'
+    ball(1.25,A,(.5,0,2.45),None,(1.35,.85,.85),seg=40);ball(.72,A,(.55,0,3.4),None,(.95,.75,.95),seg=30);ball(.42,D,(.55,0,3.95),None,(1.05,.85,.62),ro=.8)
+    for x in(-.55,1.45):
+        for y in(-.42,.42):tube([(x,y,2.1),(x+.03,y,1.2),(x,y,.3)],.24,A if y<0 else 'CF9A58');ball(.31,D,(x-.05,y,.18),None,(1.15,1,.6),ro=.6)
+    tube([(-.7,0,2.3),(-1.5,0,2.2),(-1.75,0,3.1),(-1.65,0,4.05)],.42,A);ball(.68,A,(-1.75,0,4.35),None,(1.0,.86,.88),seg=32);ball(.5,L,(-2.3,-.03,4.1),None,(1.05,.92,.75),seg=28)
+    for q in(-1,1):ball(.22,A,(-1.35,q*.5,4.75),None,(.6,.6,1.15),seg=16)
+    ball(.34,D,(-1.6,0,4.95),None,(1,.8,.6),ro=.8)
+    ball(.21,'FFFFFF',(-1.95,-.56,4.52),None,(1,.55,1.15),ro=.1);ball(.135,'5B3A1C',(-1.99,-.66,4.52),None,(1,.5,1.15),ro=.1);ball(.085,'14213D',(-2.0,-.72,4.52),None,(1,.4,1.1));ball(.04,'FFFFFF',(-1.96,-.76,4.6),emit=1)
+    tube([(-2.16,-.62,4.8),(-1.98,-.7,4.86),(-1.76,-.66,4.8)],.045,D);ball(.05,D,(-2.68,-.25,4.22),seg=8);tube([(-2.7,-.28,3.98),(-2.45,-.46,3.9),(-2.15,-.5,3.98)],.035,'7A3B2B');ball(.14,'FF9FA0',(-2.0,-.56,4.18),None,(1,.4,.75),seg=12)
+    tube([(1.95,0,2.7),(2.35,0,2.3),(2.4,0,1.75)],.09,A);ball(.17,D,(2.4,0,1.62),ro=.8)
+    o=poly([(-.85,.2),(.85,.2),(.75,-.95),(-.75,-.95)],.05,'E2574C',bev=.08);o.location=(.5,-1.08,2.85);tube([(-.2,-1.17,2.2),(1.2,-1.17,2.2)],.07,YL)
+def b_pail(c,i):
+    k=['4FA9F0','5BC0DE','6C8CF0'][i];o=cone(.78,1.0,1.55,k,(0,0,0),seg=48,ro=.25);tube([(math.cos(a*math.pi/16)*1.0,math.sin(a*math.pi/16)*1.0,.78) for a in range(33)],.09,'FFFFFF');ball(.93,'BDEBFF',(0,0,.72),None,(1,1,.16),ro=.05)
+    tube([(-1.02,0,.72),(-.8,0,1.6),(.8,0,1.6),(1.02,0,.72)],.055,'8FA3B8',ro=.2);ball(.74,'FFFFFF',(0,-.72,-.02),None,(.98,.42,.84),ro=.35,seg=40)
+def b_desert(W,H):
+    back(14,W*1.8,H*1.4,H/2,grad('de',[(0,'FFF0CC'),(.4,'FFE3AE'),(.62,'CDECF9'),(1,'63BFF2')]));ball(1.05,'FFE27A',(-W*.3,13,H*.84),emit=1.2);cloud(W*.32,11,H*.86,.5)
+    hill(-W*.35,10,W*.5,3.7,'F6D48C');hill(W*.38,9.5,W*.55,3.2,'F2CC7E');hill(0,3,W*1.1,2.0,'EDC374',-.2,7)
+    for x,y,s_ in((-W*.4,5,1.15),(-W*.31,6,.9),(W*.4,5.4,1.05)):
+        tube([(x,y,1.9),(x+.15*s_,y,1.9+1.6*s_),(x-.1*s_,y,1.9+2.9*s_)],.17*s_,'A8703F')
+        for a in range(7):b=a*.9;tube([(x-.1*s_,y,1.9+2.9*s_),(x-.1*s_+math.cos(b)*.7*s_,y+math.sin(b)*.5,1.9+3.25*s_),(x-.1*s_+math.cos(b)*1.4*s_,y+math.sin(b)*.9,1.9+2.6*s_)],.14*s_,'4FAF45')
+    ball(1,'6CC6EE',(W*.22,1.0,1.86),None,(1.8,1.6,.07),ro=.05,seg=48)
+    for j in range(12):ball(.1+.14*R.random(),'D9A659',(R.uniform(-W/2,W/2),R.uniform(-3,0),1.55),None,(1.2,1,.7),ro=.9,seg=14)
+# --- לבנה (ל) ---
+def b_rocket(c,i): # פונה שמאלה
+    p=E(rot=(0,0,0));o=ball(1,'FFFFFF',(0,0,0),p,(2.2,.95,.95),seg=56,ro=.2);o=ball(.96,RD,(-1.05,0,0),p,(1.28,.84,.84),seg=48,ro=.2)
+    tube([(-.62,math.cos(a*math.pi/16)*.94,math.sin(a*math.pi/16)*.94) for a in range(33)],.08,YL,p)
+    cone(.72,.72,.2,YL,(.25,-.72,.12),p,seg=48).rotation_euler.x=math.pi/2;cone(.58,.58,.24,'9ADCFB',(.25,-.76,.12),p,seg=48,ro=.1).rotation_euler.x=math.pi/2;d_alef(E((.25,-1.0,-.38),s=.36,p=p))
+    for q,z in((1,.75),(-1,-.75)):poly([(1.0,z*.9),(1.95,z*.55),(2.6,z*2.1),(2.05,z*2.15)],.09,RD,p,bev=.12)
+    o=cone(.5,.62,.4,NV,(2.15,0,0),p);o.rotation_euler.y=math.pi/2
+    for r_,x,k in((.5,2.65,'FF9A3D'),(.36,2.95,'FFC93C'),(.24,3.3,'FFF3B0')):ball(r_,k,(x,0,0),p,(1.7,.9,.9),emit=.7)
+def b_planet(c,i):
+    k,d=[('FFE3A3','F5C76B'),('BDEBFF','8CD0F2'),('FFC9D6','F59DB4')][i];ball(1,k,(0,0,0),seg=56,ro=.5)
+    for x,z,r in((-.62,.55,.16),(.7,-.42,.2),(.55,.66,.11),(-.55,-.68,.13)):ball(r,d,(x*.94,-.42,z*.94),None,(1,.5,1),ro=.7,seg=18)
+def b_star1(c,i):poly(star(1,.5),.16,'FFE27A',bev=.16,emit=.35)
+def b_moon(c,i):
+    L='FFF1B8';ball(2,L,(0,0,0),seg=72,ro=.7,emit=.12)
+    for x,z,r in((-1.25,.95,.32),(1.3,1.0,.24),(1.45,-.75,.3),(-1.45,-.6,.2),(.2,1.55,.2)):ball(r,'F2D98A',(x,-math.sqrt(max(.1,4-x*x-z*z))+.08,z),None,(1,.4,1),ro=.8,seg=22)
+    for q in(-1,1):
+        ball(.34,'FFFFFF',(q*.62,-1.82,.32),None,(1,.5,1.2),ro=.1);ball(.22,'4A7BD0',(q*.6,-1.95,.32),None,(1,.5,1.15),ro=.1);ball(.13,'14213D',(q*.59,-2.04,.32),None,(1,.4,1.1));ball(.06,'FFFFFF',(q*.59+.08,-2.1,.44),emit=1);ball(.26,'FFB3A7',(q*1.12,-1.62,-.3),None,(1,.35,.7),seg=18)
+    tube([(-.5,-1.88,-.42),(-.25,-1.95,-.68),(.25,-1.95,-.68),(.5,-1.88,-.42)],.07,'A35B3B')
+def b_starb(c,i):poly(star(1.25,.78),.2,['FFD84D','FFE27A','FFC93C'][i],bev=.24,ro=.3)
+def b_space(W,H):
+    back(14,W*1.8,H*1.4,H/2,grad('sp',[(0,'7A6FE0'),(.4,'4B4BB8'),(1,'23235F')]))
+    for j in range(int(W*9)):ball(.03+.05*R.random(),'FFFFFF',(R.uniform(-W/2,W/2),12,R.uniform(1.5,H)),seg=8,emit=2)
+    for x,z,r,k,ri in((-.36,.78,.62,'FFB07A',1),(.38,.66,.45,'8FE0C0',0),(.3,.9,.28,'FF9DB5',0)):
+        ball(r,k,(x*W,10,z*H),seg=36)
+        if ri:q=E((x*W,10,z*H),(math.radians(20),math.radians(18),0));tube([(math.cos(a*math.pi/16)*r*1.7,math.sin(a*math.pi/16)*r*1.7,0) for a in range(33)],.07,'FFE3A3',q)
+    for a,y,z,s_ in((-W*.42,3,1.0,1.5),(-W*.2,1.5,.6,1.7),(W*.05,2.5,.5,1.6),(W*.28,1.5,.7,1.7),(W*.46,3,1.0,1.5)):cloud(a,y,z,s_,'E6E2FF')
+    for x in range(-int(W/2)-1,int(W/2)+2):ball(1.1,'D8D3FA',(x,-1.5,-.2+.2*(x%2)),None,(1.2,.8,.85),ro=.9)
+def b_night(c,i): # שכבת עננים מחזורית ללילה
+    W=24
+    for j in range(16):
+        x=-12+j*1.5;r=[1.0,1.35,1.15,1.5][j%4]
+        for k in(-1,0,1):ball(r,'C9C4F5',(x+k*W,3,.3),None,(1.15,.8,.9),ro=.9);ball(r*.8,'E9E6FF',(x+.8+k*W,0,-.1),None,(1.2,.8,.85),ro=.9)
+# --- ג'ונגל (ק) ---
+def b_leaf(c,i):
+    for a,s_,k in((-1.25,1.0,'3FA04D'),(1.25,1.0,'3FA04D'),(-.75,1.15,'58BE5F'),(.75,1.15,'58BE5F'),(0,1.25,'6BCB6C')):o=ball(1,k,(a,.2,.38),None,(1.15*s_,.75,.3*s_),ro=.5,seg=30);o.rotation_euler.y=a*.22
+    tube([(-1.9,.3,.1),(-.6,.25,-.05),(.6,.25,-.05),(1.9,.3,.1)],.2,'8A5A33',ro=.8)
+    box(2.35,.2,1.42,'C98A4E',(0,-.85,-.42),bev=.16);box(2.1,.22,1.2,'FFF3DA',(0,-.9,-.42),bev=.12)
+def b_jwall(c,i):
+    P=14;R.seed(9);box(40,1,60,'4C9F57',(0,7,0),bev=0,ro=.9)
+    L=[(R.uniform(-12.5,12.5),R.uniform(0,P),R.uniform(.9,1.9),R.randrange(4)) for _ in range(80)]
+    for x,z,r_,k in L:
+        for q in(-1,0,1):ball(r_,['57B060','66BE6B','4FA658','72C875'][k],(x,6,z+q*P),None,(1.2,.55,.95),ro=.8,seg=22)
+    for x,w in((-8.6,.75),(8.9,.7),(0.2,.55)):
+        cone(w,w,60,'A8763F',(x,5.0,7),seg=36,ro=.85)
+        for j in range(7):
+            for q in(-1,0,1):tube([(x-w*.75,5.0-w*.72,j*2+q*P),(x,5.0-w*1.03,j*2-.12+q*P),(x+w*.75,5.0-w*.72,j*2+q*P)],.055,'8A5A33',ro=.9)
+    for x0,ph in((-4.6,0),(4.4,2),(-11.2,1),(11.4,3)):
+        tube([(x0+.45*math.sin(z*2*math.pi/P+ph),4.4,z) for z in [j*P/14-P for j in range(43)]],.1,'3C8B45')
+        for j in range(14):
+            for q in(-1,0,1):z=j*P/14;ball(.3,'7ED67F',(x0+.45*math.sin(z*2*math.pi/P+ph)+(.28 if j%2 else -.28),4.25,z+q*P),None,(1.2,.5,.6),ro=.6,seg=14)
+    for x,z,k in((-6.4,3,'FF7FA6'),(6.7,5.5,'FFC93C'),(-2.6,9.5,'FFC93C'),(2.6,12.4,'FF7FA6'),(10.2,10,'C79BF2'),(-10.2,7,'FF9A4D')):
+        for q in(-1,0,1):
+            for a in range(6):b=a*1.047;ball(.24,k,(x+math.cos(b)*.3,4.1,z+math.sin(b)*.3+q*P),None,(1,.5,1),seg=14)
+            ball(.17,YL if k!='FFC93C' else 'FF7A4D',(x,3.95,z+q*P),seg=12)
+def b_monkey(c,i):
+    A='9A623A';L='F6D3A6'
+    ball(1,A,(0,.1,1.35),None,(.95,.82,1.12),seg=40);ball(.7,L,(0,-.42,1.3),None,(.85,.5,1.05),seg=30)
+    for q in(-1,1):
+        tube([(q*.5,.1,.75),(q*1.25,-.3,.85),(q*1.05,-.6,.25)],.26,A);ball(.32,L,(q*1.05,-.8,.2),None,(1,1.25,.65),seg=20)
+        tube([(q*.75,0,1.95),(q*1.45,-.25,1.75),(q*1.35,-.55,2.55)] if q>0 else [(q*.75,0,1.95),(q*1.35,-.35,1.45),(q*.75,-.85,1.2)],.2,A);ball(.25,L,(q*1.35,-.6,2.7) if q>0 else (q*.68,-.92,1.2),seg=18)
+        ball(.42,A,(q*1.08,.05,3.35),None,(.9,.55,1),seg=24);ball(.27,L,(q*1.12,-.16,3.35),None,(.9,.4,1),seg=20)
+    tube([(.6,.7,.7),(1.7,.8,.7),(2.1,.7,1.7),(1.7,.6,2.3),(1.45,.6,1.9)],.13,A)
+    ball(1.02,A,(0,0,3.25),None,(1.02,.92,1),seg=44)
+    for q in(-1,1):ball(.5,L,(q*.33,-.58,3.38),None,(.85,.75,1),seg=28);ball(.22,'FFFFFF',(q*.33,-.98,3.42),None,(1,.55,1.18),ro=.1);ball(.14,'5B3A1C',(q*.31,-1.08,3.42),None,(1,.5,1.15));ball(.085,'14213D',(q*.3,-1.14,3.42),None,(1,.4,1.1));ball(.042,'FFFFFF',(q*.3+.05,-1.18,3.5),emit=1);ball(.14,'FF9FA0',(q*.66,-.88,3.0),None,(1,.4,.75),seg=12);tube([(q*.5,-.98,3.76),(q*.32,-1.03,3.84),(q*.15,-1.02,3.78)],.045,'6B3F1D')
+    ball(.6,L,(0,-.72,2.82),None,(1.12,.72,.72),seg=30);ball(.07,'6B3F1D',(-.1,-1.17,2.98),seg=8);ball(.07,'6B3F1D',(.1,-1.17,2.98),seg=8);ball(.2,'8A2433',(0,-1.08,2.66),None,(1.3,.5,.65));ball(.13,'FF8FA3',(0,-1.14,2.6),None,(1.1,.4,.5));tube([(-.2,-.2,4.2),(0,-.3,4.5),(.15,-.3,4.35)],.09,A)
+def b_jungle(W,H):
+    back(14,W*1.8,H*1.4,H/2,grad('ju',[(0,'D8F5C8'),(.5,'C4F0D8'),(1,'7CCFF0')]));cloud(W*.1,12,H*.85,.5)
+    for j in range(int(W*5)):x=R.uniform(-W*.55,W*.55);d=abs(x)/(W/2);ball(.8+R.random()*.7,['57B060','66BE6B','4FA658','7BCF7D'][j%4],(x,9+R.random()*2,1.2+R.random()*(1.8+4.5*d*d)),None,(1.2,.7,.9),ro=.8,seg=22)
+    hill(0,3,W*1.1,1.9,'6FC65B',-.2,7)
+    for x,w in((-W*.45,.55),(W*.45,.6)):
+        cone(w*1.15,w*.85,14,'A8763F',(x,4.5,7),seg=32,ro=.85)
+        for j in range(8):tube([(x-w*.75,4.5-w*.7,2+j),(x,4.5-w*1.03,1.88+j),(x+w*.75,4.5-w*.7,2+j)],.05,'8A5A33')
+    for j in range(14):x=-W*.55+W*1.1*j/13;ball(1.0+.3*R.random(),['58B84A','66C555','4FAC44'][j%3],(x,3.8,H*.99+.35*math.sin(j*2)),None,(1.2,.8,.75),ro=.75,seg=24)
+    for x,l in((-W*.33,3.4),(W*.31,2.7),(-W*.18,1.9),(W*.17,1.6)):tube([(x,3.4,H),(x+.2,3.4,H-l*.5),(x,3.4,H-l)],.07,'3C8B45');[ball(.22,'7ED67F',(x+(.2 if k%2 else -.15),3.3,H-l*(k+1)/5),None,(1.2,.5,.6),seg=12) for k in range(5)]
+    for j in range(int(W*3)):x=R.uniform(-W/2,W/2);y=R.uniform(-3,1.5);(grass if j%3 else lambda a,b,s,z:flower(a,b,s,['FFFFFF','FF9DB5','FFE066','D9B8FF'][j%4],z))(x,y,1.1,1.5+.05*y)
 JOBS={}
-for n in('pond','orch','room','sky','savana','beach','kotel','summit'):
+for n in('pond','orch','room','sky','savana','beach','kotel','summit','desert','space','jungle'):
     JOBS[n+'-p']=(globals()['b_'+n],'bg',(800,920));JOBS[n+'-l']=(globals()['b_'+n],'bg',(1360,560))
 for n,cs in(('fish',CO),('balloon',['FF6F7D','FFC93C','5AAEF5','67CB6A','A98BF2','FF9A4D']),('car',CO)):
     for i,c in enumerate(cs):JOBS[n+str(i)]=(globals()['b_'+n],'sp',(c,i))
 for i in range(3):JOBS['fruit'+str(i)]=(b_fruit,'sp',('',i))
 JOBS['carE']=(b_carE,'sp',('',0));JOBS['chest']=(b_chest,'sp',('',0));JOBS['lid']=(b_lid,'sp',('',0));JOBS['loco']=(lambda c,i:loco(E(rot=(0,0,0))),'sp',('',0))
-for n in('plane','puff','lion','ship','buoy','ripple','dolphin','airb','tzbox','climber','ledge'):JOBS[n]=(globals()['b_'+n],'sp',('',0))
+for n in('plane','puff','lion','ship','buoy','ripple','dolphin','airb','tzbox','climber','ledge','jeep','sign','camel','rocket','star1','moon','leaf','monkey'):JOBS[n]=(globals()['b_'+n],'sp',('',0))
 JOBS['land']=(b_land,'strip',('',0));JOBS['sea']=(b_sea,'strip',('',0));JOBS['wall']=(b_wall,'vert',('',0))
-for n in('ball','coinb','snowball'):
+JOBS['dunes']=(b_dunes,'strip',('',0));JOBS['night']=(b_night,'strip',('',0));JOBS['jwall']=(b_jwall,'vert',('',0))
+for n in('ball','coinb','snowball','pail','planet','starb'):
     for i in range(3):JOBS[n+str(i)]=(globals()['b_'+n],'sp',('',i))
 for i in(1,2,3):JOBS['snow'+str(i)]=(b_snow,'sp',('',i))
 if __name__=='__main__':
