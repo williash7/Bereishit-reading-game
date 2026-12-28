@@ -175,6 +175,7 @@ def m_mikdash(p):
     for i in range(10):a=i*math.pi/5;tube([(math.cos(a)*3.2*math.cos(b),1+math.sin(a)*3.2*math.cos(b),8.1+2.56*math.sin(b)) for b in(.1,.5,.9,1.3)],.07,'E9A91F',p)
     for x in(-5.2,-3.1,3.1,5.2):cone(.62,.52,5.2,WH,(x,-4.3,4.1),p,seg=20);box(1.5,1.5,.5,YL,(x,-4.3,6.9),p,bev=.13);cone(.78,.78,.35,YL,(x,-4.3,1.65),p,seg=20)
     box(13.4,2,.9,'FFF9EC',(0,-4.3,7.6),p,bev=.18);box(13.6,2.2,.28,YL,(0,-4.3,8.1),p,bev=.09);box(3.6,.4,4.8,YL,(0,-3.05,3.9),p,bev=.16)
+    box(6.4,.3,1.5,'2F4A8A',(0,-5.38,7.72),p,bev=.14);text('בית כנסת',1.55,'FFE9A8',(0,-5.55,7.72),p,depth=.05,bevel=.02)
     for q in(-1,1):
         box(1.5,.3,4.4,WL,(q*.8,-3.25,3.7),p,bev=.1);[box(1,.2,1.1,'E0A566',(q*.8,-3.42,2.5+k*1.35),p,bev=.07) for k in range(3)];ball(.13,YL,(q*.2,-3.55,3.7),p,seg=8)
         box(2.9,2.9,8.4,'FFF9EC',(q*7.8,-3,4.7),p,bev=.2);box(3.3,3.3,.5,YL,(q*7.8,-3,9),p,bev=.14);cone(2.3,.05,2.6,YL,(q*7.8,-3,10.5),p,seg=4).rotation_euler.z=math.pi/4;ball(.3,'FFE9A8',(q*7.8,-3,11.9),p,seg=10)

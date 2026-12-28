@@ -228,7 +228,7 @@ window.openTreasure=function(){if(document.body.classList.contains('intro')||men
 function openChest(){if(ch.className!=='on')return;clearTimeout(chT);ch.className='on open';earn(5);confetti();speak('חָמֵשׁ מַטְבְּעוֹת!');setTimeout(function(){ch.className=''},2900)}
 
 function hub(){hubOpen=true;var g=[['gFishing','🎣'],['gFruit','🍎'],['gKatch','🎈'],['gTrain','🚂'],['gSent','🚃'],['gMemory','🧠'],['gPics','🖼️'],['gListen','👂']];
- var ww=stageWords(gate);if(gate>0)g.push(['gNikud','🎯']);if(micOK)g.push(['gRecord','🎙️']);
+ var ww=stageWords(gate);if(gate>0)g.push(['gNikud','🎯']);if(window.SIDDUR&&SIDDUR.open())g.push(['sdList','📖']);if(micOK)g.push(['gRecord','🎙️']);
  g=g.filter(function(x){return(x[0]!=='gSent'||stageSentences(gate).length>1)&&(x[0]!=='gTrain'||ww.filter(function(w){return w.s.length>1}).length>1)&&(x[0]!=='gPics'||ww.filter(function(w){return w.pic}).length>2)});
  openPanel(panelHead('🎮')+'<div class="hub">'+g.map(function(x,i){return '<button data-act="'+x[0]+'" style="background:'+COL[i%6]+'">'+x[1]+'</button>'}).join('')+'</div>','menu');
  speak('בְּמָה נְשַׂחֵק?')}

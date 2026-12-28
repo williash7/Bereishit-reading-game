@@ -347,7 +347,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
     <button data-v="10" class="sel">10 דקות</button><button data-v="15">15 דקות</button><button data-v="20">20 דקות</button></div></fieldset>
   <fieldset><legend>מיקום לזמני שבת</legend>
     <select id="placeSel"><option>ירושלים</option><option>בני ברק</option><option>כפר חב״ד</option><option>צפת</option><option>חיפה</option><option>אחר</option></select>
-    <p class="note">ננעל בשבת לפי המיקום.</p></fieldset>
+    <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
  <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button>
@@ -458,6 +458,7 @@ document.addEventListener('click',function(e){
   else if(a==='kamatz')openKamatz(arg);
   else if(a==='openGate')openGate(parseInt(arg,10));
   else if(window.TRIPS&&TRIPS.act(a,arg,b)){}
+  else if(window.SIDDUR&&SIDDUR.act(a,arg,b)){}
   else if(window.BUILD&&BUILD.act(a,arg,b)){}
   else if(window.GAMES&&GAMES.act&&GAMES.act(a,arg,b)){}
   else if(a==='lockedGate')lockedGate(arg);
@@ -500,22 +501,36 @@ function sunsetDate(date,lat,lon){var start=new Date(date.getFullYear(),0,0);
  var H=Math.acos(Math.max(-1,Math.min(1,cosH)))/rad/15;
  var UT=((H+RA-0.06571*t-6.622-lngHour)%24+24)%24;
  return new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())+UT*3600e3)}
-function shabbatLocked(now){var p=PLACES[$('placeSel').value]||PLACES['ירושלים'],day=now.getDay();
- if(day===5)return now>=new Date(sunsetDate(now,p.lat,p.lon).getTime()-p.offset*6e4);
- if(day===6)return now<new Date(sunsetDate(now,p.lat,p.lon).getTime()+42*6e4);
- return false}
-function showRest(shabbat){if(window.TRIPS)TRIPS.end();if(window.BUILD)BUILD.exit(1);restShown=true;autoWalk=false;walkTarget=null;
- $('restTitle').textContent=shabbat?'שַׁבָּת שָׁלוֹם!':'🌟';
+/* לוח עברי: חישוב מלא במכשיר, בלי רשת. נבדק מול הלוח של הדפדפן לשנים 2024–2060 */
+function hebLeap(y){return(7*y+1)%19<7}
+function hebElapsed(y){var m=Math.floor((235*y-234)/19),p=12084+13753*m,d=29*m+Math.floor(p/25920);return(3*(d+1))%7<3?d+1:d}
+function hebNew(y){var a=hebElapsed(y-1),b=hebElapsed(y),c=hebElapsed(y+1);return b+(c-b===356?2:b-a===382?1:0)}
+function hebDate(dt){var n=Math.round(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())/864e5)+2092591-1,y=dt.getFullYear()+3762;while(hebNew(y)>n)y--;var L=hebNew(y+1)-hebNew(y),o=n-hebNew(y),lp=hebLeap(y),l=L%10,M=[30,l===5?30:29,l===3?29:30,29,30].concat(lp?[30,29]:[29],[30,29,30,29,30,29]),N=['תשרי','חשון','כסלו','טבת','שבט'].concat(lp?['אדר א','אדר ב']:['אדר'],['ניסן','אייר','סיון','תמוז','אב','אלול']),k=0;while(o>=M[k])o-=M[k++];return{y:y,m:N[k],d:o+1}}
+/* יום טוב: בארץ יום אחד, ובחוץ לארץ שני ימים (רק כשנבחר „אחר” והשעון של המכשיר אינו שעון ישראל) */
+function abroad(){if($('placeSel').value!=='אחר')return false;try{return !/Jerusalem|Tel_Aviv|Israel|Hebron|Gaza/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){return false}}
+function yomTov(dt){var h=hebDate(dt),x=abroad(),k=h.m+h.d;if(k==='תשרי1'||k==='תשרי2')return 'rosh';if(k==='תשרי10')return 'kipur';
+ if(['תשרי15','תשרי22','ניסן15','ניסן21','סיון6'].indexOf(k)>-1)return 'chag';return x&&['תשרי16','תשרי23','ניסן16','ניסן22','סיון7'].indexOf(k)>-1?'chag':''}
+/* מה היום הקדוש שבו אנחנו נמצאים עכשיו, או תשובה ריקה */
+function holyNow(now){var p=PLACES[$('placeSel').value]||PLACES['ירושלים'],td=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12),tm=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12),s=sunsetDate(td,p.lat,p.lon).getTime();
+ function kind(d){var y=yomTov(d),sh=d.getDay()===6;return y||sh?{s:sh,y:y}:null}
+ var a=kind(td),b=kind(tm);if(a&&now.getTime()<s+42*6e4)return a;if(b&&now.getTime()>=s-p.offset*6e4)return b;return null}
+function shabbatLocked(now){return !!holyNow(now)}
+var restHoly=false;
+function showRest(shabbat){if(window.TRIPS)TRIPS.end();if(window.BUILD)BUILD.exit(1);restShown=true;restHoly=!!shabbat;if(shabbat)document.body.classList.remove('splash');autoWalk=false;walkTarget=null;
+ var h=shabbat&&holyNow(new Date())||{s:1,y:''},G={rosh:['שָׁנָה טוֹבָה!','שׁוֹנוֹ טוֹיבוֹ!'],kipur:['גְּמַר חֲתִימָה טוֹבָה!','גְּמַר חֲסִימוֹ טוֹיבוֹ!'],chag:['חַג שָׂמֵחַ!','חַג סוֹמֵיחַ!']}[h.y],t=[],v=[];if(h.s){t.push('שַׁבָּת שָׁלוֹם!');v.push('שַׁבּוֹס שׁוֹלוֹם!')}if(G){t.push(G[0]);v.push(pron==='chabad'?G[1]:G[0])}
+ $('restTitle').textContent=shabbat?t.join(' '):'🌟';
  $('restText').textContent=shabbat?'🕯️🕯️':'🚂 💤';
  $('restBtn').style.display=shabbat?'none':'block';
  $('ov-rest').classList.add('on');
- speak(shabbat?'שַׁבּוֹס שׁוֹלוֹם!':'סִיַּמְנוּ לְהַיּוֹם!')}
+ speak(shabbat?v.join(' '):'סִיַּמְנוּ לְהַיּוֹם!')}
+/* אחרי צאת השבת או החג המשחק נפתח מעצמו */
+setInterval(function(){if(restShown&&restHoly&&!holyNow(new Date())){restShown=restHoly=false;playStart=Date.now();$('ov-rest').classList.remove('on');if(!started)showMenu()}else if(!restShown&&holyNow(new Date()))showRest(true)},20000);
 var restHold=null;
 $('restBtn').addEventListener('pointerdown',function(){restHold=setTimeout(function(){
  $('ov-rest').classList.remove('on');restShown=false;playStart=Date.now()},1200)});
 ['pointerup','pointerleave'].forEach(function(ev){
  $('restBtn').addEventListener(ev,function(){clearTimeout(restHold)})});
-var ASHK_PHRASE=[[/כָּל הַכָּבוֹד/g,'כּוֹל הַכּוֹבוֹיד']];
+var ASHK_PHRASE=[];
 /* הקול לא נקטע: מה שהמשחק אומר מעצמו מחכה שהמשפט הקודם ייגמר. נגיעה של הילד עונה מיד. */
 var spk=null,spkQ=[],lastTap=0,spkN=0;
 ['pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,function(){lastTap=performance.now()},true)});
@@ -564,7 +579,7 @@ var SYL_KAMATZ=[['אָ','אוֹ'],['בָּ','בּוֹ',1],['בָ','ווֹ',1],['
 ['קָ','קוֹ'],['רָ','רוֹ'],['שָׁ','שׁוֹ',1],['שָׂ','סוֹ',1],['תָּ','תּוֹ',1],['תָ','סוֹ',1]];
 /* [האות, שם האות, שם האות בקריאה] */
 var LETTERS=[['א','אָלֶף','אַלֶף'],['בּ','בֵּית','בֵּייס'],['ב','בֵית','בֵייס'],['ג','גִימֶל','גִימֶל'],['ד','דָלֶת','דַלֶד'],
-['ה','הֵא','הֵי'],['ו','וָו','ווֹב'],['ז','זַיִן','זַיִן'],['ח','חֵית','חֶס'],['ט','טֵית','טֶס'],['י','יוֹד','יוּד'],
+['ה','הֵא','הֵי'],['ו','וָו','ווֹב'],['ז','זַיִן','זַיִן'],['ח','חֵית','חֶס'],['ט','טֵית','טֵיס'],['י','יוֹד','יוּד'],
 ['כּ','כַּף','כּוֹף'],['כ','כַף','כוֹף'],['ך','כַף סוֹפִית','כוֹף סוֹפִית'],['ל','לָמֶד','לַמֶד'],['מ','מֵם','מֶם'],['ם','מֵם סוֹפִית','מֶם סוֹפִית'],
 ['נ','נוּן','נוּן'],['ן','נוּן סוֹפִית','נוּן סוֹפִית'],['ס','סָמֶךְ','סַמֶךְ'],['ע','עַיִן','עַיִן'],
 ['פּ','פֵּא','פֵּיי'],['פ','פֵא','פֵיי'],['ף','פֵא סוֹפִית','פֵיי סוֹפִית'],['צ','צַדִּי','צַדִיק'],['ץ','צַדִּי סוֹפִית','צַדִיק סוֹפִית'],
@@ -584,7 +599,7 @@ function stageName(){var x=STAGES[gate];return x.l.length?x.l.join(' '):x.p.leng
 /* הצליל של מילה כמו שקוראים בחיידר */
 function ashk(w){
  return w.replace(/ת(?![\u05b0-\u05bb]*\u05bc)/g,'ס').replace(/ש([\u05b0-\u05bc]*)\u05c2/g,'ס$1').replace(/וֹ/g,'\u0001').replace(/\u05b9\u05bc/g,'\u05bc\u05b9').replace(/\u05b9/g,'\u0001')
-  .replace(/[\u05b8\u05b3]([\u05bc\u05c1]*)/g,'$1וֹ').replace(/\u05b5([\u05bc\u05c1]*)(?!י)/g,'\u05b5$1י').replace(/וֹ[הא]$/,'וֹ').replace(/\u0001/g,'וֹי')}
+  .replace(/[\u05b8\u05b3]([\u05bc\u05c1]*)/g,'$1וֹ').replace(/\u05b5([\u05bc\u05c1]*)(?!י)/g,'\u05b5$1י').replace(/וֹ[הא]$/,'וֹ').replace(/\u0001/g,'וֹי').replace(/ךוֹ/g,'כוֹ')}
 function wordSay(w){return pron==='chabad'?ashk(w):w}
 function setGate(g){gate=Math.max(0,Math.min(STAGES.length-1,g));SYL=stageSyl(gate);NIKUD=makeNikud()}
 /* מבחן ניקוד: כל מסיח משנה נקודה אחת בלבד, ורק לנקודה שכבר נלמדה */
@@ -1191,6 +1206,7 @@ function startMission(i){missionIdx=i;var m=MISSIONS[i];
   var nx=gate+1<GATE_CFG.length;if(nx)gatesOpen=Math.max(gatesOpen,gate+2);
   say('🎉 '+stageName()+' 🎉',nx?'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה, וְנִפְתַּח שָׁלָב חָדָשׁ!':'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה!',8000);
   if(nx){var gk=progKey();prog[gk]=0;setTimeout(function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())openGate(gate+1)},6500)}
+  else if(window.SIDDUR)setTimeout(function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())SIDDUR.list()},6500);
   confetti();chime([523,659,784,1046]);return}
  $('missionText').textContent=m.short;$('walkBtn').textContent=m.type==='find'?'🔊':'👣 ▶';
  $('missionDist').textContent='';
@@ -1494,7 +1510,7 @@ function openGate(g){if(g>=gatesOpen)return;saveState();setGate(g);startStage('p
 function openGates(){
  openPanel(panelHead('🗺️')+'<div class="gates">'+STAGES.map(function(x,gi){var t=(x.l.length?x.l.join(''):'')||(x.p.length?'א'+POINTS[x.p[0]][0]:'⭐');
    return gi<gatesOpen?'<button class="gate open'+(gi===gate?' cur':'')+'" data-act="openGate" data-arg="'+gi+'"><span class="ex">'+t+'</span>'+(gi<gatesOpen-1?'⭐':'▶')+'</button>'
-    :'<button class="gate locked" data-act="lockedGate"><span class="ex">'+t+'</span>🔒</button>'}).join('')+'</div><p class="feedback" id="gateFb"></p>','menu');
+    :'<button class="gate locked" data-act="lockedGate"><span class="ex">'+t+'</span>🔒</button>'}).join('')+(window.SIDDUR?SIDDUR.gates():'')+'</div><p class="feedback" id="gateFb"></p>','menu');
  speak('בַּחֲרוּ!')}
 
 function lockedGate(name){$('gateFb').textContent='🔒';speak('עוֹד נָעוּל!')}
@@ -1904,6 +1920,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="world.js"></script>
 <script src="models.js"></script>
 <script src="journeys.js"></script>
+<script src="siddur.js"></script>
 <script src="build.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
