@@ -961,12 +961,7 @@ buildHouse('gavia','ג','בית גביע',16,17,-.7,7.6);
 buildHouse('dvash','ד','בית דבש',-29,-15,.9,8.2);
 buildHouse('raashan','ר','בית רעשן',29,-15,-.9,9);
 var plotMarkers={};
-SHOP.forEach(function(it){
- var ring=new THREE.Mesh(new THREE.RingGeometry(3.4,3.85,36),
-  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75,side:THREE.DoubleSide}));
- ring.rotation.x=-Math.PI/2;ring.position.set(it.x,.06,it.z);scene.add(ring);
- var sg=makeLetter3D(it.letter,letterColor(it.letter),2.1);sg.position.set(it.x,3.2,it.z);scene.add(floatSign(sg));
- plotMarkers[it.id]={ring:ring,sign:sg}});
+/* העיר מתחילה ריקה: אין מגרשים מסומנים, הילד מחליט איפה כל בית יעמוד */
 shopPos={x:-10,z:8};
 (function stall(){var g=new THREE.Group();g.userData.what='stall';g.position.set(shopPos.x,0,shopPos.z);g.rotation.y=.6;scene.add(g);
  box(5.4,1.5,2.4,0x8a5a33,0,.75,0,g);
@@ -1205,7 +1200,9 @@ function startMission(i){missionIdx=i;var m=MISSIONS[i];
   $('missionDist').textContent='';
   var nx=gate+1<GATE_CFG.length;if(nx)gatesOpen=Math.max(gatesOpen,gate+2);
   say('🎉 '+stageName()+' 🎉',nx?'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה, וְנִפְתַּח שָׁלָב חָדָשׁ!':'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה!',8000);
-  if(nx){var gk=progKey();prog[gk]=0;setTimeout(function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())openGate(gate+1)},6500)}
+  var gh=window.BUILD&&BUILD.houseOf?BUILD.houseOf(gate):'';
+  if(nx){var gk=progKey(),nxt=function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())openGate(gate+1)};prog[gk]=0;setTimeout(function(){if(gh&&started&&!MISSIONS[missionIdx]&&!uiBlocked()&&BUILD.ready())BUILD.gift(gh,nxt);else nxt()},6500)}
+  else if(gh&&started&&BUILD.ready())setTimeout(function(){if(!uiBlocked())BUILD.gift(gh,function(){if(window.SIDDUR)SIDDUR.list()})},6500);
   else if(window.SIDDUR)setTimeout(function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())SIDDUR.list()},6500);
   confetti();chime([523,659,784,1046]);return}
  $('missionText').textContent=m.short;$('walkBtn').textContent=m.type==='find'?'🔊':'👣 ▶';
@@ -1407,8 +1404,8 @@ function buy(id){var it=SHOP.filter(function(s){return s.id===id})[0];
  speak('מַזָּל טוֹב! '+(pron==='chabad'?it.audio:it.name));
  $('shopFb').textContent='⭐ 🏠';
  renderShop();
- if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key==='shop'){
-  setTimeout(function(){closePanel();completeMission('shop',0)},1600)}}
+ var ms=!!(started&&MISSIONS[missionIdx]&&MISSIONS[missionIdx].key==='shop'),go=function(){if(ms)completeMission('shop',0)};
+ setTimeout(function(){if(ms)closePanel();if(started&&window.BUILD&&BUILD.gift&&BUILD.ready())BUILD.gift(it.kind,go);else go()},1600)}
 
 /* ===== תפריט ראשי ===== */
 
@@ -1687,7 +1684,7 @@ var SKY_NIGHT=new THREE.Color(0x7d7fd0),SKY_DAWN=new THREE.Color(0xffcdb8),SKY_D
 function introSeen(){try{return localStorage.getItem('bereishit.intro')==='1'}catch(e){return false}}
 function setDawn(k){ /* 0 = לפני הזריחה, 1 = יום */
  var c=k<.5?SKY_NIGHT.clone().lerp(SKY_DAWN,k*2):SKY_DAWN.clone().lerp(SKY_DAY,k*2-1);
- occluders.forEach(function(o){o.g.visible=true});
+ occluders.forEach(function(o){o.g.visible=!o.g.userData.off});
  skyMesh.material.color.copy(c);scene.fog.color.set(0xd8f2fb).multiply(c);
  renderer.toneMappingExposure=DAY_EXPO*(.55+.45*k);sun.intensity=.25+1.6*k;
  sun.color.set(0xff9a5c).lerp(new THREE.Color(0xffe2ae),k);
@@ -1894,7 +1891,7 @@ function animate(){requestAnimationFrame(animate);
   /* עץ או בית שעומד בין המצלמה לילד — נעלם לרגע */
   occluders.forEach(function(o){var ax=camera.position.x,az=camera.position.z,bx=playerPos.x-ax,bz=playerPos.z-az;
    var k=Math.max(0,Math.min(1,((o.x-ax)*bx+(o.z-az)*bz)/(bx*bx+bz*bz||1)));
-   o.g.visible=!(k<.86&&Math.hypot(ax+bx*k-o.x,az+bz*k-o.z)<o.r)});
+   o.g.visible=!o.g.userData.off&&!(k<.86&&Math.hypot(ax+bx*k-o.x,az+bz*k-o.z)<o.r)});
  }else{
   if(document.body.classList.contains('splash')){camera.position.set(26,20,74);camera.lookAt(-6,9,0)}else{
   var oa=elapsed*.07;
