@@ -253,7 +253,7 @@ body.splash #ov-start{display:flex}
 #film{position:fixed;inset:0;z-index:20;display:none;background:#f6c9c0 50% 40%/cover no-repeat url(assets/hero-p.jpg)}
 body.splash #film,body.intro.film #film,body.fresh #film{display:block}
 #film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0}#film video.on{opacity:1}
-@media(orientation:landscape){#film{background-image:url(assets/hero-l.jpg)}}
+@media(orientation:landscape){#film{background-image:url(assets/hero-l.jpg);background-position:50% 6%}#film video{object-position:50% 6%}}
 body.fresh #ov-menu .card{background:#fffdf4e0;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #ov-start h1{font-family:"Frank Ruhl Libre","Heebo",serif;font-weight:900;font-size:clamp(56px,16vw,120px);line-height:1.35;margin:0;color:#fffdf4;text-shadow:0 3px 0 #17324a,0 8px 20px #17324a99}
 #startBtn{width:132px;height:132px;border-radius:50%;background:#ffd75e;border:5px solid #17324a;box-shadow:0 9px 0 #17324a;font-size:70px;line-height:1;color:#17324a;padding:0 0 0 12px;animation:bounce 1.2s ease-in-out infinite}
@@ -1585,20 +1585,19 @@ var intro=null,introRun=0,tuneGain=null;
 /* סרטון הפתיחה: הופק בבלנדר במיוחד למשחק (מקור: tools/opening.py) */
 var film={ok:true,mode:''};
 function filmSetup(){var land=innerWidth>innerHeight,L=$('vLoop'),V=$('vFilm'),k=land?'l':'p';if(film.mode===k)return;film.mode=k;
- L.classList.remove('on');L.src='assets/loop-'+k+'.mp4';if(!land)V.src='assets/film-p.mp4';
+ L.classList.remove('on');L.src='assets/loop-'+k+'.mp4';V.src='assets/film-'+k+'.mp4';
  L.onplaying=function(){L.classList.add('on')};playLoop()}
 function playLoop(){var p=$('vLoop').play();if(p&&p.catch)p.catch(function(){})}
 addEventListener('resize',function(){if(/splash|fresh/.test(document.body.className))filmSetup()});
 function sfx(f0,f1,t0,d,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type='triangle';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.6);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function toot(){[740,932].forEach(function(f){sfx(f,f,0,.24,.07);sfx(f,f,.32,.55,.07)})}
-function filmIntro(){var run=introRun,V=$('vFilm'),L=$('vLoop'),B=document.body,land=film.mode==='l',said=0;
+function filmIntro(){var run=introRun,V=$('vFilm'),L=$('vLoop'),B=document.body,said=0;
  intro={film:true};B.classList.add('film');introTune();
  function live(){return run===introRun&&intro}
  function line(t,min,next){var t0=Date.now(),gone=false;function go(){if(gone||!live())return;gone=true;next()}
   speak(t,function(){setTimeout(go,Math.max(300,min-(Date.now()-t0)))});setTimeout(go,Math.max(min,t.length*150)+2500)}
  function meet(){if(said||!live())return;said=1;line('שָׁלוֹם! אֲנִי אָלֶף. בְּרוּכִים הַבָּאִים לְעִיר מִצְווֹת!',3600,function(){
   line('כָּאן גָּרִים בְּתוֹךְ בָּתִּים שֶׁל מִצְווֹת, וְנוֹסְעִים בְּרַכֶּבֶת הָאוֹתִיּוֹת. בּוֹאוּ אִתִּי, נִמְצָא אֶת הָאוֹתִיּוֹת וְנִלְמַד לִקְרֹא!',4000,function(){endIntro()})})}
- if(land){playLoop();setTimeout(meet,500);return}
  var ev=[[2.4,toot],[5.4,function(){sfx(190,520,0,.4,.2)}],[6,function(){chime([523,659,784,1046])}],[6.6,meet]];
  V.onplaying=function(){V.classList.add('on')};V.currentTime=0;V.ontimeupdate=function(){while(ev.length&&V.currentTime>=ev[0][0]){var f=ev.shift()[1];if(live())f()}};
  V.onended=function(){L.currentTime=0;playLoop();V.classList.remove('on');meet()};
