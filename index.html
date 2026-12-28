@@ -537,8 +537,10 @@ $('restBtn').addEventListener('pointerdown',function(){restHold=setTimeout(funct
  $('ov-rest').classList.remove('on');restShown=false;playStart=Date.now()},1200)});
 ['pointerup','pointerleave'].forEach(function(ev){
  $('restBtn').addEventListener(ev,function(){clearTimeout(restHold)})});
-/* שלום בדיבור רגיל נשאר „שלום”. רק בצורת הקריאה: חיריק מפורש ליו״ד, אחרת הקול מוסיף „יַם”. ב׳ דגושה עם חולם נכתבת לקול בלי ו׳, אחרת הוא אומר bvo */
-var ASHK_PHRASE=[[/ש[\u05c1]?וֹלוֹים/g,'שׁוֹלוֹיִם'],[/ב\u05bcו\u05b9(?![א-ת])/g,'ב\u05bc\u05b9א'],[/ב\u05bcו\u05b9/g,'ב\u05bc\u05b9']];
+/* כתיב לקול של המכשיר בלבד. הוא קורא ו׳ עם חולם כעיצור (bvo, tovfsim), בולע הברה פתוחה בודדת, וקורא כָּל כ־kal */
+function devText(t){return t.replace(/(^|[^א-ת])כ\u05bc?\u05b8\u05bc?ל(?![א-ת\u05b0-\u05bc])/g,'$1כ\u05bc\u05b9ל').replace(/ש[\u05c1]?וֹלוֹים/g,'ש\u05c1\u05b9לוֹיִם')
+ .replace(/([א-הז-ת][\u05bc\u05c1\u05c2]*)ו\u05b9(?![א-ת])/g,'$1\u05b9א').replace(/([א-הז-ת][\u05bc\u05c1\u05c2]*)ו\u05b9/g,'$1\u05b9')
+ .replace(/\u05b5([\u05bc\u05c1\u05c2]*)יי/g,'\u05b5$1י').replace(/(^|[ ,!.])([א-ת][\u05bc\u05c1\u05c2]*[\u05b6\u05b7][\u05bc\u05c1\u05c2]*)(?=[ ,!.?]|$)/g,'$1$2ה')}
 /* הקול לא נקטע: מה שהמשחק אומר מעצמו מחכה שהמשפט הקודם ייגמר. נגיעה של הילד עונה מיד. */
 var spk=null,spkQ=[],lastTap=0,spkN=0;
 ['pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,function(){lastTap=performance.now()},true)});
@@ -550,7 +552,7 @@ function sayNow(text,done){var id=++spkN,over=false;function next(){if(over||id!
 /* הקול של המכשיר: רק למה שעוד אין לו קובץ, או אם ההורה בחר בו */
 var devU=null;
 function device(text,next){var fin=0;function end(){if(fin)return;fin=1;next&&next()}
- if(pron==='chabad')ASHK_PHRASE.forEach(function(q){text=text.replace(q[0],q[1])});try{var u=new SpeechSynthesisUtterance(text);devU=u;if(!spk||!spk.v)spk=u;u.onend=u.onerror=end;setTimeout(end,2500+text.length*170);u.lang='he-IL';u.rate=pitch>1.4?.82:.74;u.pitch=pitch;
+ text=devText(text);try{var u=new SpeechSynthesisUtterance(text);devU=u;if(!spk||!spk.v)spk=u;u.onend=u.onerror=end;setTimeout(end,2500+text.length*170);u.lang='he-IL';u.rate=pitch>1.4?.82:.74;u.pitch=pitch;
  var vs=speechSynthesis.getVoices(),sel=$('voiceSel').value;
  var v=vs.filter(function(x){return x.name===sel})[0]||vs.filter(function(x){return /^he/.test(x.lang)})[0];
  if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){spk=null}}
@@ -1327,13 +1329,13 @@ function playListen(){if(listenTarget)speak(listenTarget.say)}
 
 function answerListen(btn){if(document.querySelector('#listenOpts .good'))return; /* לחיצה כפולה */
  if(btn.dataset.ok==='true'){btn.classList.add('good');chime([660,880]);
-  speak('יָפֶה מְאֹד! '+listenTarget.say);
   $('listenFb').textContent='⭐';listenRound++;goodAnswer(listenTarget.label);
-  setTimeout(function(){if(listenRound>=5){closePanel();
+  /* קודם שומעים מיד מה נלחץ, ורק כשהקול סיים עוברים לשאלה הבאה */
+  var lr=listenRound,lt=listenTarget;speak(lt.say+'! יָפֶה מְאֹד!',function(){setTimeout(function(){if(!panelOpen||listenTarget!==lt||listenRound!==lr||!$('listenOpts'))return;if(listenRound>=5){closePanel();
      if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key.indexOf('listen')===0)
       completeMission(MISSIONS[missionIdx].key,6);
      say('🌟','יָפֶה מְאֹד!',5000)}
-    else{newListen();playListen()}},1100);
+    else{newListen();playListen()}},250)});
  }else{btn.classList.add('bad');listenTries++;badAnswer(listenTarget.label);
   $('listenFb').textContent='👂';
   if(listenTries>=2)document.querySelector('#listenOpts .opt[data-ok="true"]').classList.add('hint');
@@ -1359,11 +1361,11 @@ function playNikud(){speak(NIKUD[nikudIdx].audio[pron])}
 
 function answerNikud(btn){if(document.querySelector('#nikudOpts .good'))return;var q=NIKUD[nikudIdx];
  if(btn.dataset.ok==='true'){btn.classList.add('good');chime([660,880]);
-  speak('נָכוֹן! '+q.audio[pron]);$('nikudFb').textContent='⭐';nikudIdx++;goodAnswer();
-  setTimeout(function(){if(nikudIdx>=NIKUD.length){closePanel();
+  $('nikudFb').textContent='⭐';nikudIdx++;goodAnswer();
+  var ni=nikudIdx;speak(q.audio[pron]+'! נָכוֹן!',function(){setTimeout(function(){if(!panelOpen||nikudIdx!==ni||!$('nikudOpts'))return;if(nikudIdx>=NIKUD.length){closePanel();
      if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key==='nikud')completeMission('nikud',6);
      say('🌟','יָפֶה מְאֹד!',5000)}
-    else{newNikud();playNikud()}},1200);
+    else{newNikud();playNikud()}},250)});
  }else{btn.classList.add('bad');nikudTries++;badAnswer();
   $('nikudFb').textContent='👂';
   if(nikudTries>=2)document.querySelector('#nikudOpts .opt[data-ok="true"]').classList.add('hint');
