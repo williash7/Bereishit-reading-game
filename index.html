@@ -334,7 +334,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
     <button data-v="chabad" class="sel">אשכנזית־חב״דית</button><button data-v="standard">הגייה נוספת</button></div>
     <button class="back" style="margin-top:10px" data-act="speakExample">🔊 שָׁלוֹם</button></fieldset>
   <fieldset><legend>אותיות סופיות</legend><div class="seg" id="seg-final">
-    <button data-v="lange" class="sel">לַינְגֶע</button><button data-v="sofit">סוֹפִית</button></div>
+    <button data-v="lange" class="sel">לַאיִנְגֶע</button><button data-v="sofit">סוֹפִית</button></div>
     <button class="back" style="margin-top:10px" data-act="speakFinal">🔊 ן</button></fieldset>
   <fieldset><legend>קול ההדרכה והקריאה</legend>
     <select id="voiceSel"><option value="">הקול של המכשיר</option></select>
@@ -533,7 +533,8 @@ $('restBtn').addEventListener('pointerdown',function(){restHold=setTimeout(funct
  $('ov-rest').classList.remove('on');restShown=false;playStart=Date.now()},1200)});
 ['pointerup','pointerleave'].forEach(function(ev){
  $('restBtn').addEventListener(ev,function(){clearTimeout(restHold)})});
-var ASHK_PHRASE=[];
+/* שלום: בלי ניקוד ליו״ד הקול מוסיף „יַם”, ולכן חיריק מפורש */
+var ASHK_PHRASE=[[/ש[\u05b8\u05c1]{2}לוֹם|ש[\u05c1]?וֹלוֹים/g,'שׁוֹלוֹיִם']];
 /* הקול לא נקטע: מה שהמשחק אומר מעצמו מחכה שהמשפט הקודם ייגמר. נגיעה של הילד עונה מיד. */
 var spk=null,spkQ=[],lastTap=0,spkN=0;
 ['pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,function(){lastTap=performance.now()},true)});
@@ -587,9 +588,9 @@ var LETTERS=[['א','אָלֶף','אַלֶף'],['בּ','בֵּית','בֵּייס
 ['נ','נוּן','נוּן'],['ן','נוּן סוֹפִית','נוּן סוֹפִית'],['ס','סָמֶךְ','סַמֶךְ'],['ע','עַיִן','עַיִן'],
 ['פּ','פֵּא','פֵּיי'],['פ','פֵא','פֵיי'],['ף','פֵא סוֹפִית','פֵיי סוֹפִית'],['צ','צַדִּי','צַדִיק'],['ץ','צַדִּי סוֹפִית','צַדִיק סוֹפִית'],
 ['ק','קוֹף','קוּף'],['ר','רֵישׁ','רֵיישׁ'],['שׁ','שִׁין','שִׁין'],['שׂ','שִׂין','שִׂין'],['תּ','תָּו','תּוֹף'],['ת','תָו','סוֹף']];
-/* אות סופית: „לַינְגֶע נוּן” או „נוּן סוֹפִית”, לפי בחירת ההורה */
+/* אות סופית: „לַאיִנְגֶע נוּן” או „נוּן סוֹפִית”, לפי בחירת ההורה */
 function letterSay(l){var n=pron==='chabad'?l[2]:l[1];
- return finalName==='lange'&&/ סוֹפִית$/.test(n)?'לַינְגֶע '+n.replace(' סוֹפִית',''):n}
+ return finalName==='lange'&&/ סוֹפִית$/.test(n)?'לַאיִנְגֶע '+n.replace(' סוֹפִית',''):n}
 /* ===== שערי הנקודות ===== */
 /* gate = שלב ב„מבוא לקריאה” (0..23) */
 var GATE_CFG=STAGES.map(function(x,i){return{id:'s'+(i+1)}});
