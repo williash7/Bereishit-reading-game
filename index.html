@@ -1178,7 +1178,8 @@ function find(key,label,sayName,pool,pic,upto){
    say:(pic?'נֵלֵךְ לִמְצֹא אֶת הַתְּמוּנָה!':/^L/.test(key)?'נֵלֵךְ לִמְצֹא אֶת הָאוֹת!':'נֵלֵךְ לְחַפֵּשׂ בָּעִיר!')+' '+seek(label,sayName),items:[{label:label,say:sayName,pic:pic}]})}
  function go(key,x,z,short,say,open,more){var m={key:key,type:'go',x:x,z:z,r:4.4,short:short,say:say,open:open};
   for(var k in more||{})m[k]=more[k];MISSIONS.push(m)}
- var G=window.GAMES||{};
+ /* נבנה לפעמים לפני ש־games.js נטען (המשך משחק שמור), לכן מחפשים את המשחק רק ברגע שנכנסים אליו */
+ var G={};['fish','fruit','catch','train','memory','sent'].forEach(function(k){G[k]=function(t){if(window.GAMES&&GAMES[k])GAMES[k](t)}});
  /* כל הברה במשחק אחר: מחפשים, דגים, רודפים, קוטפים, תופסים */
  function play(id,i,x,pool,upto){var k=i%5,t={label:x.label,say:x.say},o={upto:upto,target:t};
   if(k===1)go('fish'+id,FISH.x,FISH.z,'🎣 '+x.label,'נֵלֵךְ לַבְּרֵכָה לָדוּג אוֹתִיּוֹת! '+seek(x.label,x.say),function(){G.fish(t)},o);
@@ -1202,11 +1203,16 @@ function find(key,label,sayName,pool,pic,upto){
  function extra(k){var e=ex[(gate*2+k)%ex.length];go(e[0],e[1],e[2],e[3],e[4],e[5])}
  pick.forEach(function(x,i){play('B'+i,i+2+gate,x,SP.filter(function(q){return q!==x}));if(i===1)extra(0)});
  pic(gate);if(ex.length>1)extra(1);
+ lateMissions()}
+function lateMissions(){
+ function go(key,x,z,short,say,open){MISSIONS.push({key:key,type:'go',x:x,z:z,r:4.4,short:short,say:say,open:open})}
+ if(MISSIONS.some(function(m){return m.key==='trip'||m.key==='shop'}))return;
  /* שלב שבו נלמדה אות של יעד: יוצאים למסע */
  var tr=window.TRIPS&&TRIPS.forStage(gate);if(tr)go('trip',0,21,'🗺️','יוֹצְאִים לַמַּסָּע!',function(){TRIPS.go(tr)});
  if(gate%3===2&&window.BUILD&&BUILD.goods)MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
   short:'🛒',say:'נֵלֵךְ לַשּׁוּק! נִקְרָא וְנִקְנֶה.',open:function(){flyIn(shopPos.x,shopPos.z,'awn',function(){MARKET.open('world',function(){completeMission('shop',0)})})}});
 }
+addEventListener('load',function(){if(MISSIONS.length){lateMissions();if(started)updateStars()}});
 
 function dist2(p,q){var dx=p.x-q.x,dz=p.z-q.z;return dx*dx+dz*dz}
 function missionTarget(){var m=MISSIONS[missionIdx];if(!m)return null;
