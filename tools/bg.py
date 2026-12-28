@@ -428,11 +428,117 @@ JOBS['dunes']=(b_dunes,'strip',('',0));JOBS['night']=(b_night,'strip',('',0));JO
 for n in('ball','coinb','snowball','pail','planet','starb'):
     for i in range(3):JOBS[n+str(i)]=(globals()['b_'+n],'sp',('',i))
 for i in(1,2,3):JOBS['snow'+str(i)]=(b_snow,'sp',('',i))
+# ===== מפת התפריט: כל מקום הוא כפתור =====
+def _md():
+    src=open('/home/claude/bl/models.py').read().split("\n",1)[1];ns=dict(globals());exec(src[:src.index("ALL={k[2:]")],ns);return ns
+def base(r=2.2,c='F3DFAE'):
+    q=cone(r,r*.96,.24,c,(0,0,-.1),seg=64,ro=.9);
+    for i in range(int(r*9)):
+        a=i*2*math.pi/int(r*9);ball(.17+.05*(i%3),['E9E2D6','D9D0C3','F4EEE4'][i%3],(math.cos(a)*r,math.sin(a)*r,.02),None,(1.15,1,.7),ro=.8,seg=12)
+def bush(x,y,s=.35):
+    for a in(-.6,0,.6):ball(s*(1 if a else 1.2),'58BE5F',(x+a*s*1.2,y,s*.7),ro=.7,seg=16)
+def v_letters(c,i):
+    base(2.2);text('א',4.6,'FFB92E',(0,0,2.0),depth=.16,bevel=.05);bush(-1.6,-.8);bush(1.65,-.7,.28);text('ב',1.7,'FF7FA6',(1.75,-.9,.95),depth=.16,bevel=.05);text('ג',1.6,'5AAEF5',(-1.65,-1.2,.85),depth=.16,bevel=.05)
+def v_stages(c,i):
+    base(2.3)
+    for k,cc in enumerate(('FF8A8A','FFB86B','FFE27A','8FE08A','7CC8FF')):box(.86,1.7,.55*(k+1),cc,(1.55-k*.78,0,.275*(k+1)),bev=.1)
+    tube([(-1.56,0,2.7),(-1.56,0,4.6)],.07,'8A5A33');poly([(0,0),(1.35,-.42),(0,-.85)],.05,RD,bev=.07).location=(-1.5,0,4.55);ball(.13,YL,(-1.56,0,4.66));o=poly(star(.42,.2),.08,YL,bev=.08);o.location=(-1.56,-.55,3.05);bush(1.7,-1.1,.28)
+def v_city(c,i):
+    M_=_md();base(3.3);M_['m_mikdash'](E((0,.7,0),s=.42));house(E((-2.1,-.9,0),s=.72),'FFE3B8',RD);house(E((2.1,-.9,0),s=.72),'FFFFFF','4F8FE0');btree(-2.6,.6,.7);btree(2.7,.7,.75)
+def v_train(c,i):
+    base(2.9)
+    for y in(-.75,.35):box(5.9,.12,.12,'8FA3B8',(0,y,.12),bev=.03,ro=.2)
+    for k in range(9):box(.24,1.7,.1,'8A5A33',(-2.6+k*.65,-.2,.05),bev=.03)
+    loco(E((.95,-.2,.1),s=.95));p=E((-1.75,-.2,.1),s=.95);box(1.7,1.2,.28,NV,(0,0,.5),p,bev=.08);box(1.6,1.15,.85,'FFC928',(0,0,1.05),p,bev=.14)
+    for x in(-.45,.45):cone(.32,.32,.18,'39435E',(x,-.62,.34),p).rotation_euler.x=math.pi/2;cone(.15,.15,.22,YL,(x,-.64,.34),p).rotation_euler.x=math.pi/2
+    for x,cc in((-.4,RD),(.15,'8FE08A'),(.5,'FF9A4D')):ball(.33,cc,(x,0,1.62),p)
+def v_shop(c,i):M_=_md();base(2.5);M_['m_stall'](E(rot=(0,0,math.radians(14)),s=.8))
+def v_games(c,i):base(2.1);d_games(E((0,.2,0),s=1.15));ball(.5,RD,(1.55,-1.1,.5),ro=.2);ball(.505,'FFFFFF',(1.55,-1.1,.5),None,(1,1,.28),ro=.2);cone(.5,.05,.9,'8FCBF5',(-1.6,-.9,.45))
+def v_home(c,i):
+    base(2.5);house(E(rot=(0,0,math.radians(16)),s=1.35),'FFF1D2',RD)
+    for x in(-2,-1.6,1.45,1.85):box(.16,.12,.75,'FFFFFF',(x,-1.35,.36),bev=.05)
+    for x in(-1.8,1.65):box(.75,.08,.12,'FFFFFF',(x,-1.35,.45),bev=.03)
+    flower(-.9,-1.75,1,'FF9DB5');flower(1.0,-1.8,1,'FFE066');btree(2.0,.7,.75)
+def v_pond(c,i):
+    base(2.6);ball(1,'5CC9EE',(0,0,.02),None,(2.3,2.3,.12),ro=.05,seg=64)
+    for r_ in(.7,1.25):tube([(-.2+math.cos(a*math.pi/16)*r_,-.5+math.sin(a*math.pi/16)*r_,.13) for a in range(33)],.035,'E9FAFF')
+    p=E((-.2,-.5,1.15),(0,math.radians(35),0),.72);ball(1,'FFA24D',(0,0,0),p,(1.12,.55,.88),seg=40)
+    for q in(-1,1):ball(.5,'F0853F',(1.3,.03,q*.36),p,(.78,.2,.62)).rotation_euler.y=-q*.6
+    ball(.5,'F0853F',(.1,.05,.84),p,(1.2,.2,.5));ball(.19,'FFFFFF',(-.66,-.42,.26),p,(1,.6,1.1),ro=.1);ball(.11,'14213D',(-.7,-.52,.26),p,(1,.5,1.1));ball(.04,'FFFFFF',(-.73,-.58,.33),p,emit=1);tube([(-1.0,-.2,-.16),(-.88,-.36,-.25),(-.72,-.44,-.2)],.04,'7A3B4B',p)
+    for x,y,h in((1.75,.9,1.7),(1.95,.5,1.3),(1.5,1.3,1.4)):tube([(x,y,0),(x+.1,y,h*.5),(x+.05,y,h)],.06,'3F9E4D');ball(.13,'9A623A',(x+.05,y,h+.15),None,(.8,.8,2),seg=12)
+    ball(.55,'58BE5F',(-1.4,.7,.14),None,(1,1,.12));ball(.42,'58BE5F',(1.1,-1.3,.14),None,(1,1,.12));ball(.16,'FF9DB5',(-1.4,.7,.3))
+    tube([(-2.2,1.2,.1),(-1.6,.8,2.4),(-.6,.2,3.4)],.07,'8A5A33');tube([(-.6,.2,3.4),(-.45,-.1,2.4)],.02,'FFFFFF')
+def v_orch(c,i):
+    M_=_md();base(2.5);M_['m_fruit'](E((-.95,.5,0),s=.92));M_['m_fruit'](E((1.05,.2,0),(0,0,1.2),.8))
+    o=E((.1,-1.35,0),s=.75);cone(.62,.85,.85,'D99A52',(0,0,.4),o,seg=40);tube([(-.82,0,.8),(-.7,0,1.6),(.7,0,1.6),(.82,0,.8)],.07,'B9783A',o)
+    for x,y,k in((-.35,-.2,RD),(.1,-.35,'FFB347'),(.45,-.05,RD),(0,.2,'FFD34D')):ball(.3,k,(x,y,.95),o)
+def v_garden(c,i):
+    base(2.4,'A9744A')
+    for j,(y,n) in enumerate(((.9,4),(0,5),(-.95,4))):
+        for k in range(n):
+            x=(k-(n-1)/2)*.92;q=['FF7FA6','FFC928','9B7BEF','FF8A5C','FFFFFF'][(k+j*2)%5];h=1.25-.1*j;tube([(x,y,.05),(x+.03,y,h)],.07,'3F9E4D');[ball(.27,q,(x+math.cos(a*1.2566)*.26,y-.05,h+.15+math.sin(a*1.2566)*.26),None,(1,.55,1),seg=16) for a in range(5)];ball(.19,YL if q!='FFC928' else 'FF7A4D',(x,y-.2,h+.15),seg=14);ball(.2,'58BE5F',(x+.2,y,.5),None,(1.3,.4,.6),seg=12)
+def v_missions(c,i):
+    base(2.0);tube([(0,0,0),(0,0,2.4)],.16,'A8703F');box(2.5,.24,.8,'C98A4E',(.1,-.14,1.35),bev=.12);o=poly(star(1.25,.68),.2,YL,bev=.25,ro=.25);o.location=(0,-.05,3.3);eyes(E(),0,-.5,3.4,.85);smile(E(),0,-.52,3.05,1);bush(-1.3,-.7);flower(1.2,-.9,1.1,'FF9DB5')
+def v_coll(c,i):base(2.1);d_bag(E((0,.1,0),(0,0,math.radians(12)),1.4));poly(star(.45,.22),.09,YL,bev=.1).location=(1.55,-1.1,.6);ball(.34,'5AAEF5',(-1.5,-1.1,.34),ro=.15)
+def v_friend(c,i):
+    M_=_md();base(2.3)
+    for x,b in((-.98,'girl'),(1.0,'boy')):
+        p=E((x,0,0),(0,0,-x*.18));M_['m_'+b+'1'](p)
+        for q in(-1,1):M_['m_'+b+'leg'](E((q*.3,0,1.05),p=p));M_['m_'+b+'arm1'](E((q*.58,0,1.98),(0,-q*.16 if q*x<0 or b=='girl' else -q*2.6,0),p=p))
+def v_voice(c,i):base(2.0);d_voice(E((0,.1,.1),s=1.25));bush(1.4,-.9,.26)
+def v_story(c,i):base(2.3);d_story(E((0,0,.1),s=1.3))
+def v_play(c,i):base(2.6);d_alef(E((0,0,.05),s=1.5))
+def v_title(c,i):
+    t='בְּרֵאשִׁית';text(t,3,'2F4A8A',(.06,.3,-.06),depth=.12,bevel=.06);text(t,3,'FFE9A8',(0,-.2,0),depth=.08,bevel=.03)
+def b_map(W,H): # רקע: אחו רחב, גבעות ושמיים
+    back(40,W*2.4,H*1.6,H*.95,grad('mp',[(0,'EAFBFF'),(.45,'BDEBFF'),(1,'5DB9F2')]))
+    T=math.tan(math.radians(34))
+    ball(1,'8FD96C',(0,0,-1.0),None,(W*2.2,H*1.45,1.0),ro=.95,seg=96)
+    for x,y,r_,c in((-.5,.98,.42,'A5DE86'),(.05,1.05,.5,'B4E697'),(.52,.98,.4,'9BD97B')):ball(1,c,(x*W,y*H,-.6),None,(r_*W+2,2.6,2.2),ro=.9,seg=60)
+    n=int(W*H*1.1)
+    for j in range(n):
+        x=R.uniform(-W*.62,W*.62);y=R.uniform(-H*.75,H*.82);k=j%7
+        if k==0:flower(x,y,.75,['FFFFFF','FFB3C7','FFE066','D9B8FF'][j//7%4])
+        else:grass(x,y,.75,0,['6FC255','7ACB5E','5FB548'][k%3])
+    for j in range(int(H*1.3)):
+        for q in(-1,1):
+            y=-H*.7+j*1.18+R.random()*.5
+            if y>H*.86:continue
+            x=q*(W*.5+R.uniform(-.1,.9));btree(x,y,.85+R.random()*.3,0,['5DB850','6CC45A','4FAC54'][j%3])
+    for j in range(int(W*.9)):x=-W*.45+j*1.1+R.random()*.4;btree(x,H*.84+R.random(),.7,0,['5DB850','6CC45A'][j%2])
+    cloud(-W*.3,34,H*1.32,1.1);cloud(W*.33,34,H*1.42,.95);cloud(W*.02,35,H*1.22,.7)
+for n in('letters','stages','city','train','shop','games','home','pond','orch','garden','missions','coll','friend','voice','story','play'):JOBS['v_'+n]=(globals()['v_'+n],'pl',('',0))
+JOBS['v_title']=(v_title,'sp',('',0));JOBS['map-p']=(b_map,'map',(900,1800));JOBS['map-l']=(b_map,'map',(1600,800))
+def v_chest(c,i):
+    A='B8692F';B='D98A45';p=E(rot=(0,0,math.radians(16)))
+    box(3.5,2.2,1.65,B,(0,0,.92),p,bev=.16)
+    for z in(.5,1.05,):box(3.56,2.26,.07,A,(0,0,z),p,bev=.02)
+    for x in(-1.4,1.4):
+        box(.42,2.36,1.8,YL,(x,0,.92),p,bev=.1,ro=.22)
+        for z in(.35,.95,1.5):ball(.09,'FFF0B0',(x,-1.19,z),p,(1,.6,1),ro=.15,seg=12)
+    box(3.62,2.34,.24,YL,(0,0,1.72),p,bev=.1,ro=.22)
+    for x in(-1.55,1.55):
+        for y in(-.9,.9):ball(.24,'F0A21E',(x,y,.12),p,seg=16)
+    def lid(q):
+        for a in range(9):
+            t=math.pi*a/8
+            o=box(3.45,.52,.2,B if a%2 else 'CC7C3A',(0,-math.cos(t)*1.02,math.sin(t)*.92),q,bev=.06);o.rotation_euler.x=math.pi/2-t
+        for x in(-1.4,1.4):tube([(x,-math.cos(math.pi*a/12)*1.13,math.sin(math.pi*a/12)*1.04) for a in range(13)],.17,YL,q,ro=.22)
+        for x in(-1.72,1.72):o=cone(1.0,1.0,.12,A,(x,0,0),q,seg=48);o.rotation_euler.y=math.pi/2;o.scale=(.9,1,1)
+        box(.72,.24,.8,YL,(0,-1.16,-.12),q,bev=.12,ro=.2);ball(.13,NV,(0,-1.29,-.05),q);box(.1,.08,.26,NV,(0,-1.28,-.24),q,bev=.02)
+    if i==0:lid(E((0,0,1.86),p=p))
+    else:
+        lid(E((0,.95,2.35),(math.radians(-78),0,0),p=p));box(3.1,1.8,.1,'5A3216',(0,0,1.76),p,bev=0)
+        rr=random.Random(4)
+        for k in range(70):
+            x=rr.uniform(-1.4,1.4);y=rr.uniform(-.85,.8);z=1.85+.62*(1-(x/1.6)**2)*(1-(y/1.2)**2)+rr.random()*.1;o=cone(.3,.3,.09,['FFC93C','FFD75E','FFB92E'][k%3],(x,y,z),p,seg=24,ro=.15);o.rotation_euler=(rr.uniform(-.7,.7),rr.uniform(-.7,.7),0)
+        for x,y,z,k in((-.9,-.5,2.35,'FF6F9C'),(.75,-.55,2.35,'5AAEF5'),(.05,-.2,2.62,'67CB6A'),(1.1,.2,2.3,'9B7BEF')):ball(.24,k,(x,y,z),p,(1,1,1.15),ro=.05,seg=8)
+JOBS['chest0']=(v_chest,'pl',('',0));JOBS['chest1']=(v_chest,'pl',('',1))
 def _house(n):
     def f(c,i):
         src=open('/home/claude/bl/models.py').read().split("\n",1)[1];ns=dict(globals());exec(src[:src.index("ALL={k[2:]")],ns);ns['m_'+n](E(rot=(0,0,math.radians(16))))
     return f
-for n in('suka','shofar','nerot','tzitzit','chala','mezuza','garden','gavia','kipa','chumash','sefer','tefilin','etrog','dvash','raashan'):JOBS['h_'+n]=(_house(n),'sp',('',0))
+for n in('suka','shofar','nerot','tzitzit','chala','mezuza','garden','gavia','kipa','chumash','sefer','tefilin','etrog','dvash','raashan','kupa','lulav'):JOBS['h_'+n]=(_house(n),'sp',('',0))
 if __name__=='__main__':
     want=sys.argv[1:] or list(JOBS)
     if want[0]=='bg':want=[k for k in JOBS if JOBS[k][1]=='bg']
@@ -452,19 +558,22 @@ if __name__=='__main__':
             # מרכז התמונה = גובה H/2 במישור הקיר (y ייחוס)
             y0={'room':4.7}.get(n[:-2],0);d=co.matrix_world.to_3x3()@Vector((0,0,1));co.location=Vector((0,y0,H/2/ math.cos(math.radians(tilt)) if n[:-2]!='room' else H*.42+H*.08))+d*40
             cam.ortho_scale=max(Wd,H);S.render.film_transparent=False;S.cycles.samples=40;S.render.resolution_x,S.render.resolution_y=a;bgn.inputs[1].default_value=.8
+        elif kind=='map':
+            Wd,Hd=(10,20) if a[0]<a[1] else (22,11);f(Wd,Hd);co.rotation_euler=(math.radians(56),0,0);bpy.context.view_layer.update();co.location=Vector((0,Hd*.12,0))+co.matrix_world.to_3x3()@Vector((0,0,60));cam.ortho_scale=max(Wd,Hd)
+            S.render.film_transparent=False;S.cycles.samples=32;S.render.resolution_x,S.render.resolution_y=a;bgn.inputs[1].default_value=.8
         elif kind=='vert':
             f(*a);co.rotation_euler=(math.radians(90),0,0);co.location=(0,-40,7);cam.ortho_scale=24;S.render.film_transparent=False;S.cycles.samples=32;S.render.resolution_x,S.render.resolution_y=1200,700;bgn.inputs[1].default_value=.8
         elif kind=='strip':
             f(*a);co.rotation_euler=(math.radians(82),0,0);bpy.context.view_layer.update();co.location=Vector((0,0,2))+co.matrix_world.to_3x3()@Vector((0,0,40));cam.ortho_scale=24
             S.render.film_transparent=True;S.cycles.samples=32;S.render.resolution_x,S.render.resolution_y=1440,300;bgn.inputs[1].default_value=.8
         else:
-            f(*a);co.rotation_euler=(math.radians(82),0,0);bpy.context.view_layer.update();inv=co.matrix_world.to_3x3().inverted();dg=bpy.context.evaluated_depsgraph_get();q=[]
+            f(*a);co.rotation_euler=(math.radians(66 if kind=='pl' else 82),0,0);bpy.context.view_layer.update();inv=co.matrix_world.to_3x3().inverted();dg=bpy.context.evaluated_depsgraph_get();q=[]
             for o in bpy.data.objects:
                 if o in keep or o.type not in('MESH','CURVE'):continue
                 ev=o.evaluated_get(dg);q+=[inv@(ev.matrix_world@Vector(c)) for c in ev.bound_box]
             xs=[v.x for v in q];ys=[v.y for v in q];cam.ortho_scale=max(max(xs)-min(xs),max(ys)-min(ys))*1.03
             co.location=co.matrix_world.to_3x3()@Vector(((min(xs)+max(xs))/2,(min(ys)+max(ys))/2,max(v.z for v in q)+9))
-            S.render.film_transparent=True;S.cycles.samples=24;S.render.resolution_x=S.render.resolution_y=340;bgn.inputs[1].default_value=.8
+            S.render.film_transparent=True;S.cycles.samples=24;S.render.resolution_x=S.render.resolution_y=420 if kind=='pl' or n=='v_title' else 340;bgn.inputs[1].default_value=.8
         S.render.filepath=OUT+n+'.png';bpy.ops.render.render(write_still=True);print('B',n,round(time.time()-t,1),flush=True)
         for o in list(bpy.data.objects):
             if o not in keep:bpy.data.objects.remove(o,do_unlink=True)

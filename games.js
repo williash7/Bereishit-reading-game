@@ -52,7 +52,11 @@ var css3=document.createElement('style');css3.textContent=['sky','pond','orch','
 '.fi.rv:before{display:block;content:"";inset:0;width:auto;height:auto;clip-path:none;transform:scaleX(-1);background:var(--s) center/100% 100% no-repeat;filter:drop-shadow(0 6px 5px #0b4a7a55)}.fi.lit b,.fr.lit{outline:0;filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 12px #ffd000)}'+
 '.fr{width:92px;height:auto;aspect-ratio:1;background:var(--s) center/contain no-repeat;border-radius:0;box-shadow:none;filter:drop-shadow(0 7px 6px #17324a66);padding-top:16px}'+
 '.car,.car.empty,.car.loco{border:0;border-radius:0;box-shadow:none;background:var(--s,'+pic3('carE')+') center/100% 100% no-repeat;padding-bottom:14px;height:104px}.car.loco{flex:0 0 104px;min-width:84px;background:'+pic3('loco')+' center bottom/contain no-repeat;height:128px}.track{padding-bottom:12px;gap:2px}.track:after{bottom:4px;left:0;right:0}.car{font-size:clamp(34px,9.6vw,58px)}'+
-'.lid,.bod{border:0;border-radius:0}.bod{height:126px;background:'+pic3('chest')+' center/100% 100% no-repeat}.lid{background:'+pic3('lid')+' center/100% 100% no-repeat;bottom:108px;height:76px}';document.head.appendChild(css3);
+'.lid,.bod{border:0;border-radius:0}.bod{height:126px;background:'+pic3('chest')+' center/100% 100% no-repeat}.lid{background:'+pic3('lid')+' center/100% 100% no-repeat;bottom:108px;height:76px}'+
+'#chest{background:radial-gradient(#17324a55,#17324acc)}#chest button{width:min(82vw,58vh);height:min(82vw,58vh)}#chest img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 22px 18px #0007)}#chest .c1{opacity:0}#chest.on .c0{animation:chJ 1s ease-in-out infinite}#chest.open .c0{opacity:0;animation:none}#chest.open .c1{opacity:1;animation:chO .55s cubic-bezier(.3,1.7,.5,1)}'+
+'@keyframes chJ{0%,55%,100%{transform:none}65%{transform:rotate(-4deg) scale(1.03)}75%{transform:rotate(4deg) scale(1.05)}85%{transform:rotate(-3deg)}}@keyframes chO{from{transform:scale(.8,.7)}}'+
+'#chest .ray{position:absolute;left:50%;top:50%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(#ffe27a55 0 10deg,#0000 10deg 22deg);-webkit-mask:radial-gradient(#000,#0000 45%);mask:radial-gradient(#000,#0000 45%);opacity:0;transition:opacity .5s;animation:chR 24s linear infinite}@keyframes chR{to{transform:rotate(360deg)}}#chest.open .ray{opacity:1}'+
+'#chest .fly{left:45%;bottom:48%;font-size:min(14vw,64px)}';document.head.appendChild(css3);
 function mission(){return MISSIONS[missionIdx]}
 /* מה שהילד כבר למד */
 function syllables(){return listenPool()}
@@ -147,7 +151,7 @@ function recShow(){var w=st.list[st.n%st.list.length];st.t={label:w.w,say:wordSa
 function rec(){var r=st.run,b=$('gRec');
  if(recd&&recd.state==='recording'){recd.stop();return}
  if(!navigator.mediaDevices||!window.MediaRecorder){speak('אֵין מִיקְרוֹפוֹן!');return}
- try{speechSynthesis.cancel()}catch(e){}
+ hush();
  navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
   if(!live(r)){s.getTracks().forEach(function(t){t.stop()});return}
   stream=s;var ch=[];recd=new MediaRecorder(s);recd.ondataavailable=function(e){ch.push(e.data)};
@@ -217,11 +221,11 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
  el.style.left=room[mv].x+'%';el.style.top=room[mv].y+'%';el.classList.remove('mv');mv=null;chime([660])});
 
 /* אוצר: תמיד אותו פרס, אחרי חמש תשובות נכונות ברצף */
-var ch=document.createElement('div');ch.id='chest';ch.innerHTML='<button data-act="gChest" aria-label="אוצר"><span class="lid"></span><span class="bod"></span>'+
+var ch=document.createElement('div');ch.id='chest';ch.innerHTML='<i class="ray"></i><button data-act="gChest" aria-label="אוצר"><img class="c0" src="assets/bg/chest0.webp" alt=""><img class="c1" src="assets/bg/chest1.webp" alt="">'+
  [[-120,-120],[-60,-170],[0,-190],[60,-170],[120,-120]].map(function(p){return '<span class="fly" style="--x:'+p[0]+'px;--y:'+p[1]+'px">🪙</span>'}).join('')+'</button>';document.body.appendChild(ch);
 var chT=null;
-window.openTreasure=function(){if(document.body.classList.contains('intro')||menuOpen||restShown)return;ch.className='on';speak('חָמֵשׁ בְּרֶצֶף! אוֹצָר!');clearTimeout(chT);chT=setTimeout(openChest,2600)};
-function openChest(){if(ch.className!=='on')return;clearTimeout(chT);ch.className='on open';earn(5);confetti();setTimeout(function(){ch.className=''},1500)}
+window.openTreasure=function(){if(document.body.classList.contains('intro')||menuOpen||restShown)return;ch.className='on';speak('חָמֵשׁ בְּרֶצֶף! אוֹצָר!');clearTimeout(chT);chT=setTimeout(openChest,4200)};
+function openChest(){if(ch.className!=='on')return;clearTimeout(chT);ch.className='on open';earn(5);confetti();speak('חָמֵשׁ מַטְבְּעוֹת!');setTimeout(function(){ch.className=''},2900)}
 
 function hub(){hubOpen=true;var g=[['gFishing','🎣'],['gFruit','🍎'],['gKatch','🎈'],['gTrain','🚂'],['gSent','🚃'],['gMemory','🧠'],['gPics','🖼️'],['gListen','👂']];
  var ww=stageWords(gate);if(gate>0)g.push(['gNikud','🎯']);if(micOK)g.push(['gRecord','🎙️']);

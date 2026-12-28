@@ -286,6 +286,23 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
 .coached{animation:glow 1s ease-in-out infinite alternate}
 @keyframes glow{from{box-shadow:0 0 0 3px #ffd75e}to{box-shadow:0 0 0 11px #ffd75e}}
 @media(max-height:500px){#ov-start h1{font-size:60px}#startBtn{width:104px;height:104px;font-size:48px}#ov-start{padding:6px}#coachHand{font-size:36px}}
+
+/* ===== התפריט הוא מפה של הכפר ===== */
+#ov-menu{padding:0!important;overflow:hidden!important;background:#97dc74}
+body:has(#ov-menu.on) #homeBtn{display:none}
+.wmap{position:relative;width:100%;height:100%;direction:ltr;background:url(assets/bg/map-p.webp) center/cover;--s:min(29.5vw,15.4vh)}
+#wmPath{position:absolute;inset:0;width:100%;height:100%}
+.wp{position:absolute;left:var(--px);top:var(--py);width:var(--s);height:var(--s);transform:translate(-50%,-50%);background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:2}
+.wp img{width:100%;height:calc(100% - 15px);object-fit:contain;object-position:50% 100%;pointer-events:none;transform-origin:50% 95%;transition:transform .16s}
+.wp span{margin-top:-13px;background:linear-gradient(#ffe9b8,#f3c97a);border:3px solid #8a5a33;border-radius:13px;padding:1px 11px 2px;font:900 max(15px,calc(var(--s)*.125))/1.35 Rubik,sans-serif;color:#5a3216;white-space:nowrap;box-shadow:0 3px 0 #6d4424;z-index:1}
+.wp:active img{transform:scale(1.12,1.06) translateY(-5px)}.wp-play{width:calc(var(--s)*1.18);height:calc(var(--s)*1.18);z-index:4}
+.wp-play img{animation:wmHop 2.6s ease-in-out infinite}.wp-play span{margin-top:-8px;font-size:calc(var(--s)*.2);background:linear-gradient(#5fd57f,#2e9e5b);border-color:#17324a;color:#fff;border-radius:999px;padding:3px 24px 5px;box-shadow:0 6px 0 #17324a;animation:wmGlow 1.6s ease-in-out infinite alternate}.wp-play span:before{content:"";display:inline-block;border:solid transparent;border-width:.34em 0 .34em .56em;border-left-color:#fff;margin-right:.4em;vertical-align:-.02em}
+@keyframes wmHop{0%,62%,100%{transform:none}72%{transform:translateY(-9%) scale(.97,1.05)}82%{transform:scale(1.05,.94)}}@keyframes wmGlow{to{box-shadow:0 6px 0 #17324a,0 0 0 9px #ffffff88}}
+.wp-coll,.wp-friend,.wp-voice,.wp-story{width:calc(var(--s)*.86);height:calc(var(--s)*.86)}.wp-airb{width:calc(var(--s)*1.12);height:calc(var(--s)*1.25)}.wp-airb img{animation:wmFloat 4s ease-in-out infinite alternate}@keyframes wmFloat{from{transform:translateY(-5px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
+.wmTitle{position:absolute;left:64%;top:8%;width:min(62vw,44vh);transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 7px 5px #17324a33);pointer-events:none}
+.wmPlane{position:absolute;top:15.5%;left:0;width:calc(var(--s)*.42);z-index:3;pointer-events:none;animation:wmFly 26s linear infinite}@keyframes wmFly{from{transform:translateX(105vw)}to{transform:translateX(-40vw)}}
+#menuParentBtn{position:absolute!important;right:8px;top:12.6%;width:auto!important;min-height:40px!important;margin:0!important;padding:.35em 1em;font-size:max(14px,calc(var(--s)*.1))!important;z-index:5;border:2px solid #ffffffaa;background:#ffffffc4;border-radius:15px}
+@media(min-aspect-ratio:1/1){.wmap{background-image:url(assets/bg/map-l.webp);--s:min(14.6vw,31vh)}.wp{left:var(--lx);top:var(--ly)}.wmTitle{left:50%;top:14%;width:min(32vw,62vh)}.wmPlane{top:29%}#menuParentBtn{right:auto;left:50%;left:38%;top:44%;transform:translateX(-50%);min-height:32px!important;font-size:13px!important}.wp-pond,.wp-orch,.wp-garden,.wp-missions,.wp-coll,.wp-friend,.wp-voice,.wp-story{width:calc(var(--s)*.87);height:calc(var(--s)*.87)}.wp-play{width:calc(var(--s)*1.25);height:calc(var(--s)*1.25)}}
 </style>
 </head>
 <body>
@@ -343,30 +360,26 @@ body.intro #homeBtn,body.splash #homeBtn,body.intro #ov-menu,body.splash #ov-men
  <button id="startBtn" data-act="intro" aria-label="מתחילים">▶</button>
  <button id="startParentBtn" data-act="parentOpen">👨‍👩‍👧 הורה</button></div>
 
-<div class="overlay on" id="ov-menu"><div class="card">
- <div class="menuTop"><span id="menuAvatar"></span><div>
-  <h1 id="menuTitle">בְּרֵאשִׁית</h1>
- </div></div>
- <div class="menuGrid">
-  <button class="wide" id="continueBtn" data-act="continue"><span class="ic">▶️</span> שחק</button>
-  <button class="blue trv" data-act="journeys"><span class="ic">🗺️</span>מסעות</button>
-  <button class="gold" data-act="stage" data-arg="letters"><span class="ic serif">א</span>אותיות</button>
-  <button class="gold" data-act="stage" data-arg="map"><span class="ic serif">אָ</span>שלבים</button>
-  <button class="green" data-act="city"><span class="ic">🏙️</span>עיר</button>
-  <button class="blue" data-act="train"><span class="ic">🚂</span>רכבת</button>
-  <button class="pink" data-act="shop" data-arg="menu"><span class="ic">🛒</span>חנות</button>
-  <button class="gold" data-act="games"><span class="ic">🎮</span>משחקים</button>
-  <button class="green" data-act="home"><span class="ic">🏡</span>הבית שלי</button>
-  <button class="blue" data-act="gFishing"><span class="ic">🎣</span>דיג</button>
-  <button class="pink" data-act="gFruit"><span class="ic">🍎</span>פרדס</button>
-  <button class="blue" data-act="garden"><span class="ic">🌷</span>גן</button>
-  <button class="gold" data-act="collection"><span class="ic">🎒</span>אוסף</button>
-  <button class="green" data-act="missions"><span class="ic">⭐</span>משימות</button>
-  <button class="blue" data-act="changeFriend"><span class="ic">👥</span>חבר</button>
-  <button class="pink" data-act="voice"><span class="ic">🔊</span>קול</button>
-  <button class="gold" data-act="intro"><span class="ic">🎬</span>סיפור</button>
- </div>
- <button id="menuParentBtn" aria-label="הורה">👨‍👩‍👧 הורה</button>
+<div class="overlay on" id="ov-menu"><div class="wmap"><svg id="wmPath" aria-hidden="true"></svg>
+ <img class="wmTitle" id="menuTitle" src="assets/bg/v_title.webp" alt="בראשית"><img class="wmPlane" src="assets/bg/plane.webp" alt="">
+ <button class="wp wp-play" id=continueBtn data-act="continue" aria-label="שחק" style="--px:50%;--py:43%;--lx:50%;--ly:50%"><img src="assets/bg/v_play.webp" alt="" draggable="false"><span>שחק</span></button>
+ <button class="wp wp-airb" data-act="journeys" aria-label="מסעות" style="--px:19%;--py:11%;--lx:8%;--ly:20%"><img src="assets/bg/airb.webp" alt="" draggable="false"><span>מסעות</span></button>
+ <button class="wp wp-letters" data-act="stage" data-arg="letters" aria-label="אותיות" style="--px:50%;--py:23.5%;--lx:24%;--ly:20%"><img src="assets/bg/v_letters.webp" alt="" draggable="false"><span>אותיות</span></button>
+ <button class="wp wp-stages" data-act="stage" data-arg="map" aria-label="שלבים" style="--px:19%;--py:29%;--lx:92%;--ly:20%"><img src="assets/bg/v_stages.webp" alt="" draggable="false"><span>שלבים</span></button>
+ <button class="wp wp-city" data-act="city" aria-label="עיר" style="--px:81%;--py:24%;--lx:76%;--ly:20%"><img src="assets/bg/v_city.webp" alt="" draggable="false"><span>עיר</span></button>
+ <button class="wp wp-train" data-act="train" aria-label="רכבת" style="--px:19%;--py:45%;--lx:9%;--ly:53%"><img src="assets/bg/v_train.webp" alt="" draggable="false"><span>רכבת</span></button>
+ <button class="wp wp-shop" data-act="shop" data-arg="menu" aria-label="חנות" style="--px:81%;--py:41%;--lx:26%;--ly:53%"><img src="assets/bg/v_shop.webp" alt="" draggable="false"><span>חנות</span></button>
+ <button class="wp wp-games" data-act="games" aria-label="משחקים" style="--px:50%;--py:60.5%;--lx:91%;--ly:53%"><img src="assets/bg/v_games.webp" alt="" draggable="false"><span>משחקים</span></button>
+ <button class="wp wp-home" data-act="home" aria-label="הבית שלי" style="--px:81%;--py:58%;--lx:74%;--ly:53%"><img src="assets/bg/v_home.webp" alt="" draggable="false"><span>הבית שלי</span></button>
+ <button class="wp wp-pond" data-act="gFishing" aria-label="דיג" style="--px:19%;--py:60.5%;--lx:6%;--ly:85%"><img src="assets/bg/v_pond.webp" alt="" draggable="false"><span>דיג</span></button>
+ <button class="wp wp-orch" data-act="gFruit" aria-label="פרדס" style="--px:81%;--py:74%;--lx:20%;--ly:85%"><img src="assets/bg/v_orch.webp" alt="" draggable="false"><span>פרדס</span></button>
+ <button class="wp wp-garden" data-act="garden" aria-label="גן" style="--px:50%;--py:75.5%;--lx:34%;--ly:85%"><img src="assets/bg/v_garden.webp" alt="" draggable="false"><span>גן</span></button>
+ <button class="wp wp-missions" data-act="missions" aria-label="משימות" style="--px:19%;--py:75.5%;--lx:48%;--ly:86%"><img src="assets/bg/v_missions.webp" alt="" draggable="false"><span>משימות</span></button>
+ <button class="wp wp-coll" data-act="collection" aria-label="אוסף" style="--px:86%;--py:90%;--lx:61%;--ly:85%"><img src="assets/bg/v_coll.webp" alt="" draggable="false"><span>אוסף</span></button>
+ <button class="wp wp-friend" data-act="changeFriend" aria-label="חבר" style="--px:62%;--py:90%;--lx:73%;--ly:85%"><img src="assets/bg/v_friend.webp" alt="" draggable="false"><span>חבר</span></button>
+ <button class="wp wp-voice" data-act="voice" aria-label="קול" style="--px:38%;--py:90%;--lx:85%;--ly:85%"><img src="assets/bg/v_voice.webp" alt="" draggable="false"><span>קול</span></button>
+ <button class="wp wp-story" data-act="intro" aria-label="סיפור" style="--px:14%;--py:90%;--lx:96%;--ly:85%"><img src="assets/bg/v_story.webp" alt="" draggable="false"><span>סיפור</span></button>
+ <button id="menuParentBtn" aria-label="הורה">👨‍👩‍👧 הורה</button><span id="menuAvatar" hidden></span>
 </div></div>
 
 <div class="overlay dim" id="ov-friend"><div class="card center">
@@ -405,8 +418,8 @@ var SHOP=[
  {id:'tzitzit',kind:'tzitzit',letter:'צ',emoji:'🧵',name:'צִיצִית',cat:'mitzvah',price:10,x:31,z:15,rot:-1.1,audio:'צִיצִיס'},
  {id:'chala',kind:'chala',letter:'ח',emoji:'🍞',name:'חַלָּה',cat:'home',price:7,x:-13,z:-27,rot:.25,audio:'חַלּוֹ'},
  {id:'mezuza',kind:'mezuza',letter:'מ',emoji:'🚪',name:'מְזוּזָה',cat:'street',price:7,x:13,z:-27,rot:-.25,audio:'מְזוּזוֹ'},
- {id:'garden',kind:'garden',letter:'א',emoji:'🌳',name:'גִּנַּת אֶתְרוֹגִים',cat:'yard',price:6,x:-24,z:26,rot:.5,audio:'גִּנַּס אֶסְרוֹיגִים'},
- {id:'gavia2',kind:'gavia',letter:'ג',emoji:'🍷',name:'גָּבִיעַ לְקִדּוּשׁ',cat:'street',price:9,x:24,z:26,rot:-.5,audio:'גּוֹבִיעַ לְקִדּוּשׁ'}];
+ {id:'lulav',kind:'lulav',letter:'ל',emoji:'🌿',name:'לוּלָב',cat:'yard',price:6,x:-24,z:26,rot:.5,audio:'לוּלוֹב'},
+ {id:'kupa',kind:'kupa',letter:'ק',emoji:'🪙',name:'קֻפַּת צְדָקָה',cat:'street',price:9,x:24,z:26,rot:-.5,audio:'קֻפַּס צְדוֹקוֹ'}];
 var INTERACTS=[
  {x:0,z:32.5,r:4.6,label:'אָ ▶',open:function(){openKamatz()}},
  {x:26,z:9,r:5,label:'👂 ▶',open:function(){openListen()}},
@@ -500,10 +513,16 @@ $('restBtn').addEventListener('pointerdown',function(){restHold=setTimeout(funct
 ['pointerup','pointerleave'].forEach(function(ev){
  $('restBtn').addEventListener(ev,function(){clearTimeout(restHold)})});
 var ASHK_PHRASE=[[/כָּל הַכָּבוֹד/g,'כּוֹל הַכּוֹבוֹיד']];
-function speak(text,done){if(pron==='chabad')ASHK_PHRASE.forEach(function(q){text=text.replace(q[0],q[1])});try{var u=new SpeechSynthesisUtterance(text);if(done)u.onend=done;u.lang='he-IL';u.rate=pitch>1.4?.82:.74;u.pitch=pitch;
+/* הקול לא נקטע: מה שהמשחק אומר מעצמו מחכה שהמשפט הקודם ייגמר. נגיעה של הילד עונה מיד. */
+var spk=null,spkQ=[],lastTap=0,spkN=0;
+['pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,function(){lastTap=performance.now()},true)});
+function speak(text,done){if(spk&&performance.now()-lastTap>450){spkQ.push([text,done]);if(spkQ.length>2)spkQ.shift();return}spkQ=[];sayNow(text,done)}
+function hush(){spkQ=[];spk=null;spkN++;try{speechSynthesis.cancel()}catch(e){}}
+function sayNow(text,done){var id=++spkN,over=false;function next(){if(over||id!==spkN)return;over=true;spk=null;if(done)done();if(!spk&&spkQ.length){var q=spkQ.shift();sayNow(q[0],q[1])}}
+ if(pron==='chabad')ASHK_PHRASE.forEach(function(q){text=text.replace(q[0],q[1])});try{var u=new SpeechSynthesisUtterance(text);spk=u;u.onend=u.onerror=next;setTimeout(next,2500+text.length*170);u.lang='he-IL';u.rate=pitch>1.4?.82:.74;u.pitch=pitch;
  var vs=speechSynthesis.getVoices(),sel=$('voiceSel').value;
  var v=vs.filter(function(x){return x.name===sel})[0]||vs.filter(function(x){return /^he/.test(x.lang)})[0];
- if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+ if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){spk=null}}
 function fillVoices(){var vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
  vs.filter(function(v){return /^he/.test(v.lang)}).forEach(function(v){
   var o=document.createElement('option');o.value=v.name;o.textContent=v.name;$('voiceSel').appendChild(o)});
@@ -902,6 +921,8 @@ var BUILDERS={
    sph(.7,0xd9a400,x,5.8,0,g)});
   box(6.6,.9,1.3,0x2e9e5b,0,5.5,0,g);
   var mz=box(.55,2.1,.4,0x2b3a67,2.6,3.4,.72,g);mz.rotation.z=.22},
+ lulav:function(g){cyl(2.2,1.9,2.8,0xd9a35a,0,1.5,0,g);cyl(.35,.4,5,0x7cb342,0,5,0,g)},
+ kupa:function(g){cyl(2.4,2.4,4,0x3f9be8,0,2.1,0,g);cyl(2.6,2.6,.5,0xffc928,0,4.3,0,g)},
  garden:function(g){
   [[-2,-1.5],[2,-1.5],[-2,1.8],[2,1.8]].forEach(function(p){
    cyl(.2,.28,1.7,0x8a5a33,p[0],.85,p[1],g);
@@ -1128,16 +1149,17 @@ function find(key,label,sayName,pool,pic,upto){
  /* האותיות החדשות: שם וצורה */
  X.l.forEach(function(l,i){var it=LP.filter(function(q){return q.label===l})[0];find('L'+i,it.label,it.say,LP.filter(function(q){return X.l.indexOf(q.label)<=i}).filter(function(q){return q.label!==l}))});
  go('kamatz',stationPos.x,stationPos.z-4.5,stageName(),'לְכוּ אֶל הַתַּחֲנָה!',openKamatz);
- /* עד שמונה הברות חדשות, כל אחת במשחק אחר; השאר חוזרות בתוך המשחקים */
- var pick=N.length?N:shuffle(SP).slice(0,6);if(pick.length>8){var step=pick.length/8;pick=[0,1,2,3,4,5,6,7].map(function(i){return pick[Math.floor(i*step)]})}
- pick.forEach(function(x,i){play('B'+i,i+2+gate,x,SP.filter(function(q){return q!==x}));
-  if(i===1)go('listen'+i,26,9,'👂','שִׁמְעוּ וּבַחֲרוּ!',openListen);
-  if(i===3&&W.filter(function(w){return w.s.length>1}).length>1)go('train'+i,stationPos.x,stationPos.z-4.5,'🚂','בּוֹנִים מִלָּה בָּרַכֶּבֶת!',function(){G.train()});
-  if(i===5)pic(gate);if(i===6)go('memory',-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()})});
- pic(gate+1);
- if(gate>0)go('nikud',17,-5,'🎯','שִׁמְעוּ וּבַחֲרוּ!',openNikud);
- if(stageSentences(gate).length>1)go('sent',stationPos.x,stationPos.z-4.5,'🚃','בּוֹנִים מִשְׁפָּט בָּרַכֶּבֶת!',function(){G.sent()});
- go('catch',0,8,'🎈','תִּפְסוּ אֶת הַבַּלּוֹן!',function(){G.catch()});
+ /* שלב קצר: עד ארבע הברות חדשות, ועוד שני משחקים שמתחלפים משלב לשלב. כל השאר מחכה במשחקים, בלי חובה */
+ var pick=N.length?N:shuffle(SP).slice(0,4);if(pick.length>4){var step=pick.length/4;pick=[0,1,2,3].map(function(i){return pick[Math.floor(i*step)]})}
+ var SX=stationPos.x,SZ=stationPos.z-4.5,ex=[['listen',26,9,'👂','שִׁמְעוּ וּבַחֲרוּ!',openListen]];
+ if(gate>0)ex.push(['nikud',17,-5,'🎯','שִׁמְעוּ וּבַחֲרוּ!',openNikud]);
+ if(W.filter(function(w){return w.s.length>1}).length>1)ex.push(['train',SX,SZ,'🚂','בּוֹנִים מִלָּה בָּרַכֶּבֶת!',function(){G.train()}]);
+ if(gate>1)ex.push(['memory',-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()}]);
+ if(stageSentences(gate).length>1)ex.push(['sent',SX,SZ,'🚃','בּוֹנִים מִשְׁפָּט בָּרַכֶּבֶת!',function(){G.sent()}]);
+ ex.push(['catch',0,8,'🎈','תִּפְסוּ אֶת הַבַּלּוֹן!',function(){G.catch()}]);
+ function extra(k){var e=ex[(gate*2+k)%ex.length];go(e[0],e[1],e[2],e[3],e[4],e[5])}
+ pick.forEach(function(x,i){play('B'+i,i+2+gate,x,SP.filter(function(q){return q!==x}));if(i===1)extra(0)});
+ pic(gate);if(ex.length>1)extra(1);
  /* שלב שבו נלמדה אות של יעד: יוצאים למסע */
  var tr=window.TRIPS&&TRIPS.forStage(gate);if(tr)go('trip',0,21,'🗺️','יוֹצְאִים לַמַּסָּע!',function(){TRIPS.go(tr)});
  if(gate%3===2&&owned.length<SHOP.length)MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
@@ -1345,7 +1367,7 @@ function loadState(){try{var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'
  Object.keys(learnedSyl).forEach(function(k){if(/^\d+$/.test(k)){delete learnedSyl[k];if(SYL_KAMATZ[k])learnedSyl[SYL_KAMATZ[k][0]]=1}});
  setGate(d.gate||0);
  if(d.friend){friendKind=d.friend;hasSave=true}
- (d.owned||[]).forEach(function(id){var it=SHOP.filter(function(x){return x.id===id})[0];
+ (d.owned||[]).forEach(function(id){id={garden:'lulav',gavia2:'kupa'}[id]||id;var it=SHOP.filter(function(x){return x.id===id})[0];
   if(it&&owned.indexOf(id)<0){owned.push(id);placeHouse(it)}})}catch(e){try{console.error(e)}catch(_){}}}
 function resumeAt(v){var i=prog[v]||0;return i<MISSIONS.length?i:0}
 
@@ -1362,8 +1384,16 @@ function buy(id){var it=SHOP.filter(function(s){return s.id===id})[0];
 
 /* ===== תפריט ראשי ===== */
 
+/* שביל חול שעובר בין כל המקומות במפה */
+function wmDraw(){var S=$('wmPath'),w=innerWidth,h=innerHeight,land=w>=h,o=land?['train','shop','play','home','games','stages','city','letters'].concat(['airb']):['letters','stages','train','pond','missions','story'],
+ R=land?[['train','pond','orch','garden','missions','coll','friend','voice','story','games'],['letters','shop'],['city','home'],['play','missions']]:[['letters','play','games','garden','voice'],['letters','city','shop','home','orch','coll','friend','voice','story'],['train','play','shop'],['pond','games','home'],['missions','garden','orch']];
+ function P(n){var b=document.querySelector('.wp-'+n),c=getComputedStyle(b);return[parseFloat(c.left),parseFloat(c.top)+b.offsetHeight*.26]}
+ function D(l){var p=l.map(P),d='M'+p[0].join(' ');for(var i=1;i<p.length;i++){var a=p[i-1],b=p[i],k=(i%2?1:-1)*.12,mx=(a[0]+b[0])/2+(b[1]-a[1])*k,my=(a[1]+b[1])/2-(b[0]-a[0])*k;d+=' Q'+mx+' '+my+' '+b[0]+' '+b[1]}return d}
+ var W=Math.min(w,h)*.062;S.setAttribute('viewBox','0 0 '+w+' '+h);var ds=(land?[o]:[o]).concat(R).map(D).join(' ');
+ S.innerHTML='<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+ds+'" stroke="#7fbf5a" stroke-width="'+W*1.5+'" transform="translate(0 '+W*.12+')"/><path d="'+ds+'" stroke="#e2c98d" stroke-width="'+W*1.2+'"/><path d="'+ds+'" stroke="#f5e4b8" stroke-width="'+W+'"/><path d="'+ds+'" stroke="#dcc48a" stroke-width="'+W*.2+'" stroke-dasharray="0 '+W*1.5+'" transform="translate('+W*.2+' '+W*.12+')"/></g>'}
+addEventListener('resize',function(){if($('ov-menu').classList.contains('on'))wmDraw()});
 function updateMenu(){
- $('continueBtn').innerHTML='<span class="ic">▶️</span> '+(started?'המשך':'שחק');
+ $('continueBtn').lastElementChild.textContent=started?'הַמְשֵׁךְ':'שַׂחֵק';
  $('menuAvatar').innerHTML=avatarSVG(friendKind,62)}
 
 function showMenu(){menuOpen=true;panelOpen=false;autoWalk=false;walkTarget=null;
@@ -1372,7 +1402,7 @@ function showMenu(){menuOpen=true;panelOpen=false;autoWalk=false;walkTarget=null
  $('hud').style.display='none';$('joy').style.display='none';
  $('prompt').style.display='none';$('bubbleWrap').style.display='none';
  if(!started&&!intro){document.body.classList.add('fresh');filmSetup();playLoop()}
- updateMenu();$('ov-menu').classList.add('on')}
+ updateMenu();$('ov-menu').classList.add('on');wmDraw()}
 
 function goMenu(){
  if(shabbatLocked(new Date())){showRest(true);return}
@@ -1665,7 +1695,7 @@ function startIntro(){
  intro={phase:0,t:0,alef:a,orb:orb,reg:letterRegistry.length};trainAngle=Math.PI/2-1.5;setDawn(0);
  introTune()}
 function endIntro(){if(!intro)return;var I=intro;intro=null;introRun++;stopTune();
- try{speechSynthesis.cancel()}catch(e){}
+ hush();
  if(I.film){$('vFilm').pause();$('vFilm').classList.remove('on');document.body.classList.remove('film')}else{scene.remove(I.alef);scene.remove(I.orb)}setDawn(1);
  document.body.classList.remove('intro');
  if(player)player.visible=true;if(friend)friend.visible=true;
