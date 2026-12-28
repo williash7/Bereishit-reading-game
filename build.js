@@ -52,12 +52,16 @@ function def(id){return list.filter(function(x){return x[0]===id})[0]}
 function nameSay(n){return n.split(' ').map(wordSay).join(' ')}
 /* תמונה קטנה של כל דגם, מצולמת מהדגם עצמו */
 var thumbs={},TS,TC,RT;
-function thumb(id){if(thumbs[id])return thumbs[id];var W=132,m=model(id);if(!m)return null;
- if(!TS){TS=new THREE.Scene();TS.environment=scene.environment;TS.add(new THREE.HemisphereLight(0xffffff,0xd8c8a8,1.5));var l=new THREE.DirectionalLight(0xffffff,1.9);l.position.set(3,6,6);TS.add(l);TC=new THREE.OrthographicCamera(-1,1,1,-1,.1,60);RT=new THREE.WebGLRenderTarget(W,W,{samples:4});RT.texture.colorSpace=THREE.SRGBColorSpace}
- TS.add(m);m.rotation.y=-.35;var b=new THREE.Box3().setFromObject(m),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),r=Math.max(s.x,s.y*.98+s.z*.3,s.z*.8)/2*1.06;TC.left=TC.bottom=-r;TC.right=TC.top=r;TC.updateProjectionMatrix();TC.position.set(c.x,c.y+9,c.z+20);TC.lookAt(c);
+function thumb(id){if(thumbs[id])return thumbs[id];var m=model(id);return m?thumbs[id]=shoot(m,132):null}
+/* תמונת הילד עם הבגדים שלו, לכרטיס „מי משחק” */
+function portrait(){var g=makeChild(gender,gender==='girl'?0xe2578c:0x2e7fc2,0x2b3a67);scene.remove(g);MARKET.dressMe(g);var c=shoot(g,160,1),u=c.toDataURL('image/webp',.82);return u.length>40?u:''}
+function shoot(m,W,face){
+ if(!TS){TS=new THREE.Scene();TS.environment=scene.environment;TS.add(new THREE.HemisphereLight(0xffffff,0xd8c8a8,1.5));var l=new THREE.DirectionalLight(0xffffff,1.9);l.position.set(3,6,6);TS.add(l);TC=new THREE.OrthographicCamera(-1,1,1,-1,.1,60);}
+ if(!RT||RT.width!==W){if(RT)RT.dispose();RT=new THREE.WebGLRenderTarget(W,W,{samples:4});RT.texture.colorSpace=THREE.SRGBColorSpace}
+ TS.add(m);m.rotation.y=-.35;var b=new THREE.Box3().setFromObject(m),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),r=Math.max(s.x,s.y*.98+s.z*.3,s.z*.8)/2*1.06;if(face){c.set(0,2.62,0);r=1.42}TC.left=TC.bottom=-r;TC.right=TC.top=r;TC.updateProjectionMatrix();TC.position.set(c.x,c.y+(face?2:9),c.z+20);TC.lookAt(c);
  var pc=renderer.getClearColor(new THREE.Color()).clone(),pa=renderer.getClearAlpha(),sh=renderer.shadowMap.enabled,px=new Uint8Array(W*W*4);renderer.shadowMap.enabled=false;renderer.setClearColor(0,0);renderer.setRenderTarget(RT);renderer.clear();THREE.WebGLRenderer.prototype.render?0:0;renderer.render(TS,TC);renderer.readRenderTargetPixels(RT,0,0,W,W,px);renderer.setRenderTarget(null);renderer.setClearColor(pc,pa);renderer.shadowMap.enabled=sh;TS.remove(m);
  var cv=document.createElement('canvas');cv.width=cv.height=W;var x=cv.getContext('2d'),im=x.createImageData(W,W);for(var y=0;y<W;y++)im.data.set(px.subarray((W-1-y)*W*4,(W-y)*W*4),y*W*4);
- for(var i=0;i<im.data.length;i+=4){var a=im.data[i+3]/255;if(a>0&&a<1){im.data[i]/=a;im.data[i+1]/=a;im.data[i+2]/=a}}x.putImageData(im,0,0);return thumbs[id]=cv}
+ for(var i=0;i<im.data.length;i+=4){var a=im.data[i+3]/255;if(a>0&&a<1){im.data[i]/=a;im.data[i+1]/=a;im.data[i+2]/=a}}x.putImageData(im,0,0);return cv}
 
 /* ---------- החדר ---------- */
 var RX=5.6,RZ=5.2,RH=6,inS=null,floorM,wallM=[];
@@ -214,4 +218,4 @@ function act(a,arg,b){if(a==='bCity'){city();return true}if(a==='bEnter'){enter(
 var IN={x:999,z:0,r:6.4,label:'🚪 ▶',open:function(){var k=this.k;if(k)flyIn(this.x,this.z,'door',function(){enter(k)})}};INTERACTS.push(IN);
 setInterval(function(){IN.x=999;if(!started||mode)return;var b=null;houses.forEach(function(h){if(h.g.userData.off)return;var d=Math.hypot(h.x-playerPos.x,h.z-playerPos.z);if(d<6.2&&(!b||d<b.d))b={d:d,h:h}});if(Math.hypot(playerPos.x,playerPos.z+9)<3.2)b={h:{kind:'mikdash',x:0,z:-9}};if(Math.hypot(playerPos.x,playerPos.z+34)<3.6)b={h:{kind:'cave',x:0,z:-34}};if(b){IN.k=b.h.kind;IN.x=b.h.x;IN.z=b.h.z}},250);
 applyHouses();window.onModels=function(){cityLoad()};if(window.modelsReady)cityLoad();
-return{shot:model,homeDef:homeDef,addInv:addInv,gift:gift,gifts:gifts,houseOf:houseOf,goods:goods,seen:seen,pic:pic,need:need,bought:bought,sayItem:sayItem,album:album,taps:taps,waiting:waiting,cityG:function(){return cityG},ok:okCity,apply:applyHouses,ready:function(){return !!window.modelsReady},enter:enter,city:city,exit:exit,act:act,state:function(){return{mode:mode,items:items,S:S,sel:sel,A:A,cam:cam,look:look}}}})();
+return{portrait:portrait,shot:model,homeDef:homeDef,addInv:addInv,gift:gift,gifts:gifts,houseOf:houseOf,goods:goods,seen:seen,pic:pic,need:need,bought:bought,sayItem:sayItem,album:album,taps:taps,waiting:waiting,cityG:function(){return cityG},ok:okCity,apply:applyHouses,ready:function(){return !!window.modelsReady},enter:enter,city:city,exit:exit,act:act,state:function(){return{mode:mode,items:items,S:S,sel:sel,A:A,cam:cam,look:look}}}})();

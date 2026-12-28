@@ -400,6 +400,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
  <button class="bigstart" id="restBtn" style="display:none">👨‍👩‍👧 ▶</button>
 </div></div>
 
+<script src="family.js"></script>
 <script src="three.js"></script>
 <script src="curriculum.js"></script>
 <script>
@@ -1386,8 +1387,8 @@ var prog={letters:0,points:0},SAVE_KEY='bereishit.save',lastSave='';
 /* התחלה מחדש: לוחצים פעמיים, כדי שלא יימחק בטעות */
 var wiped=false,resetT=null;
 function resetAll(b){if(!b.dataset.sure){b.dataset.sure=1;b.style.background='#c0392b';b.style.color='#fff';b.textContent='בטוח? הכול יימחק. לחצו שוב לאישור';clearTimeout(resetT);
-  resetT=setTimeout(function(){delete b.dataset.sure;b.style.background='#fff';b.style.color='#c0392b';b.textContent='התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון'},6000);return}
- clearTimeout(resetT);wiped=true;b.textContent='מוחק…';
+  resetT=setTimeout(function(){delete b.dataset.sure;b.style.background='#fff';b.style.color='#c0392b';if(window.FAM)FAM.ui();else b.textContent='התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון'},6000);return}
+ clearTimeout(resetT);wiped=true;b.textContent='מוחק…';if(window.FAM)FAM.reset();
  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('bereishit.')===0)localStorage.removeItem(k)})}catch(e){}
  var w=[];try{if(window.caches)w.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}))}catch(e){}
  try{if(navigator.serviceWorker)w.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}
@@ -1399,7 +1400,7 @@ function saveState(){if(wiped)return;try{
   place:$('placeSel').value,minutes:playMinutes,voice:$('voiceSel').value||savedVoice});
  if(d!==lastSave){localStorage.setItem(SAVE_KEY,d);lastSave=d}}catch(e){}}
 var hasSave=false,savedVoice='',micOK=false,tapped={},room=[];
-function loadState(){try{var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d||d.v!==1)return;
+function loadState(){try{var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d||d.v!==1){newChild();return}
  gender=d.gender;startAt=d.startAt;pron=d.pron;finalName=d.finalName||'lange';syncSeg('seg-final',finalName);pitch=[1.6,1.25,1].indexOf(d.pitch)>-1&&d.v2?d.pitch:1.6;playMinutes=d.minutes;savedVoice=d.voice||'';
  syncSeg('seg-gender',gender);syncSeg('seg-pron',pron);syncSeg('seg-pitch',pitch);syncSeg('seg-time',playMinutes);
  $('placeSel').value=d.place;if(savedVoice)$('voiceSel').value=savedVoice;
@@ -1409,6 +1410,10 @@ function loadState(){try{var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'
  if(d.friend){friendKind=d.friend;hasSave=true}
  (d.owned||[]).forEach(function(id){id={garden:'lulav',gavia2:'kupa'}[id]||id;var it=SHOP.filter(function(x){return x.id===id})[0];
   if(it&&owned.indexOf(id)<0){owned.push(id);placeHouse(it)}})}catch(e){try{console.error(e)}catch(_){}}}
+/* אח חדש: מתחיל מההתחלה, עם ההגדרות שההורה כבר בחר */
+function newChild(){var n=window.FAM&&FAM.fresh();if(!n)return;if(n.gender){gender=n.gender;syncSeg('seg-gender',gender)}
+ if(n.pron){pron=n.pron;syncSeg('seg-pron',pron)}if(n.finalName){finalName=n.finalName;syncSeg('seg-final',finalName)}if(n.pitch){pitch=n.pitch;syncSeg('seg-pitch',pitch)}
+ if(n.minutes){playMinutes=n.minutes;syncSeg('seg-time',playMinutes)}if(n.place)$('placeSel').value=n.place;if(n.voice)savedVoice=n.voice}
 function resumeAt(v){var i=prog[v]||0;return i<MISSIONS.length?i:0}
 
 function buy(id){var x=BUILD.goods().filter(function(s){return s.id===id})[0];if(!x||!x.open||coins<x.price)return;
