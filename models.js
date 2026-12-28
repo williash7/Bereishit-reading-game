@@ -33,5 +33,7 @@ function apply(){
  /* צל מתעדכן פעם בשתי תמונות: חוסך עבודה בטלפון */
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;var n=0,r=renderer.render.bind(renderer);
  renderer.render=function(s,c){if(!(n++%(LOWEND?4:2)))renderer.shadowMap.needsUpdate=true;r(s,c)};window.modelsReady=true}
-fetch('assets/models.dat').then(function(r){if(!r.ok)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(function(b){parse(b);apply()}).catch(function(e){try{console.warn('models',e)}catch(_){}});
+function load(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(parse)}
+window.MD={G:G,M:M,mesh:mesh,load:load};
+load('assets/models.dat').then(function(){apply();if(window.onModels)onModels()}).catch(function(e){try{console.warn('models',e)}catch(_){}});
 })();

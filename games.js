@@ -235,7 +235,7 @@ function hub(){hubOpen=true;var g=[['gFishing','🎣'],['gFruit','🍎'],['gKatc
 function act(a,arg,b){
  if(a==='games'){hub();return true}
  if(a==='garden'){goPlace(0,21,Math.PI,'🌷','גַּן הָאוֹתִיּוֹת!');return true}
- if(a==='home'){home();return true}
+ if(a==='home'){if(window.BUILD)BUILD.enter('home');else home();return true}
  if(a==='hBuy'||a==='hThing'){homeAct(a,arg,b);return true}
  var starts={gFishing:function(){gather('fish')},gFruit:function(){gather('pick')},gKatch:katch,gTrain:train,gSent:sent,gMemory:memory,gPics:pics,gRecord:record,gListen:openListen,gNikud:openNikud};
  if(starts[a]){starts[a]();if(a==='gListen'||a==='gNikud')panelReturn='menu';return true}

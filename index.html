@@ -350,6 +350,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
     <p class="note">ננעל בשבת לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button>
 </div></div>
 
 
@@ -450,12 +451,14 @@ document.addEventListener('click',function(e){
   else if(a==='voice')openVoiceSettings();
   else if(a==='pickFriend')pickFriend(arg);
   else if(a==='parentStart')startGame();
+  else if(a==='resetAll')resetAll(b);
   else if(a==='speakExample')speak(wordSay('שָׁלוֹם'));
   else if(a==='speakFinal')speak(letterSay(LETTERS.filter(function(l){return l[0]==='ן'})[0]));
   else if(a==='closePanel')closePanel();
   else if(a==='kamatz')openKamatz(arg);
   else if(a==='openGate')openGate(parseInt(arg,10));
   else if(window.TRIPS&&TRIPS.act(a,arg,b)){}
+  else if(window.BUILD&&BUILD.act(a,arg,b)){}
   else if(window.GAMES&&GAMES.act&&GAMES.act(a,arg,b)){}
   else if(a==='lockedGate')lockedGate(arg);
   else if(a==='goMission')goMission();
@@ -501,7 +504,7 @@ function shabbatLocked(now){var p=PLACES[$('placeSel').value]||PLACES['ירוש�
  if(day===5)return now>=new Date(sunsetDate(now,p.lat,p.lon).getTime()-p.offset*6e4);
  if(day===6)return now<new Date(sunsetDate(now,p.lat,p.lon).getTime()+42*6e4);
  return false}
-function showRest(shabbat){if(window.TRIPS)TRIPS.end();restShown=true;autoWalk=false;walkTarget=null;
+function showRest(shabbat){if(window.TRIPS)TRIPS.end();if(window.BUILD)BUILD.exit(1);restShown=true;autoWalk=false;walkTarget=null;
  $('restTitle').textContent=shabbat?'שַׁבָּת שָׁלוֹם!':'🌟';
  $('restText').textContent=shabbat?'🕯️🕯️':'🚂 💤';
  $('restBtn').style.display=shabbat?'none':'block';
@@ -1352,7 +1355,16 @@ function placeHouse(it,pop){var pm=plotMarkers[it.id];if(pm&&scene){scene.remove
  if(pop){g.scale.set(.01,.01,.01);popping.push({g:g,t:0})}}
 /* ===== שמירה במכשיר: מטבעות, בתים, משימות והגדרות ההורה ===== */
 var prog={letters:0,points:0},SAVE_KEY='bereishit.save',lastSave='';
-function saveState(){try{
+/* התחלה מחדש: לוחצים פעמיים, כדי שלא יימחק בטעות */
+var wiped=false,resetT=null;
+function resetAll(b){if(!b.dataset.sure){b.dataset.sure=1;b.style.background='#c0392b';b.style.color='#fff';b.textContent='בטוח? הכול יימחק. לחצו שוב לאישור';clearTimeout(resetT);
+  resetT=setTimeout(function(){delete b.dataset.sure;b.style.background='#fff';b.style.color='#c0392b';b.textContent='התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון'},6000);return}
+ clearTimeout(resetT);wiped=true;b.textContent='מוחק…';
+ try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('bereishit.')===0)localStorage.removeItem(k)})}catch(e){}
+ var w=[];try{if(window.caches)w.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}))}catch(e){}
+ try{if(navigator.serviceWorker)w.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}))}catch(e){}
+ function go(){location.replace(location.pathname+'?t='+Date.now())}Promise.all(w).then(go,go);setTimeout(go,4000)}
+function saveState(){if(wiped)return;try{
  if(started&&missionIdx>=0)prog[builtKey||progKey()]=startAt==='letters'&&!MISSIONS[missionIdx]?REVIEW:missionIdx;
  var d=JSON.stringify({v:1,v2:1,v3:1,gender:gender,startAt:startAt,pron:pron,finalName:finalName,pitch:pitch,friend:started||hasSave?friendKind:null,
   coins:coins,owned:owned,collected:collected,syl:learnedSyl,rewarded:rewarded,prog:prog,gate:gate,gatesOpen:gatesOpen,weak:weak,mic:micOK,tapped:tapped,room:room,
@@ -1892,6 +1904,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="world.js"></script>
 <script src="models.js"></script>
 <script src="journeys.js"></script>
+<script src="build.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){

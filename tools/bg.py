@@ -534,6 +534,9 @@ def v_chest(c,i):
             x=rr.uniform(-1.4,1.4);y=rr.uniform(-.85,.8);z=1.85+.62*(1-(x/1.6)**2)*(1-(y/1.2)**2)+rr.random()*.1;o=cone(.3,.3,.09,['FFC93C','FFD75E','FFB92E'][k%3],(x,y,z),p,seg=24,ro=.15);o.rotation_euler=(rr.uniform(-.7,.7),rr.uniform(-.7,.7),0)
         for x,y,z,k in((-.9,-.5,2.35,'FF6F9C'),(.75,-.55,2.35,'5AAEF5'),(.05,-.2,2.62,'67CB6A'),(1.1,.2,2.3,'9B7BEF')):ball(.24,k,(x,y,z),p,(1,1,1.15),ro=.05,seg=8)
 JOBS['chest0']=(v_chest,'pl',('',0));JOBS['chest1']=(v_chest,'pl',('',1))
+def v_hammer(c,i):
+    house(E((-.25,.5,0),s=1.0),'FFE3B8',RD);p=E((1.05,-1.2,.2),(0,math.radians(28),0));tube([(0,0,0),(0,0,2.3)],.17,WD,p);box(1.7,.7,.62,'5B7FA6',(0,0,2.45),p,bev=.12);box(.3,.76,.7,'39435E',(-.75,0,2.45),p,bev=.06);flower(-1.4,-.9,1.2,'FF7FA6')
+JOBS['hammer']=(v_hammer,'pl',('',0))
 def _house(n):
     def f(c,i):
         src=open('/home/claude/bl/models.py').read().split("\n",1)[1];ns=dict(globals());exec(src[:src.index("ALL={k[2:]")],ns);ns['m_'+n](E(rot=(0,0,math.radians(16))))
