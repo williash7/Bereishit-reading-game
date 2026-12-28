@@ -1168,7 +1168,7 @@ function clearOrbs(){orbs.forEach(function(o){scene.remove(o.g)});orbs=[]}
 MISSIONS=[];
 
 
-/* „מְצָא קוֹמֶץ אָלֶף, אוֹ”: שם הנקודה, שם האות ואז הקריאה */
+/* „מְצָא קוֹמַץ אָלֶף, אוֹ”: שם הנקודה, שם האות ואז הקריאה */
 function fullName(label,sayName){for(var i=0;i<SYL.length;i++)if(SYL[i][0]===label)return chederSay(i);return sayName}
 function seek(label,sayName){return (gender==='girl'?'מִצְאִי':'מְצָא')+' '+fullName(label,sayName)+'!'}
 function buildMissions(){
@@ -1273,7 +1273,7 @@ function openKamatz(ret){boardTapped={};
  speak('לִחְצוּ עַל כָּל אוֹת וְתִשְׁמְעוּ!');coach('#tile0','tile')}
 
 
-/* שיטת החיידר: שם הנקודה, שם האות, ואז הצליל — קוֹמֶץ אַלֶף, אוֹ */
+/* שיטת החיידר: שם הנקודה, שם האות, ואז הצליל — קוֹמַץ אַלֶף, אוֹ */
 function chederSay(i){var x=SYL[i],l=LETTERS.filter(function(q){return q[0]===x[3]})[0];return POINTS[x[4]][pron==='chabad'?1:2]+' '+letterSay(l)+', '+phon(x)}
 function tapSyl(i){speak(chederSay(i));$('tile'+i).classList.add('hit');boardTapped[i]=1;learn(SYL[i][0]);
  var N=Math.min(6,boardN()),n=Math.min(N,Object.keys(boardTapped).length),st='';
