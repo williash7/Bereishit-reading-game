@@ -428,6 +428,11 @@ JOBS['dunes']=(b_dunes,'strip',('',0));JOBS['night']=(b_night,'strip',('',0));JO
 for n in('ball','coinb','snowball','pail','planet','starb'):
     for i in range(3):JOBS[n+str(i)]=(globals()['b_'+n],'sp',('',i))
 for i in(1,2,3):JOBS['snow'+str(i)]=(b_snow,'sp',('',i))
+def _house(n):
+    def f(c,i):
+        src=open('/home/claude/bl/models.py').read().split("\n",1)[1];ns=dict(globals());exec(src[:src.index("ALL={k[2:]")],ns);ns['m_'+n](E(rot=(0,0,math.radians(16))))
+    return f
+for n in('suka','shofar','nerot','tzitzit','chala','mezuza','garden','gavia','kipa','chumash','sefer','tefilin','etrog','dvash','raashan'):JOBS['h_'+n]=(_house(n),'sp',('',0))
 if __name__=='__main__':
     want=sys.argv[1:] or list(JOBS)
     if want[0]=='bg':want=[k for k in JOBS if JOBS[k][1]=='bg']

@@ -110,4 +110,5 @@ function end(){if(!T)return;panelReturn=T.back;T=null;run++;window.tripOn=false;
 function act(a,arg,b){if(a==='journeys'){map();return true}if(a==='tripGo'){go(arg);return true}if(a.indexOf('trip')!==0||!T)return false;
  if(a==='tripEnd')map();else if(a==='tripSay')say();else if(a==='tripPick')pick(arg,b);else if(a==='tripFeed')give(arg,b);else if(a==='tripHost'){host();chime([300,360])}return true}
 addEventListener('resize',function(){if(!T)return;var L=lanes(box.querySelectorAll('.tc').length);[].forEach.call(box.querySelectorAll('.tc'),function(b,i){b.style.left=L[i][0]+'%';b.style.top=L[i][1]+'%'});q('.scene').style.backgroundImage=u(T.t.scene+(wide()?'-l':'-p'));var g=q('.ground');if(GR[T.t.ground])g.style.setProperty('--gw',Math.round(g.clientHeight*GR[T.t.ground])+'px');if(T.t.climb)stand(0);else q('.tv').style.top=idle()});
-return{forStage:forStage,act:act,map:map,go:go,end:end,state:function(){return T}}})();
+function album(){return LIST.map(function(t){return{id:t.id,letter:t.show||t.letter,scene:t.scene,host:t.host,done:!!done[t.id]}})}
+return{forStage:forStage,album:album,act:act,map:map,go:go,end:end,state:function(){return T}}})();
