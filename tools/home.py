@@ -85,6 +85,190 @@ def miniF(p):
 def rocks(p):
     for x,y,r_,c in((0,0,.8,'B9C6D1'),(.85,-.2,.5,'A9B7C4'),(-.7,-.3,.45,'C9D3DC')):ball(r_,c,(x,y,r_*.5),p,(1.2,1,.8))
 for n in 'bench bushf swing slide fence mail sand miniF rocks'.split():F[n]=globals()[n]
+# --- חיות טהורות, עצים ופרחים לפי האותיות ---
+def eyes(p,x,y,z,r_=.075):
+    for q in(-1,1):ball(r_,'16203A',(q*x,y,z),p,(1,.7,1.2));ball(r_*.35,WH,(q*x+r_*.35,y-r_*.7,z+r_*.5),p)
+def beast(c,leg,s=1,neck=.35,mz='F6DCC2',hoof='4A3A32',horn=None,spots=None,belly=None,tail=None,fat=1,ear=None):
+    def f(p):
+        e=E(s=s,p=p);ball(.66,c,(0,.12,1.28),e,(.86*fat,1.32,.86*fat));
+        if belly:ball(.6,belly,(0,.1,1.12),e,(.84*fat,1.25,.82*fat))
+        for x in(-.3*fat,.3*fat):
+            for y in(-.42,.66):cone(.12*fat,.15*fat,.95,leg,(x,y,.55),e);ball(.15*fat,hoof,(x,y-.03,.09),e,(1,1.15,.7))
+        hz=1.62+neck;tube([(0,-.5,1.45),(0,-.78,1.5+neck*.5),(0,-.98,hz)],.27*fat,c,e);ball(.38,c,(0,-1.08,hz+.08),e,(.86,1.05,.95));ball(.25,mz,(0,-1.42,hz-.06),e,(1,.85,.8));eyes(e,.2,-1.36,hz+.2)
+        for q in(-1,1):ball(.05,'5A3A32',(q*.09,-1.63,hz),e);o=ball(.2,ear or c,(q*.46,-.98,hz+.2),e,(1.35,.5,.65));o.rotation_euler.y=q*.35;ball(.09,'FF9DB0',(q*.24,-1.42,hz-.06),e,(1,.5,.7))
+        tube([(-.1,-1.6,hz-.17),(0,-1.63,hz-.22),(.1,-1.6,hz-.17)],.022,'8A4B45',e)
+        if horn=='cow':
+            for q in(-1,1):tube([(q*.2,-1.02,hz+.38),(q*.42,-1.02,hz+.5),(q*.44,-1.04,hz+.72)],.075,'FFF3DA',e)
+        elif horn=='goat':
+            for q in(-1,1):tube([(q*.13,-1.05,hz+.38),(q*.2,-.95,hz+.72),(q*.27,-.62,hz+.85),(q*.3,-.4,hz+.7)],.08,'B9A98C',e)
+            cone(.13,.02,.36,WH,(0,-1.42,hz-.42),e)
+        elif horn=='gaz':
+            for q in(-1,1):tube([(q*.12,-1.02,hz+.38),(q*.2,-.86,hz+.75),(q*.16,-.86,hz+1.15)],.06,'5A4634',e)
+        elif horn=='deer':
+            for q in(-1,1):
+                tube([(q*.14,-1.0,hz+.36),(q*.35,-.9,hz+.8),(q*.62,-.86,hz+1.2),(q*.58,-.95,hz+1.65)],.07,'B98A58',e);tube([(q*.35,-.9,hz+.8),(q*.3,-1.2,hz+1.15)],.055,'B98A58',e);tube([(q*.58,-.86,hz+1.12),(q*.92,-.95,hz+1.4)],.055,'B98A58',e)
+        if spots:
+            for a,b,y,r_ in((1,.35,-.15,.13),(1,.62,.25,.12),(1,.2,.5,.12),(-1,.4,-.1,.13),(-1,.62,.3,.12),(-1,.2,.55,.12),(1,.05,.12,.1),(-1,.05,.15,.1)) if spots!='cow' else ((1,.25,-.15,.36),(-1,.45,.45,.38),(1,.7,.7,.27),(-1,.05,-.3,.26),(1,.6,-.62,.24),(-1,.35,-.68,.25)):
+                X=math.cos(b)*.58*fat*math.sqrt(max(.2,1-(y/.9)**2));ball(r_,'4A3428' if spots=='cow' else WH,(a*X,.12+y,1.28+math.sin(b)*.57*fat),e,(.35,1,1))
+        if tail=='cow':tube([(0,.98,1.5),(0,1.2,1.2),(.05,1.18,.75)],.05,c,e);ball(.12,'4A3428',(.05,1.18,.66),e,(1,1,1.4));ball(.26,'FFB3BE',(0,.42,.72),e,(1,1,.7));tube([(math.cos(a*.7854)*.3,-.74+math.sin(a*.7854)*.24,1.55+neck*.3) for a in range(9)],.05,RD,e);ball(.14,YL,(0,-1.02,1.4+neck*.3),e)
+        else:ball(.17,tail or c,(0,1.0,1.45),e,(1,1,1.2))
+    return f
+F['cow']=beast('FFFDF7','FFFDF7',1.32,.12,'FFC7B8',horn='cow',spots='cow',tail='cow',fat=1.16)
+F['ox']=beast('B4703F','A5632F',1.42,.08,'F3D3B0',horn='cow',tail='cow',fat=1.24)
+F['goat']=beast('FFFDF7','F3ECDD',.92,.3,'FFE3CF',horn='goat',ear='F3D9B8')
+F['deer']=beast('C98449','B06F39',1.12,.62,'FFE7C6',horn='deer',belly='F3D5A8',tail=WH)
+F['fawn']=beast('D9955A','C98449',.72,.42,'FFE7C6',spots='dot',belly='F8DDB4',tail=WH)
+F['gazelle']=beast('E0AC6C','D39C5C',.92,.6,'FFF1DA',horn='gaz',belly='FFF6E6',tail='4A3428',fat=.9)
+def lambf(p):
+    e=E(s=.68,p=p);R2=random.Random(4)
+    for i in range(24):
+        z=1-2*(i+.5)/24;a=i*2.4;r_=math.sqrt(1-z*z);ball(.36,['FFFFFF','FBF6EC'][i%2],(math.cos(a)*r_*.5,math.sin(a)*r_*.66+.1,1.1+z*.45),e)
+    ball(.44,'F6DCC2',(0,-.85,1.55),e,(.9,.95,1));ball(.3,WH,(0,-.75,1.95),e,(1.1,.9,.7));eyes(e,.18,-1.24,1.62,.085);ball(.07,'E9A7A0',(0,-1.29,1.46),e)
+    for q in(-1,1):ball(.19,'F6DCC2',(q*.5,-.76,1.62),e,(1.3,.6,.55));ball(.09,'FFA9B4',(q*.26,-1.18,1.44),e,(1,.5,.7))
+    for x in(-.28,.28):
+        for y in(-.35,.5):cone(.11,.13,.62,'F6DCC2',(x,y,.34),e);ball(.13,'5A4A42',(x,y-.02,.08),e,(1,1.1,.7))
+F['lamb']=lambf
+def fowl(c,w,comb,tailc,s=1,bk='FFA94D',big=0):
+    def f(p):
+        e=E(s=s,p=p);ball(.55,c,(0,.05,.85),e,(.86,1.12,.92));tube([(0,-.25,1.05),(0,-.42,1.35),(0,-.46,1.6)],.26,c,e);ball(.31,c,(0,-.48,1.68),e);cone(.12,.01,.3,bk,(0,-.86,1.64),e).rotation_euler.x=math.pi/2;eyes(e,.17,-.72,1.76,.06)
+        for q in(-1,1):ball(.36,w,(q*.45,.12,.92),e,(.35,1.1,.72));tube([(q*.18,.02,.42),(q*.18,.0,.06)],.045,bk,e);[tube([(q*.18,0,.05),(q*.18+d,-.2,.04)],.035,bk,e) for d in(-.1,0,.1)]
+        for i in range(4 if comb else 0):ball(.1+.03*big,comb,(0,-.66+i*.13,1.98+.05*big+(.05 if i in(1,2) else 0)),e,(.6,1,1.2))
+        if comb:ball(.09,comb,(0,-.74,1.42),e,(.7,.7,1.5))
+        for i,a in enumerate((-.5,-.25,0,.25,.5) if big else (-.25,0,.25)):
+            L=1 if big else .45;tube([(a*.3,.5,1.0),(a*.7,.75+.3*L,1.2+.6*L),(a*1.1,1.0+.35*L,1.15+.55*L),(a*1.3,1.1+.45*L,.95+.15*L)] if big else [(a*.5,.5,1.0),(a,.85,1.3)],.1,tailc[i%len(tailc)],e)
+    return f
+F['rooster']=fowl('D9703A','B8502A',RD,['2F8F63',NV,'3DB87A'],1.0,big=1)
+_hen=fowl('FFFDF7','F3E6CF',RD,[WH])
+def hen(p):
+    _hen(p)
+    for x,y in((.95,-.35),(-.9,-.2),(.75,.65)):ball(.22,'FFD94D',(x,y,.27),p);ball(.16,'FFD94D',(x,y-.12,.5),p);cone(.05,.01,.12,'FF9A3D',(x,y-.3,.5),p).rotation_euler.x=math.pi/2;eyes(p,.0,-9,0,.01) if 0 else [ball(.03,'16203A',(x+q*.08,y-.25,.55),p) for q in(-1,1)]
+F['hen']=hen
+def duck(p):
+    ball(.5,'FFFDF7',(0,.1,.62),p,(.85,1.25,.8));ball(.2,'FFFDF7',(0,.75,.8),p,(.8,1,.9));tube([(0,-.35,.75),(0,-.5,1.05),(0,-.5,1.35)],.19,'3DA873',p);tube([(math.cos(a*.7854)*.2,-.48+math.sin(a*.7854)*.2,1.02) for a in range(9)],.05,WH,p);ball(.29,'3DA873',(0,-.54,1.45),p);ball(.17,'FFB02E',(0,-.88,1.4),p,(1,1.3,.45));eyes(p,.16,-.76,1.54,.055)
+    for q in(-1,1):ball(.34,'E5D9C4',(q*.4,.15,.7),p,(.35,1.2,.7));tube([(q*.18,.05,.3),(q*.18,0,.05)],.045,'FF9A3D',p);ball(.13,'FF9A3D',(q*.18,-.08,.05),p,(1,1.4,.3))
+F['duck']=duck
+def bird(p):
+    tube([(0,0,0),(0,0,1.7)],.11,WD,p);tube([(-.75,0,1.72),(.75,0,1.78)],.1,WD,p);ball(.2,GR,(.72,0,1.9),p,(1.4,.6,.5));ball(.2,GR,(-.7,0,1.86),p,(1.4,.6,.5))
+    ball(.36,'5AAEF5',(0,.05,2.17),p,(.9,1.15,.95));ball(.25,'FFF3DA',(0,-.15,2.08),p,(.95,.9,1));ball(.26,'5AAEF5',(0,-.22,2.5),p);cone(.08,.01,.2,'FFA94D',(0,-.53,2.48),p).rotation_euler.x=math.pi/2;eyes(p,.13,-.42,2.57,.05);tube([(0,.35,2.2),(0,.8,2.35)],.1,'3C86D0',p)
+    for q in(-1,1):ball(.24,'3C86D0',(q*.3,.1,2.2),p,(.35,1.15,.7))
+F['bird']=bird
+def trunk(p,h=1.7,r_=.24):tube([(0,0,0),(.06,0,h/2),(0,0,h)],r_,'A8703F',p)
+def leafy(p,cs,b,fr=None,fs=.2,crown=None):
+    for i,a in enumerate(b):ball(a[3],cs[i%len(cs)],a[:3],p)
+    if fr:
+        for i in range(12):
+            a=i*2.4;z=2+.17*(i%9);r_=1.6-.32*abs(z-2.6);x,y=math.cos(a)*r_,math.sin(a)*r_;ball(fs,fr,(x,y,z),p)
+            if crown:cone(.05,.1,.12,crown,(x,y,z-fs),p)
+B7=((0,0,2.9,1.3),(.85,.1,2.35,.92),(-.85,.05,2.4,.95),(.1,-.75,2.3,.85),(0,.75,2.4,.85),(.4,-.3,3.55,.75),(-.5,.1,3.45,.7))
+def ftree(cs,fr,fs=.2,crown=None):
+    def f(p):trunk(p);leafy(p,cs,B7,fr,fs,crown)
+    return f
+F['lemon']=ftree(['58BE5F','49AC55','6CCB6A'],'FFE03A',.21);F['rimon']=ftree(['4FA858','62B867','459A50'],'E2394A',.25,'FFB347');F['fig']=ftree(['6BB85A','5AA64E','7CC769'],'6B3F98',.2)
+def olive(p):
+    tube([(-.15,0,0),(.2,.05,.7),(-.12,0,1.3),(.1,0,1.9)],.3,'8E7A5E',p);tube([(-.05,0,1.2),(-.6,.1,1.8),(-.9,.1,2.3)],.17,'8E7A5E',p);leafy(p,['9DB58A','8AA678','AFC49C'],((.35,0,2.6,1.0),(-.9,.1,2.5,.8),(0,-.6,2.4,.75),(.1,.6,2.5,.8),(-.2,0,3.2,.85),(.95,.1,2.3,.6)))
+    for i in range(14):a=i*2.4;r_=1.5-.05*(i%5);ball(.15,['3E4A22','5E7A2C'][i%2],(math.cos(a)*r_-.1,math.sin(a)*r_*.8,2.1+.14*(i%7)),p,(1,1,1.3))
+F['olive']=olive
+def cypress(p):trunk(p,.9,.2);[ball(r_,c,(0,0,z),p,(1,1,1.5)) for r_,z,c in((.72,1.6,'2F8A52'),(.68,2.5,'389A5C'),(.54,3.4,'2F8A52'),(.36,4.2,'44A868'))]
+F['cypress']=cypress
+def palm(dates):
+    def f(p):
+        pts=[(0,0,0),(.12,0,1.1),(.3,0,2.3),(.35,0,3.5)];tube(pts,.24,'B98350',p);[ball(.29,'A8703F',(.05+.032*k*1.1,0,.35+k*.42),p,(1,1,.4)) for k in range(8)]
+        for i in range(8):
+            a=i*.7854;c,s=math.cos(a),math.sin(a);tube([(.35,0,3.5),(.35+c*.8,s*.8,4.05),(.35+c*1.6,s*1.6,3.7),(.35+c*2.0,s*2.0,2.9)],.09,'3F9E4D',p)
+            for k in range(1,7):
+                t=k/6;x=.35+c*2.0*t;y=s*2.0*t;z=3.5+1.55*t-2.1*t*t
+                for q in(-1,1):o=ball(.3,['58BE5F','49AC55'][k%2],(x-s*q*.2,y+c*q*.2,z-.07),p,(1.25,.32,.18),seg=8);o.rotation_euler.z=a+q*.85
+        if dates:
+            for a in(.4,2.5,4.6):[ball(.13,['B5562B','8A3E20'][k%2],(.35+math.cos(a)*.62+.15*math.cos(k*2),math.sin(a)*.62+.15*math.sin(k*2),3.3-k*.1),p,(1,1,1.3)) for k in range(10)]
+    return f
+F['palm']=palm(0);F['tamar']=palm(1)
+def vine(p):
+    for x in(-1.4,1.4):
+        for y in(-.7,.7):box(.18,.18,2.7,WL,(x,y,1.35),p,bev=.04)
+    for x in(-1.6,-.8,0,.8,1.6):box(.12,1.9,.12,WL,(x,0,2.76),p,bev=.03)
+    for i in range(20):a=i*2.4;ball(.36,['58BE5F','49AC55','74CC70'][i%3],(1.6*math.cos(a)*math.sqrt(i/20),.75*math.sin(a)*math.sqrt(i/20)*1.1,2.92),p,(1.1,1,.4))
+    for x,y in((-1,-.55),(0,-.65),(1,-.55),(-.5,.4),(.6,.4)):
+        for k,(n,q) in enumerate(((3,0),(3,.2),(2,.4),(1,.58))):
+            for i in range(n):a=i*6.283/n+k;ball(.14,['8E5BE0','7A48CC'][(i+k)%2],(x+math.cos(a)*.15*(n>1),y+math.sin(a)*.15*(n>1),2.5-q),p)
+    tube([(1.4,-.85,0),(1.5,-.85,1),(1.35,-.8,2.6)],.09,'A8703F',p)
+F['vine']=vine
+def clump(head,st=((0,0,1.5,1),(-.5,.2,1.1,.85),(.5,.12,1.2,.9)),leaf=GR):
+    def f(p):
+        for x,y,h,s in st:tube([(x,y,0),(x+.04,y,h*.5),(x+.03,y,h)],.06,'3F9E4D',p);head(E((x+.03,y-.05,h),s=s,p=p));o=ball(.28,leaf,(x+.2,y,h*.38),p,(1.3,.35,.45));o.rotation_euler.y=-.6;o=ball(.26,leaf,(x-.2,y,h*.28),p,(1.3,.35,.45));o.rotation_euler.y=.6
+    return f
+def sunh(e):
+    for a in range(14):t=a*.4488;o=ball(.2,['FFC928','FFB31F'][a%2],(math.cos(t)*.42,0,math.sin(t)*.42),e,(1.25,.35,.62));o.rotation_euler.y=-t
+    cylb=cone(.32,.32,.16,'7A4A28',(0,-.06,0),e);cylb.rotation_euler.x=math.pi/2;[ball(.045,'A8703F',(math.cos(k*2.4)*.05*math.sqrt(k)*1.7,-.15,math.sin(k*2.4)*.05*math.sqrt(k)*1.7),e) for k in range(12)]
+F['sunf']=clump(sunh,((0,0,2.3,1.15),(-.75,.25,1.6,.9),(.75,.2,1.8,.95)))
+def irish(e):
+    for a in(0,2.09,4.19):o=ball(.24,'7B5BE8',(math.cos(a)*.2,math.sin(a)*.2,.02),e,(.8,.8,.5));ball(.21,'A98CF5',(math.cos(a+1.05)*.09,math.sin(a+1.05)*.09,.3),e,(.7,.7,1.35));ball(.08,'FFD75E',(math.cos(a)*.24,math.sin(a)*.24-.02,.14),e)
+F['iris']=clump(irish)
+def narh(e):
+    for a in range(6):t=a*1.0472;o=ball(.2,WH,(math.cos(t)*.27,.02,math.sin(t)*.27),e,(1.15,.35,.72));o.rotation_euler.y=-t
+    o=cone(.13,.19,.22,'FFB31F',(0,-.12,0),e);o.rotation_euler.x=math.pi/2;ball(.1,'FF8A2B',(0,-.2,0),e,(1,.4,1))
+F['narkis']=clump(narh)
+def kalh(e):
+    for a in range(7):t=a*.8976;ball(.22,['F0343F','E02936'][a%2],(math.cos(t)*.26,.02,math.sin(t)*.26),e,(1,.4,1))
+    ball(.12,'3A2A58',(0,-.12,0),e,(1,.6,1));[ball(.035,'FFE07A',(math.cos(a*.785)*.17,-.13,math.sin(a*.785)*.17),e) for a in range(8)]
+F['kalanit']=clump(kalh,((0,0,1.15,1.1),(-.55,.2,.85,.95),(.55,.12,.95,1)))
+def rakh(e):
+    for a in range(5):t=a*1.2566;o=ball(.15,['FF8FC0','F573AE'][a%2],(math.cos(t)*.13,math.sin(t)*.13,.2),e,(.75,.75,1.9));o.rotation_euler=(-math.sin(t)*.35,math.cos(t)*.35,0)
+    ball(.13,'D93F8C',(0,0,-.03),e)
+def rak(p):
+    clump(rakh,((0,0,1.0,1.15),(-.4,.2,.8,1),(.42,.1,.85,1),(.05,.4,.75,.95)))(p)
+    for i in range(7):a=i*.9;ball(.34,['3F9E5B','69B97C'][i%2],(math.cos(a)*.55,math.sin(a)*.5,.14),p,(1,1,.3))
+F['rakefet']=rak
+def flag(p):
+    cone(.42,.36,.24,'E2DCD0',(0,0,.12),p);tube([(0,0,0),(0,0,4.1)],.09,WL,p);ball(.17,YL,(0,0,4.2),p)
+    for k,c in enumerate((BL,WH,YL)):
+        for i in range(6):o=box(.42,.07,.48,c,(.27+i*.38,.13*math.sin(i*1.1),3.8-k*.45+.05*math.sin(i*1.1)),p,bev=.02)
+F['flag']=flag
+def kupas(p):cone(.62,.55,.2,'CFC8BC',(0,0,.1),p);cone(.14,.16,1.1,NV,(0,0,.7),p);q_kupa(E((0,0,1.2),s=.85,p=p))
+def well(p):
+    for i in range(14):
+        a=i*.4488
+        for k in range(3):box(.52,.36,.33,['CFC8BC','E2DCD0','BDB6AA'][(i+k)%3],(math.cos(a+k*.2)*1.12,math.sin(a+k*.2)*1.12,.18+k*.33),p,bev=.07,rot=a+k*.2+math.pi/2)
+    cone(1,1,.08,'5CC9EE',(0,0,.7),p)
+    for x in(-1.15,1.15):box(.18,.18,2.4,WD,(x,0,1.6),p,bev=.04)
+    tube([(-1.25,0,2.2),(1.25,0,2.2)],.1,WL,p);tube([(0,0,2.2),(0,0,1.5)],.035,'E9D7B4',p);cone(.22,.3,.4,WL,(0,0,1.3),p)
+    for q in(-1,1):o=box(3,1.15,.14,RD,(0,q*.48,3.0),p,bev=.04);o.rotation_euler.x=-q*.62
+F['well']=well
+def pondc(p):
+    for i in range(12):a=i*.5236;ball(.4,['CFC8BC','E2DCD0','BDB6AA'][i%3],(math.cos(a)*1.9,math.sin(a)*1.45,.12),p,(1.1,1,.6))
+    cone(1.85,1.85,.16,'5CC9EE',(0,0,.1),p).scale=(1,.76,1)
+    for x,y in((-.8,.4),(.8,-.3)):cone(.36,.36,.05,'58BE5F',(x,y,.2),p);ball(.13,'FF9FC0',(x,y,.28),p)
+    for x in(-1.5,-1.3,-1.68):tube([(x,.75,.1),(x+.05,.75,1.3)],.04,'4FA858',p);ball(.09,'8A5A33',(x+.05,.75,1.35),p,(1,1,2.4))
+F['pondc']=pondc
+def lul(p):
+    for x in(-.9,.9):
+        for y in(-.6,.6):box(.16,.16,.8,WD,(x,y,.4),p,bev=.03)
+    box(2.3,1.7,1.5,'F3B562',(0,0,1.4),p,bev=.08);cyl=cone(.4,.4,.1,'4A3428',(-.45,-.86,1.35),p);cyl.rotation_euler.x=math.pi/2;box(.6,.08,.55,WH,(.6,-.86,1.45),p,bev=.03);[box(.05,.12,.55,WD,(.45+i*.15,-.88,1.45),p,bev=.01) for i in range(3)]
+    for q in(-1,1):o=box(2.7,1.25,.14,RD,(0,q*.5,2.5),p,bev=.04);o.rotation_euler.x=-q*.6
+    o=box(.55,1.5,.08,WL,(-.45,-1.45,.5),p,bev=.02);o.rotation_euler.x=.72;[ball(.13,'FFF3DA',(.5+i*.25,-1.15,.13),p,(1,1,1.3)) for i in range(3)]
+F['lul']=lul
+def mill(p):
+    cone(1.45,.95,3.6,'FFF4DF',(0,0,1.8),p);cone(1.2,.08,1.1,'4F8FE0',(0,0,4.1),p);box(.75,.2,1.3,WD,(0,-1.36,.7),p,bev=.06);box(.55,.2,.55,'9FE3FF',(0,-1.1,2.4),p,bev=.06)
+F['mill']=mill
+def millw(p):
+    for a in range(4):
+        e=E((0,0,0),p=p);e.rotation_euler.y=a*math.pi/2+.4;box(.12,.1,2.1,WD,(0,0,1.05),e,bev=.02);box(.6,.06,1.5,WH,(.32,0,1.3),e,bev=.02);[box(.62,.09,.06,'C98A4E',(.32,0,.7+i*.4),e,bev=.01) for i in range(4)]
+    ball(.2,YL,(0,-.1,0),p)
+F['millw']=millw
+LIMB.add('f_millw')
+def arch(p):
+    P=[(-1.55,.15+k*.33) for k in range(6)]+[(-1.55*math.cos(k*math.pi/12),2.05+1.35*math.sin(k*math.pi/12)) for k in range(13)]+[(1.55,1.8-k*.33) for k in range(6)]
+    for i,(x,z) in enumerate(P):ball(.36,['58BE5F','49AC55','74CC70'][i%3],(x,0,z),p);ball(.17,['FF7FA6','FFC928',WH,'9B7BEF','FF7A4D'][i%5],(x+.13*(-1)**i,-.32,z+.05),p)
+F['arch']=arch
+def cart(p):
+    box(2.2,1.3,.7,'C98A4E',(0,0,1.0),p,bev=.08);box(2.3,1.4,.12,'A8703F',(0,0,1.36),p,bev=.03)
+    for y in(-.8,.8):o=cone(.55,.55,.14,RD,(.35,y,.56),p);o.rotation_euler.x=math.pi/2;o=cone(.2,.2,.2,YL,(.35,y,.56),p);o.rotation_euler.x=math.pi/2
+    for y in(-.45,.45):tube([(-1.05,y,1.0),(-2.0,y,.75)],.07,'A8703F',p)
+    cone(.1,.1,.8,'A8703F',(-.8,0,.4),p)
+    for i in range(16):a=i*2.4;r_=.24*math.sqrt(i);ball(.26,['FF7FA6','FFC928','58BE5F',WH,'9B7BEF'][i%5],(math.cos(a)*r_,math.sin(a)*r_*.6,1.62-.02*i),p)
+F['cart']=cart
+def ballc(p):
+    ball(.7,RD,(0,0,.7),p);[ball(.705,c,(0,0,.7),p,(1.005,.36,1.005) if k else (.36,1.005,1.005)) for k,c in enumerate((WH,YL))]
+F['kadur']=ballc
 # --- תחנות הבתים ---
 def stand(p,r=1.5):cone(r,r*.92,.75,'E9D7B4',(0,0,.38),p);cone(r*1.06,r*1.06,.14,YL,(0,0,.8),p)
 def st(f,z=.87,s=1):
@@ -121,7 +305,43 @@ def q_lulav(p):
     for q in(-1,1):
         for j in range(5):ball(.15,'2F8F4E' if q<0 else '9CCB6B',(q*(.3+.03*j),0,.7+j*.25),p,(1,.6,1))
     ball(.42,'FFD93B',(.95,-.2,.45),p,(.88,.88,1.1))
-Q=dict(kipa=st(q_kipa),chumash=st(d_book,.87,.9),sefer=st(d_scroll,.87,.95),tefilin=st(q_tefilin),etrog=st(q_etrog),gavia=st(d_cup,.87,.8),dvash=st(q_dvash),raashan=st(q_raashan,1.0),suka=st(q_suka),shofar=st(q_shofar),nerot=st(d_candles,.87,.85),tzitzit=st(q_tzitzit,1.0),chala=st(d_chala,.87,.95),mezuza=st(d_door,.87,.95),kupa=st(q_kupa),lulav=st(q_lulav))
+def q_havdala(p):
+    for k,c in enumerate((WH,'6FA8FF','FFD75E')):tube([(math.cos(k*2.094+i*.7)*.13,math.sin(k*2.094+i*.7)*.13,.2+i*.16) for i in range(11)],.13,c,p)
+    cone(.42,.3,.2,YL,(0,0,.12),p);ball(.2,'FFB02E',(0,0,2.05),p,(1,1,1.7));cone(.3,.22,.12,'D5E0EC',(-.85,0,.06),p);cone(.07,.07,.35,'D5E0EC',(-.85,0,.3),p);box(.46,.46,.45,'D5E0EC',(-.85,0,.66),p,bev=.05);cone(.34,.03,.42,YL,(-.85,0,1.08),p);d_cup(E((.9,0,0),s=.5,p=p))
+def hrt(s,n=40):
+    from shapely.geometry import Polygon
+    q=[(s*math.sin(i*6.2832/n)**3,s*(13*math.cos(i*6.2832/n)-5*math.cos(i*12.5664/n)-2*math.cos(i*18.85/n)-math.cos(i*25.133/n))/16) for i in range(n)]
+    return list(Polygon(q).buffer(-.16*s).buffer(.3*s).buffer(-.14*s).simplify(.02*s).exterior.coords)[:-1]
+def poly2(pts,d,c,p,bev,loc):
+    cu=bpy.data.curves.new('p','CURVE');cu.dimensions='2D';cu.fill_mode='BOTH';cu.extrude=d;cu.bevel_depth=bev;sp=cu.splines.new('POLY');sp.points.add(len(pts)-1);sp.use_cyclic_u=True
+    for a,q in zip(sp.points,pts):a.co=(q[0],q[1],0,1)
+    cu.materials.append(mat(c));o=bpy.data.objects.new('p',cu);o.rotation_euler.x=math.pi/2;o.location=loc;return link(o,p)
+def q_lev(p):poly2(hrt(1.15),.2,'FF5D7D',p,.2,(0,0,1.25));poly2(hrt(.85),.04,'FF8FA6',p,.05,(0,-.38,1.3));poly2(hrt(.3),.05,YL,p,.05,(1.3,0,.5))
+def q_zayit(p):
+    cone(.85,.9,.45,'CFC8BC',(-.55,0,.22),p);o=cone(.5,.5,.28,'E2DCD0',(-.35,0,.95),p);o.rotation_euler.y=math.pi/2;tube([(-1.2,0,.95),(.2,0,.95)],.06,'A8703F',p);[ball(.12,['5E7A2C','3E5426'][i%2],(-.55+math.cos(i)*.62,math.sin(i)*.62,.52),p) for i in range(7)]
+    cone(.36,.46,.7,'D98F55',(.85,0,.4),p);cone(.46,.2,.4,'D98F55',(.85,0,.95),p);cone(.24,.24,.12,'F0C08A',(.85,0,1.2),p);ball(.17,'D5C93C',(.42,-.35,.35),p,(1,1,1.5))
+def q_talit(p):
+    box(2.2,1.3,.5,WH,(0,0,.28),p,bev=.14);box(2.0,1.2,.4,WH,(0,0,.7),p,bev=.14)
+    for x in(-.75,-.5,.5,.75):box(.14,1.34,.95,'2E3345',(x,0,.47),p,bev=.03)
+    box(.7,1.24,.08,'E3CE8A',(0,0,.92),p,bev=.02)
+    for x in(-.95,.95):[tube([(x+k*.06,-.62,.3),(x+k*.09,-.85,.02),(x+k*.12,-1.0,-.2)],.03,WH,p) for k in(-1,0,1)]
+def q_yayin(p):
+    d_cup(E((-.65,0,0),s=.72,p=p));cone(.34,.34,1.1,'2F6B46',(.6,0,.55),p);cone(.34,.12,.35,'2F6B46',(.6,0,1.25),p);cone(.12,.12,.5,'2F6B46',(.6,0,1.6),p);cone(.35,.35,.5,'FFF4DF',(.6,0,.5),p);cone(.14,.14,.2,'8E2A4E',(.6,0,1.85),p)
+    for i in range(9):ball(.16,['8E5BE0','7A48CC'][i%2],(1.2+.2*(i%3-1),-.25+.05*i,.16+.2*(i//3)),p)
+def q_sidur(p):d_book(E(s=.95,p=p))
+def q_arava(p):
+    cone(.42,.6,.9,'4FA9F0',(0,0,.45),p);tube([(math.cos(a*.7854)*.6,math.sin(a*.7854)*.6,.88) for a in range(9)],.06,YL,p)
+    for i,(x,h) in enumerate(((-.75,2.2),(-.35,2.6),(0,2.8),(.35,2.6),(.75,2.2))):
+        tube([(x*.4,0,.7),(x*.8,0,1.6),(x*1.15,0,h)],.05,'8A4B35',p)
+        for k in range(6):o=ball(.2,['7CC45A','63B24A'][k%2],(x*(.6+.09*k)+(.14 if k%2 else -.14),-.05,1.15+(h-1.15)*k/5),p,(.4,.35,1.25));o.rotation_euler.y=.5 if k%2 else -.5
+def q_pesach(p):
+    cone(1.25,1.25,.1,'EAF4FF',(0,0,.05),p)
+    for z in(.18,.34,.5):cone(1.05,1.05,.12,'F0D49A',(0,0,z),p);[ball(.1,['C98B45','B87636'][i%2],(math.cos(i*2.4)*.27*math.sqrt(i),math.sin(i*2.4)*.27*math.sqrt(i),z+.06),p,(1,1,.25)) for i in range(13)]
+    o=cone(.8,.8,.12,'F0D49A',(0,.35,1.35),p);o.rotation_euler.x=1.3;[ball(.1,['C98B45','B87636'][i%2],(math.cos(i*2.4)*.21*math.sqrt(i),.27+.05*math.sin(i*2.4),1.35+math.sin(i*2.4)*.2*math.sqrt(i)),p,(1,.3,1)) for i in range(12)]
+def q_shma(p):
+    d_bed(E((0,.1,0),s=.72,p=p));ball(.42,'FFE07A',(.95,.3,2.3),p);[ball(.09,'FFE69A',(x,.3,z),p) for x,z in((-.9,2.2),(-.3,2.6),(.3,2.15))]
+F['kupas']=kupas
+Q=dict(kipa=st(q_kipa),chumash=st(d_book,.87,.9),sefer=st(d_scroll,.87,.95),tefilin=st(q_tefilin),etrog=st(q_etrog),gavia=st(d_cup,.87,.8),dvash=st(q_dvash),raashan=st(q_raashan,1.0),suka=st(q_suka),shofar=st(q_shofar),nerot=st(d_candles,.87,.85),tzitzit=st(q_tzitzit,1.0),chala=st(d_chala,.87,.95),mezuza=st(d_door,.87,.95),kupa=st(q_kupa),lulav=st(q_lulav),havdala=st(q_havdala),lev=st(q_lev),zayit=st(q_zayit),talit=st(q_talit),yayin=st(q_yayin),sidur=st(q_sidur),arava=st(q_arava),pesach=st(q_pesach),shma=st(q_shma))
 ALL={'f_'+k:v for k,v in F.items()};ALL.update({'q_'+k:v for k,v in Q.items()})
 i=M_.index("def bake(name):");j=M_.index("if __name__==",i);exec(M_[i:j].replace("ALL[name](root);","ALL[name](root);lite();"))
 def lite():

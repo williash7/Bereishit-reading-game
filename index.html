@@ -152,7 +152,7 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
 .stk{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:4px solid #ffc928;background:#fff center bottom/cover;box-shadow:0 0 0 3px #17324a,0 7px 0 #17324a55;overflow:visible}.stk img{position:absolute;inset:10% 10% 4%;width:80%;height:86%;object-fit:contain;object-position:50% 100%}
 .stk b{position:absolute;right:-5px;top:-7px;width:32px;height:34px;border-radius:11px;background:#fff8e2;border:2px solid #17324a;font:700 24px/29px "Frank Ruhl Libre","Heebo",serif;color:#17324a}.stk.h{border-radius:20px;background:linear-gradient(#bfe9ff 55%,#a8e08a 56%)}.stk.no{border-color:#d3dce2;filter:saturate(.12) opacity(.62)}
 .item2{background:linear-gradient(#c9eeff 0 46%,#b4e593 47%);border:3px solid #17324a;border-radius:22px;overflow:hidden;box-shadow:0 6px 0 #17324a;display:flex;flex-direction:column}.pc3{position:relative;border:0;background:none;padding:12px 8px 4px;min-height:0}.pc3 .hs{width:100%;aspect-ratio:1.12;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(0 6px 5px #17324a33)}
-.pc3 b{position:absolute;top:8px;right:8px;width:46px;height:48px;border-radius:15px;background:#fff8e2;border:3px solid #17324a;font:700 34px/41px "Frank Ruhl Libre","Heebo",serif;color:#17324a}.item2 .buy{border:0;border-top:3px solid #17324a;border-radius:0;background:#2e9e5b;color:#fff;font-size:24px;font-weight:900;padding:9px;min-height:56px}.item2 .buy:disabled{background:#dfe7ec;color:#5b768c}.item2.owned .buy{background:#ffd75e;color:#17324a}
+.pc3 b{position:absolute;top:8px;right:8px;width:46px;height:48px;border-radius:15px;background:#fff8e2;border:3px solid #17324a;font:700 34px/41px "Frank Ruhl Libre","Heebo",serif;color:#17324a}.item2 .buy{border:0;border-top:3px solid #17324a;border-radius:0;background:#2e9e5b;color:#fff;font-size:24px;font-weight:900;padding:9px;min-height:56px}.item2 .buy:disabled{background:#dfe7ec;color:#5b768c}.item2.owned .buy{background:#ffd75e;color:#17324a}.item2.lk{filter:grayscale(.75);opacity:.62}.pc3 i{position:absolute;left:6px;top:4px;font-style:normal;font-size:34px}#shopFilters canvas{height:48px;width:auto;display:block;margin:auto}
 .statRow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .statRow .pill{font-size:19px;padding:10px 18px}
 @media(max-width:640px){
@@ -473,8 +473,8 @@ document.addEventListener('click',function(e){
   else if(a==='answerNikud')answerNikud(b);
   else if(a==='setShopCat')setShopCat(arg,b);
   else if(a==='buy')buy(arg);
-  else if(a==='speakShop'){var it=SHOP.filter(function(x){return x.id===arg})[0];
-   if(it)speak(pron==='chabad'?it.audio:it.name)}
+  else if(a==='speakShop'){BUILD.sayItem(arg)}
+  else if(a==='sayHouse'){var hn=LIVE.name(arg);if(hn)speak(pron==='chabad'?hn[1]:hn[0])}
  }catch(err){try{console.error(err)}catch(_){}}
 });
 document.addEventListener('change',function(e){
@@ -807,13 +807,20 @@ var skyMesh=null;
  var dome=new THREE.Mesh(new THREE.SphereGeometry(230,24,14),
   new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,fog:false,depthWrite:false}));
  scene.add(dome);skyMesh=dome})();
-var ground=new THREE.Mesh(new THREE.CircleGeometry(78,48),mat(0x63c74d,.9));
+var ground=new THREE.Mesh(new THREE.CircleGeometry(110,56),mat(0x63c74d,.9));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 [[-95,-40,34],[95,-30,40],[-80,55,30],[85,60,36],[0,-115,44]].forEach(function(h){
  var hill=sph(h[2],0x5da85d,h[0],-h[2]*.72,h[1]);hill.castShadow=false});
 function street(w,l,x,z,rot){var s=new THREE.Mesh(new THREE.PlaneGeometry(w,l),mat(0xecd9a8,1));
  s.rotation.x=-Math.PI/2;s.rotation.z=rot||0;s.position.set(x,.02,z);s.receiveShadow=true;scene.add(s)}
 street(7,88,0,0);street(88,7,0,0);
+/* השכונה שמעבר לפסים: כביש טבעת, ושני גשרים שמובילים אליה */
+(function(){var rd=new THREE.Mesh(new THREE.RingGeometry(59.5,63,96),mat(0xecd9a8,1));rd.rotation.x=-Math.PI/2;rd.position.y=.02;rd.receiveShadow=true;scene.add(rd)})();
+street(5,7,58.5,0,Math.PI/2);street(5,7,-58.5,0,Math.PI/2);
+function bridgeY(x){var t=Math.max(0,(Math.abs(Math.abs(x)-45)/12-.15)/.85);t=Math.min(1,t);return 6.2*(1-(.5*t+.5*t*t*(3-2*t)))}
+[45,-45].forEach(function(bx){var g=new THREE.Group();g.userData.what='bridge';g.position.set(bx,0,0);scene.add(g);
+ for(var i=0;i<24;i++){var x=-11.5+i,y=bridgeY(45+x),b=box(1.15,.3,4.2,i%2?0xd99a5e:0xc98a55,x,y-.15,0,g);b.rotation.z=Math.atan2(bridgeY(45.4+x)-bridgeY(44.6+x),.8);
+  if(i%3===0)[-2,2].forEach(function(z){box(.26,1.3,.26,0xffffff,x,y+.5,z,g)})}});
 var plaza=new THREE.Mesh(new THREE.CircleGeometry(11,40),mat(0xf2e6c8,1));
 plaza.rotation.x=-Math.PI/2;plaza.position.y=.04;plaza.receiveShadow=true;scene.add(plaza);
 var plazaRing=new THREE.Mesh(new THREE.RingGeometry(10.4,11,40),mat(0xd9a400,1));
@@ -845,6 +852,7 @@ for(var ci=0;ci<7;ci++){var cg=new THREE.Group();
 function lamp(x,z){var g=new THREE.Group();g.position.set(x,0,z);g.userData.what='lamp';scene.add(g);cyl(.09,.12,3.4,0x17324a,0,1.7,0,g);
  var bulb=sph(.34,0xffe98a,0,3.6,0,g);bulb.material=new THREE.MeshStandardMaterial({color:0xffe98a,emissive:0xffc93c,emissiveIntensity:.85});bulb.castShadow=false}
 [[-6,-6],[6,-6],[-6,6],[6,6],[-6,22],[6,22],[-22,6],[22,6]].forEach(function(p){lamp(p[0],p[1])});
+for(var li=0;li<10;li++)lamp(Math.cos(li*.628+.314)*64,Math.sin(li*.628+.314)*64);
 (function mikdash(){var g=new THREE.Group();g.userData.what='mikdash';g.position.set(0,0,-19);scene.add(g);
  box(20,1.1,13,0xe8dcc0,0,.55,0,g);box(17,.9,11,0xf2e6c8,0,1.5,0,g);
  box(12,5.4,8,0xfff8e6,0,4.6,-1,g);
@@ -951,7 +959,7 @@ var BUILDERS={
 function buildHouse(kind,letter,name,x,z,rotY,signY){
  var g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotY||0;scene.add(g);
  BUILDERS[kind](g);houseSign(g,letter,name,signY||7.6);
- collide(x,z,3.6);occluders.push({g:g,x:x,z:z,r:3});houses.push({g:g,kind:kind,x:x,z:z});return g}
+ collide(x,z,3.6);occluders.push({g:g,x:x,z:z,r:3});houses.push({g:g,kind:kind,x:x,z:z,c:colliders[colliders.length-1],o:occluders[occluders.length-1]});return g}
 buildHouse('kipa','כ','בית כיפה',-17,-11,.5);
 buildHouse('chumash','ח','בית חומש',17,-11,-.5);
 buildHouse('sefer','ס','בית ספר תורה',-26,3,1.2,8.6);
@@ -960,6 +968,9 @@ buildHouse('etrog','א','בית אתרוג',-16,17,.7,8.6);
 buildHouse('gavia','ג','בית גביע',16,17,-.7,7.6);
 buildHouse('dvash','ד','בית דבש',-29,-15,.9,8.2);
 buildHouse('raashan','ר','בית רעשן',29,-15,-.9,9);
+/* שאר בתי האותיות: עומדים בצד עד שהילד מקבל אותם במתנה */
+SHOP.forEach(function(s){if({shofar:1,nerot:1,mezuza:1,lulav:1,kupa:1}[s.kind])buildHouse(s.kind,s.letter,'',s.x,s.z,s.rot,s.signY)});
+[['havdala','ה'],['lev','ו'],['zayit','ז'],['talit','ט'],['yayin','י'],['sidur','ס'],['arava','ע'],['pesach','פ'],['shma','ק']].forEach(function(q,i){BUILDERS[q[0]]=function(g){box(5,3.6,4,PASTEL[i*3%PASTEL.length],0,1.8,0,g);box(5.5,.6,4.5,0xffd75e,0,3.9,0,g);doorWin(g,5,4)};buildHouse(q[0],q[1],'',-18+i*4.5,-36,0)});
 var plotMarkers={};
 /* העיר מתחילה ריקה: אין מגרשים מסומנים, הילד מחליט איפה כל בית יעמוד */
 shopPos={x:-10,z:8};
@@ -1175,7 +1186,7 @@ function find(key,label,sayName,pool,pic,upto){
  pic(gate);if(ex.length>1)extra(1);
  /* שלב שבו נלמדה אות של יעד: יוצאים למסע */
  var tr=window.TRIPS&&TRIPS.forStage(gate);if(tr)go('trip',0,21,'🗺️','יוֹצְאִים לַמַּסָּע!',function(){TRIPS.go(tr)});
- if(gate%3===2&&owned.length<SHOP.length)MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
+ if(gate%3===2&&window.BUILD&&BUILD.goods)MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
   short:'🛒',say:'קְנוּ בַּחֲנוּת!',open:openShop});
 }
 
@@ -1193,16 +1204,16 @@ function updateStars(){var total=MISSIONS.length||6,doneN=Math.max(0,Math.min(mi
  $('starBar').textContent='⭐ '+doneN+'/'+total}
 
 function startMission(i){missionIdx=i;var m=MISSIONS[i];
- if(m&&m.key==='shop'&&!SHOP.some(function(x){return owned.indexOf(x.id)<0&&x.price<=coins})){startMission(i+1);return}
+ if(m&&m.key==='shop'&&!(window.BUILD&&BUILD.goods&&BUILD.goods().some(function(x){return x.open&&x.price<=coins}))){startMission(i+1);return}
  updateStars();
  if(!m){marker.visible=false;
   $('missionText').textContent='⭐ '+stageName()+' ⭐';
   $('missionDist').textContent='';
   var nx=gate+1<GATE_CFG.length;if(nx)gatesOpen=Math.max(gatesOpen,gate+2);
   say('🎉 '+stageName()+' 🎉',nx?'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה, וְנִפְתַּח שָׁלָב חָדָשׁ!':'כָּל הַכָּבוֹד! חוֹתֶמֶת חֲדָשָׁה!',8000);
-  var gh=window.BUILD&&BUILD.houseOf?BUILD.houseOf(gate):'';
-  if(nx){var gk=progKey(),nxt=function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())openGate(gate+1)};prog[gk]=0;setTimeout(function(){if(gh&&started&&!MISSIONS[missionIdx]&&!uiBlocked()&&BUILD.ready())BUILD.gift(gh,nxt);else nxt()},6500)}
-  else if(gh&&started&&BUILD.ready())setTimeout(function(){if(!uiBlocked())BUILD.gift(gh,function(){if(window.SIDDUR)SIDDUR.list()})},6500);
+  var gg=gate,gh=window.BUILD&&BUILD.houseOf?BUILD.houseOf(gate):'';
+  if(nx){var gk=progKey(),nxt=function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())openGate(gate+1)};prog[gk]=0;setTimeout(function(){if(gh&&started&&!MISSIONS[missionIdx]&&!uiBlocked()&&BUILD.ready())BUILD.gifts(gg,nxt);else nxt()},6500)}
+  else if(gh&&started&&BUILD.ready())setTimeout(function(){if(!uiBlocked())BUILD.gifts(gg,function(){if(window.SIDDUR)SIDDUR.list()})},6500);
   else if(window.SIDDUR)setTimeout(function(){if(started&&!MISSIONS[missionIdx]&&!uiBlocked())SIDDUR.list()},6500);
   confetti();chime([523,659,784,1046]);return}
  $('missionText').textContent=m.short;$('walkBtn').textContent=m.type==='find'?'🔊':'👣 ▶';
@@ -1341,28 +1352,29 @@ function answerNikud(btn){if(document.querySelector('#nikudOpts .good'))return;v
   if(nikudTries>=2)document.querySelector('#nikudOpts .opt[data-ok="true"]').classList.add('hint');
   playNikud()}}
 
-var shopCat='all';
-
+/* החנות: כל אות שנלמדת מביאה דברים חדשים לעיר — עצים, פרחים, חיות טהורות ודברים לרחוב. בתים לא קונים: הם מתנה על אות */
+var shopCat='all',shopNew={};
 function openShop(ret){shopCat='all';
- openPanel(panelHead('🛒')+
-  '<div class="filters" id="shopFilters">'+
-  [['all','⭐'],['home','🏠'],['yard','🌳'],['street','🏙️'],['mitzvah','🕯️']].map(function(f){
-   return '<button data-c="'+f[0]+'" class="'+(f[0]==='all'?'sel':'')+'" data-act="setShopCat" data-arg="'+f[0]+'">'+f[1]+'</button>'}).join('')+
+ openPanel(panelHead('🛒')+'<div class="filters" id="shopFilters">'+[['all',''],['a','lamb'],['t','fruit'],['f','kalanit'],['s','bench']].map(function(f){
+   return '<button data-c="'+f[0]+'" data-th="'+f[1]+'" class="'+(f[0]==='all'?'sel':'')+'" data-act="setShopCat" data-arg="'+f[0]+'">'+(f[1]?'':'⭐')+'</button>'}).join('')+
   '</div><div class="shop" id="shopGrid"></div><p class="feedback" id="shopFb"></p>',ret);
- renderShop();speak('מָה קוֹנִים הַיּוֹם?');coach('#shopGrid .buy:not([disabled])','shop')}
+ speak('מָה קוֹנִים הַיּוֹם?');shopNew={};
+ BUILD.need(function(){if(!$('shopGrid'))return;BUILD.goods().forEach(function(x){if(x.isNew)shopNew[x.id]=1});BUILD.seen();
+  [].forEach.call($('shopFilters').children,function(b){var c=b.dataset.th&&BUILD.pic(b.dataset.th);if(c)b.appendChild(c)});renderShop();coach('#shopGrid .buy:not([disabled])','shop')})}
 
 function setShopCat(c,btn){shopCat=c;
  [].forEach.call($('shopFilters').children,function(b){b.classList.remove('sel')});
  btn.classList.add('sel');renderShop()}
 
 function houseImg(k){return '<img class="hs" src="assets/bg/h_'+k+'.webp" alt="" draggable="false">'}
-function renderShop(){$('shopGrid').innerHTML=SHOP.filter(function(x){return shopCat==='all'||x.cat===shopCat}).map(function(x){
- var own=owned.indexOf(x.id)>-1,no=coins<x.price;
- return '<div class="item2'+(own?' owned':'')+'"><button class="pc3" data-act="speakShop" data-arg="'+x.id+'" aria-label="'+x.name+'">'+houseImg(x.kind)+'<b>'+x.letter+'</b></button>'+
-  (own?'<button class="buy" disabled>✓</button>':'<button class="buy" '+(no?'disabled':'')+' data-act="buy" data-arg="'+x.id+'">🪙 '+x.price+'</button>')+'</div>'}).join('')}
+function renderShop(){var G=$('shopGrid'),L=BUILD.goods().filter(function(x){return shopCat==='all'||x.cat===shopCat});G.innerHTML='';
+ function k(x){return(shopNew[x.id]?0:x.open?1:2)*100+x.st}
+ L.sort(function(a,b){return k(a)-k(b)}).forEach(function(x){var d=document.createElement('div'),no=coins<x.price;d.className='item2'+(x.open?'':' lk');
+  d.innerHTML='<button class="pc3" data-act="speakShop" data-arg="'+x.id+'" aria-label="'+x.name+'"><b>'+x.letter+'</b>'+(shopNew[x.id]?'<i>⭐</i>':'')+'</button>'+(x.open?'<button class="buy" '+(no?'disabled':'')+' data-act="buy" data-arg="'+x.id+'">🪙 '+x.price+'</button>':'<button class="buy" disabled>🔒</button>');
+  var c=BUILD.pic(x.id);if(c){c.className='hs';d.firstChild.insertBefore(c,d.firstChild.firstChild)}G.appendChild(d)})}
 var popping=[];
 
-function placeHouse(it,pop){var pm=plotMarkers[it.id];if(pm&&scene){scene.remove(pm.ring);scene.remove(pm.sign);delete plotMarkers[it.id]}
+function placeHouse(it,pop){if(houses.some(function(h){return h.kind===it.kind}))return;var pm=plotMarkers[it.id];if(pm&&scene){scene.remove(pm.ring);scene.remove(pm.sign);delete plotMarkers[it.id]}
  if(!renderer||!scene)return;
  var g=buildHouse(it.kind,it.letter,it.name.replace(/[֑-ׇ]/g,''),it.x,it.z,it.rot,it.signY);
  if(pop){g.scale.set(.01,.01,.01);popping.push({g:g,t:0})}}
@@ -1396,16 +1408,10 @@ function loadState(){try{var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'
   if(it&&owned.indexOf(id)<0){owned.push(id);placeHouse(it)}})}catch(e){try{console.error(e)}catch(_){}}}
 function resumeAt(v){var i=prog[v]||0;return i<MISSIONS.length?i:0}
 
-function buy(id){var it=SHOP.filter(function(s){return s.id===id})[0];
- if(!it||coins<it.price||owned.indexOf(id)>-1)return;
- setCoins(coins-it.price);owned.push(id);
- placeHouse(it,true);
- chime([523,659,784,1046]);confetti();
- speak('מַזָּל טוֹב! '+(pron==='chabad'?it.audio:it.name));
- $('shopFb').textContent='⭐ 🏠';
- renderShop();
- var ms=!!(started&&MISSIONS[missionIdx]&&MISSIONS[missionIdx].key==='shop'),go=function(){if(ms)completeMission('shop',0)};
- setTimeout(function(){if(ms)closePanel();if(started&&window.BUILD&&BUILD.gift&&BUILD.ready())BUILD.gift(it.kind,go);else go()},1600)}
+function buy(id){var x=BUILD.goods().filter(function(s){return s.id===id})[0];if(!x||!x.open||coins<x.price)return;
+ var ms=!!(started&&MISSIONS[missionIdx]&&MISSIONS[missionIdx].key==='shop');
+ setCoins(coins-x.price);chime([523,659,784,1046]);confetti();closePanel();
+ BUILD.bought(id,function(){if(ms&&MISSIONS[missionIdx]&&MISSIONS[missionIdx].key==='shop')completeMission('shop',0)})}
 
 /* ===== תפריט ראשי ===== */
 
@@ -1517,12 +1523,11 @@ function openCollection(){
  var total=MISSIONS.length||6,doneN=Math.max(0,Math.min(missionIdx,total));
  var syl=Object.keys(learnedSyl);
  var letters=collected.concat(syl.filter(function(x){return collected.indexOf(x)<0}));
- var houses=SHOP.filter(function(x){return owned.indexOf(x.id)>-1});
  var trips=window.TRIPS?TRIPS.album():[];
  openPanel(panelHead('🎒')+
   '<div class="statRow"><span class="pill">🪙 '+coins+'</span><span class="pill">⭐ '+doneN+'/'+total+'</span></div>'+
   '<div class="album">'+trips.map(function(t){return '<button class="stk'+(t.done?'':' no')+'" data-act="tripGo" data-arg="'+t.id+'" style="background-image:url(assets/bg/'+t.scene+'-p.webp)"><img src="assets/bg/'+t.host+'.webp" alt=""><b>'+t.letter+'</b></button>'}).join('')+'</div>'+
-  '<div class="album">'+SHOP.map(function(h){var o=owned.indexOf(h.id)>-1;return '<button class="stk h'+(o?'':' no')+'" data-act="'+(o?'speakShop':'shop')+'" data-arg="'+(o?h.id:'menu')+'">'+houseImg(h.kind)+'<b>'+h.letter+'</b></button>'}).join('')+'</div>'+
+  '<div class="album">'+(window.BUILD&&BUILD.album?BUILD.album():[]).map(function(h){return '<button class="stk h'+(h.have?'':' no')+'" data-act="sayHouse" data-arg="'+h.kind+'">'+houseImg(h.kind)+'<b>'+h.letter+'</b></button>'}).join('')+'</div>'+
   (letters.length?'<div class="chips">'+letters.map(function(l){return '<span class="chip">'+l+'</span>'}).join('')+'</div>':''),'menu');
  speak('אֹסֶף!')}
 
@@ -1748,6 +1753,15 @@ function animateIntro(dt){if(intro.film)return;var I=intro,now=performance.now()
  else{a.position.set(tall?1:3,Math.abs(Math.sin(elapsed*6))*.6,55);u.armR.rotation.z=2.6;u.armL.rotation.z=-2.6;u.legL.rotation.x=u.legR.rotation.x=0}
  a.rotation.y=Math.atan2(camera.position.x-a.position.x,camera.position.z-a.position.z)}
 
+var onBridge=false;
+/* הדרך ליעד שמעבר לפסים: אל רגל הגשר, מעליו, ולאורך כביש הטבעת */
+function viaBridge(t){var x=playerPos.x,z=playerPos.z,o=Math.hypot(x,z)>45,to=Math.hypot(t.x,t.z)>45,s;
+ if(onBridge){s=x<0?-1:1;return[s*(to?60:30),0]}
+ if(o===to&&!o)return null;
+ var g=t;if(o!==to){s=(o?x:x+t.x)<0?-1:1;if(Math.abs(z)<1.3&&x*s>(o?55:28)&&x*s<(o?62.5:34))return[s*45,0];g={x:s*(o?60:31),z:0};if(!o)return[g.x,0]}
+ var a=Math.atan2(z,x),d=Math.atan2(g.z,g.x)-a;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;
+ if(Math.abs(d)<.3)return[g.x,g.z];a+=d>0?.22:-.22;return[Math.cos(a)*61.2,Math.sin(a)*61.2]}
+function groundY(x,z){return Math.abs(z)<2.6&&Math.abs(Math.abs(x)-45)<12?bridgeY(x):0}
 var clock=new THREE.Clock(),elapsed=0,distTick=0,restTick=0,frameNo=0;
 function animate(){requestAnimationFrame(animate);
  try{
@@ -1795,10 +1809,11 @@ function animate(){requestAnimationFrame(animate);
   else if(walkTarget){if(walkTarget.orb){walkTarget.x=walkTarget.orb.x;walkTarget.z=walkTarget.orb.z;if(walkTarget.orb.taken)walkTarget.orb=null}
    var dx=walkTarget.x-playerPos.x,dz=walkTarget.z-playerPos.z;
    var d=Math.hypot(dx,dz);
-   if(d<.5)walkTarget=null;else{mx=dx/d;mz=dz/d}}
+   if(d<.5)walkTarget=null;else{var vw=viaBridge(walkTarget);if(vw){dx=vw[0]-playerPos.x;dz=vw[1]-playerPos.z;d=Math.hypot(dx,dz)||1}mx=dx/d;mz=dz/d}}
   moving=!!(mx||mz);
   if(moving&&!uiBlocked()){
    var speed=autoWalk||walkTarget?11.5:8.4;
+   var wasOut=Math.hypot(playerPos.x,playerPos.z)>45;
    playerPos.x+=mx*speed*dt;playerPos.z+=mz*speed*dt;
    var targetAngle=Math.atan2(mx,mz);
    var da=targetAngle-playerAngle;
@@ -1806,7 +1821,13 @@ function animate(){requestAnimationFrame(animate);
    playerAngle+=da*Math.min(1,dt*12);
    walkPhase+=dt*11;
    var rr=Math.hypot(playerPos.x,playerPos.z);
-   if(rr>41.5){playerPos.x*=41.5/rr;playerPos.z*=41.5/rr} /* לא עולים על המסילה */
+   /* לא עולים על המסילה: עוברים רק בגשר */
+   var ba=Math.abs(playerPos.x),bz=Math.abs(playerPos.z);
+   if(onBridge&&(ba<=33||ba>=57||bz>4))onBridge=false;
+   if(onBridge)playerPos.z=Math.max(-1.5,Math.min(1.5,playerPos.z));
+   else if(ba>33&&ba<57&&bz<2.5){if((ba<35.2||ba>54.8)&&bz<2.3)onBridge=true;
+    else{playerPos.z=(playerPos.z<0?-1:1)*2.5;if(walkTarget)playerPos.x+=(playerPos.x<0?-1:1)*(wasOut?1:-1)*speed*dt*1.5}}
+   if(!onBridge){var lim=wasOut?(rr<48.5?48.5:rr>73?73:0):(rr>41.5?41.5:0);if(lim){playerPos.x*=lim/rr;playerPos.z*=lim/rr}}
    colliders.forEach(function(c){var cx=playerPos.x-c.x,cz=playerPos.z-c.z;
     var cd=Math.hypot(cx,cz);
     if(cd<c.r&&cd>.001){playerPos.x=c.x+cx/cd*c.r;playerPos.z=c.z+cz/cd*c.r;
@@ -1815,7 +1836,7 @@ function animate(){requestAnimationFrame(animate);
       else{var sd=(mx*cz-mz*cx)>=0?1:-1;playerPos.x+=cz/cd*sd*speed*dt*.9;playerPos.z-=cx/cd*sd*speed*dt*.9}}}});
   }
   player.position.copy(playerPos);
-  player.position.y=moving&&!uiBlocked()?Math.abs(Math.sin(walkPhase))*.14:0;
+  var py=onBridge?groundY(playerPos.x,playerPos.z):0;player.position.y=py+(moving&&!uiBlocked()?Math.abs(Math.sin(walkPhase))*.14:0);
   player.rotation.y=playerAngle;
   var swing=moving&&!uiBlocked()?Math.sin(walkPhase)*.75:0;
   var u=player.userData;
@@ -1827,7 +1848,8 @@ function animate(){requestAnimationFrame(animate);
   if(fd>.4){var fs=Math.min(fd,dt*6.4);
    friendPos.x+=fdx/fd*fs;friendPos.z+=fdz/fd*fs;
    friend.rotation.y=Math.atan2(fdx,fdz)}
-  friend.position.set(friendPos.x,fd>.4?Math.abs(Math.sin(elapsed*10))*.12:Math.sin(elapsed*2)*.05,friendPos.z);
+  if(onBridge)friendPos.z=Math.max(-1.4,Math.min(1.4,friendPos.z));
+  friend.position.set(friendPos.x,(onBridge?groundY(friendPos.x,friendPos.z):0)+(fd>.4?Math.abs(Math.sin(elapsed*10))*.12:Math.sin(elapsed*2)*.05),friendPos.z);
   /* אלף תמיד פונה אל הילד, כדי שהאות לא תיראה הפוכה */
   if(friendKind==='alef')friend.rotation.y=Math.atan2(camera.position.x-friend.position.x,camera.position.z-friend.position.z);
   var fu=friend.userData,fswing=fd>.4?Math.sin(elapsed*10)*.7:Math.sin(elapsed*2)*.12;
@@ -1885,9 +1907,11 @@ function animate(){requestAnimationFrame(animate);
    if(Math.abs(ly)<.02&&!moving)findRow.look=0}
   var camDist=innerWidth<640?15.5:13.5;
   var desired=new THREE.Vector3(
-   playerPos.x+Math.sin(camYaw)*camDist,8.6,playerPos.z+Math.cos(camYaw)*camDist);
+   playerPos.x+Math.sin(camYaw)*camDist,8.6+py,playerPos.z+Math.cos(camYaw)*camDist);
   camera.position.lerp(desired,Math.min(1,dt*5));
-  camera.lookAt(playerPos.x,2.2,playerPos.z);
+  camera.lookAt(playerPos.x,2.2+py,playerPos.z);
+  /* הצל הולך עם הילד גם לשכונה */
+  var fr=Math.hypot(playerPos.x,playerPos.z)>40?1:0,qx=fr*Math.round(playerPos.x*.7/8)*8,qz=fr*Math.round(playerPos.z*.7/8)*8;if(sun.target.position.x!==qx||sun.target.position.z!==qz){sun.target.position.set(qx,0,qz);sun.position.set(38+qx,52,26+qz);sun.target.updateMatrixWorld()}
   /* עץ או בית שעומד בין המצלמה לילד — נעלם לרגע */
   occluders.forEach(function(o){var ax=camera.position.x,az=camera.position.z,bx=playerPos.x-ax,bz=playerPos.z-az;
    var k=Math.max(0,Math.min(1,((o.x-ax)*bx+(o.z-az)*bz)/(bx*bx+bz*bz||1)));

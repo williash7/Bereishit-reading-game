@@ -541,7 +541,7 @@ def _house(n):
     def f(c,i):
         src=open('/home/claude/bl/models.py').read().split("\n",1)[1];ns=dict(globals());exec(src[:src.index("ALL={k[2:]")],ns);ns['m_'+n](E(rot=(0,0,math.radians(16))))
     return f
-for n in('suka','shofar','nerot','tzitzit','chala','mezuza','garden','gavia','kipa','chumash','sefer','tefilin','etrog','dvash','raashan','kupa','lulav'):JOBS['h_'+n]=(_house(n),'sp',('',0))
+for n in('suka','shofar','nerot','tzitzit','chala','mezuza','garden','gavia','kipa','chumash','sefer','tefilin','etrog','dvash','raashan','kupa','lulav','havdala','lev','zayit','talit','yayin','sidur','arava','pesach','shma'):JOBS['h_'+n]=(_house(n),'sp',('',0))
 if __name__=='__main__':
     want=sys.argv[1:] or list(JOBS)
     if want[0]=='bg':want=[k for k in JOBS if JOBS[k][1]=='bg']

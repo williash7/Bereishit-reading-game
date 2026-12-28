@@ -85,7 +85,7 @@ function grow(label,quiet){var i=baseIdx(label);if(i<0||grown[i])return;grown[i]
 (function(){for(var i=0;i<32*7;i++)gPet.setColorAt(i,new THREE.Color(0xffffff))})();
 window.onLearn=function(l){grow(l)};collected.concat(Object.keys(learnedSyl)).forEach(function(l){grow(l,true)});
 /* --- ילדים ברחוב --- */
-var PATHS=[[[3,14],[3,31.5],[-3,31.5],[-3,14]],[[14,-1.3],[37,-1.3],[37,-3.2],[14,-3.2]],[[-14,-1.3],[-37,-1.3],[-37,-3.2],[-14,-3.2]],[[9,9.5],[-6,10],[-9.5,2],[9.5,1]]];
+var PATHS=[[[3,14],[3,31.5],[-3,31.5],[-3,14]],[[14,-1.3],[30,-1.3],[30,-3.2],[14,-3.2]],[[-14,-1.3],[-30,-1.3],[-30,-3.2],[-14,-3.2]],[[9,9.5],[-6,10],[-9.5,2],[9.5,1]]];
 var kids=PATHS.map(function(p,i){var kind=i%2?'girl':'boy',g=makeChild(kind,[0xff9d5c,0x9b6fe0,0x35b37e,0xe2578c][i],[0x2b3a67,0,0x5a3a1e,0][i]);g.scale.setScalar(.86);
  var b=makePicS('❓');b.position.y=4.7;b.scale.set(1.7,1.7,1);g.add(b);
  return{g:g,kind:kind,shirt:[0xff9d5c,0x9b6fe0,0x35b37e,0xe2578c][i],p:p,k:0,x:p[0][0],z:p[0][1],b:b,wait:0,rest:0,joy:0,i:i,done:function(){this.rest=45;this.joy=2.2;this.b.visible=false}}});
@@ -94,8 +94,9 @@ function makePicS(e){return makePic(e)}
 /* --- שמות הבתים --- */
 var NAME={kipa:['כִּפָּה','כִּפּוֹ'],chumash:['חֻמָּשׁ','חֻמַּשׁ'],sefer:['סֵפֶר תּוֹרָה','סֵייפֶר תּוֹירוֹ'],tefilin:['תְּפִלִּין','תְּפִלִּין'],etrog:['אֶתְרוֹג','אֶסְרוֹיג'],gavia:['גָּבִיעַ','גּוֹבִיעַ'],dvash:['דְּבַשׁ','דְּבַשׁ'],raashan:['רַעֲשָׁן','רַעֲשׁוֹן']};
 SHOP.forEach(function(s){if(s.kind!=='gavia')NAME[s.kind]=[s.name,s.audio]});
+NAME.kupa=['צְדָקָה','צְדוֹקוֹ'];NAME.havdala=['הַבְדָּלָה','הַבְדּוֹלוֹ'];NAME.lev=['לֵב. וְאָהַבְתָּ','לֵייב. וְאוֹהַבְתּוֹ'];NAME.zayit=['זֵיתִים','זֵייסִים'];NAME.talit=['טַלִּית','טַלִּיס'];NAME.yayin=['יַיִן לְקִדּוּשׁ','יַיִן לְקִדּוּשׁ'];NAME.sidur=['סִדּוּר','סִדּוּר'];NAME.arava=['עֲרָבוֹת','עֲרוֹבוֹיס'];NAME.pesach=['פֶּסַח','פֶּסַח'];NAME.shma=['קְרִיאַת שְׁמַע','קְרִיאַס שְׁמַע'];
 NAME.mikdash=['בֵּית הַכְּנֶסֶת','בֵּייס הַכְּנֶסֶס'];
-var HOLY={sefer:1,tefilin:1,chumash:1,mezuza:1,mikdash:1},FX={dvash:'🍯',etrog:'🍋',chala:'🍞',nerot:'✨',garden:'🍋',suka:'🌿',gavia:'🍇',kipa:'⭐',raashan:'🎵',shofar:'🎵',tzitzit:'⭐'};
+var HOLY={sidur:1,shma:1,talit:1,sefer:1,tefilin:1,chumash:1,mezuza:1,mikdash:1},FX={dvash:'🍯',etrog:'🍋',chala:'🍞',nerot:'✨',garden:'🍋',suka:'🌿',gavia:'🍇',kipa:'⭐',raashan:'🎵',shofar:'🎵',tzitzit:'⭐'};
 var react=[],parts=[],pool=[];
 function burst(x,y,z,e,n){for(var i=0;i<n;i++){var s=pool.pop();if(!s){if(parts.length>40)return;s=makeBare(e)}else s.material=bare(e);
   s.position.set(x,y,z);s.scale.setScalar(1.2);scene.add(s);var a=i/n*6.283+Math.random();parts.push({s:s,vx:Math.cos(a)*(1.5+Math.random()*2),vy:5+Math.random()*3,vz:Math.sin(a)*(1.5+Math.random()*2),t:0})}}
@@ -118,6 +119,7 @@ window.worldTap=function(rc){var best=null;function add(o,fn){if(!o||!o.visible)
  garden.forEach(function(o){add(o.l,function(){var l=LETTERS[o.i];o.w=1.2;chime([660,880]);say('<span class="serif">'+l[0]+'</span>',letterSay(l),2600)})});
  sheep.forEach(function(s){add(s.g,function(){s.hop=1;tone(420,0,.12,'triangle',.08,380);tone(390,.12,.5,'triangle',.08,360)})});
  birds.forEach(function(b){add(b.g,function(){b.up=3;tone(1500,0,.1,'sine',.06,2000);tone(1700,.16,.12,'sine',.06,2200)})});
+ if(window.BUILD&&BUILD.taps)BUILD.taps(add);
  add(pond,function(){if(started)GAMES.fish()});add(orchard,function(){if(started)GAMES.fruit()});
  add(fountain,function(){gush=1;for(var i=0;i<8;i++)tone(700+rnd(i)*700,i*.08,.09,'sine',.05,1200)});
  add(train,function(){tone(740,0,.28,'triangle',.09);tone(740,.36,.6,'triangle',.09);puffs=1;say('🚂','רַכֶּבֶת הָאוֹתִיּוֹת!',2600)});

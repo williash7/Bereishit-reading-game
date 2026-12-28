@@ -21,7 +21,7 @@ function apply(){
  Object.keys(BUILDERS).forEach(function(k){if(G[k])BUILDERS[k]=function(g){g.add(mesh(k))}});
  houses.forEach(function(h){if(!G[h.kind])return;strip(h.g);h.g.add(mesh(h.kind))});
  scene.children.slice().forEach(function(g){if(!g.isGroup)return;var t=g.userData.what;if(!t)return;
-  if(t==='mikdash'||t==='stall'||t==='station'||t==='lamp'){strip(g);g.add(mesh(t));if(t==='stall')g.children.slice().forEach(function(c){if(c.isSprite){g.remove(c);var p=makePic('🛒');p.position.set(0,6,0);g.add(p)}})}
+  if(t==='mikdash'||t==='stall'||t==='station'||t==='lamp'||t==='bridge'){strip(g);g.add(mesh(t));if(t==='stall')g.children.slice().forEach(function(c){if(c.isSprite){g.remove(c);var p=makePic('🛒');p.position.set(0,6,0);g.add(p)}})}
   else if(t==='tree'){var s=g.userData.s;strip(g);var m=mesh(g.userData.i%3===1?'pine':'tree',s*.92);m.rotation.y=g.userData.i*1.7;g.add(m)}
   else if(t==='fountain'){strip(g,function(c){return c.material.roughness<.1});g.add(mesh('fountain'))}
   else if(t==='orchard'){strip(g);[[-2.2,-1.6],[2.2,-1.6],[0,1.8]].forEach(function(p,i){var m=mesh('fruit',1.05);m.position.set(p[0],0,p[1]);m.rotation.y=i*2;g.add(m)})}});

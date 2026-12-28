@@ -269,6 +269,114 @@ def m_sheep(p):
     for x in(-.33,.33):
         for y in(-.45,.5):cone(.11,.12,.62,'F6DCC2',(x,y,.34),p,seg=12);ball(.13,'5A4A42',(x,y-.02,.08),p,(1,1.1,.7),seg=10)
     ball(.2,WH,(0,.95,1.2),p,seg=10)
+# --- בתי האותיות: ה ו ז ט י ס ע פ ק ---
+def flat(o,**k):
+    for a,b in k.items():setattr(o,a,b)
+    return o
+def bunch(p,x,y,z,s=1,c=('8E5BE0','A97BF0','7A48CC')):
+    for k,(n,q) in enumerate(((4,0),(4,.36),(3,.72),(2,1.05),(1,1.35))):
+        for i in range(n):a=i*6.283/n+k*.6;r_=.3*(n>1)*(1.25-.18*k);ball(.27*s,c[(i+k)%3],(x+math.cos(a)*r_*s,y+math.sin(a)*r_*s,z-q*.8*s),p,seg=10)
+    for q in(-1,1):ball(.42*s,GR,(x+q*.35*s,y,z+.3*s),p,(1.2,.7,.3),seg=10)
+    tube([(x,y,z+.1*s),(x,y,z+.7*s)],.07*s,WD,p)
+def m_havdala(p):
+    base(p,3.8);box(5,3.8,3,'D9C8FA',(0,0,1.7),p,bev=.38);box(5.4,4.2,.42,'9B7BEF',(0,0,3.3),p,bev=.16)
+    for k,c in enumerate((WH,'6FA8FF','FFD75E')):tube([(math.cos(k*2.094+i*.62)*.3,math.sin(k*2.094+i*.62)*.3,3.5+i*.27) for i in range(14)],.27,c,p)
+    cone(.95,.7,.35,YL,(0,0,3.62),p,seg=24);ball(.5,'FFB02E',(0,0,7.65),p,(1,1,1.7),seg=16);ball(.27,'FFF6C2',(0,-.34,7.45),p,(1,.6,1.6),seg=12)
+    e=E((-1.75,-.3,3.5),p=p);S_='D5E0EC';cone(.55,.4,.2,S_,(0,0,.1),e,seg=18);cone(.14,.14,.6,S_,(0,0,.45),e,seg=10);box(.85,.85,.8,S_,(0,0,1.1),e,bev=.1);box(.45,.9,.4,NV,(0,0,1.1),e,bev=.08);cone(.62,.04,.8,YL,(0,0,1.9),e,seg=4);ball(.1,YL,(0,0,2.35),e,seg=8)
+    [flat(cone(.03,.03,.3,YL,(x,y,1.6),e,seg=6)) for x in(-.38,.38) for y in(-.38,.38)]
+    e=E((1.75,-.3,3.5),p=p);lathe(e,[(0,0),(.5,0),(.5,.1),(.14,.25),(.12,.7),(.45,.95),(.6,1.6),(.52,1.62),(0,1.5)],S_,22);cone(.52,.52,.05,'8E2A4E',(0,0,1.56),e,seg=20)
+    door(p,0,-1.92,c='7D5BD0');win(p,-1.7,-1.92,1.9);win(p,1.7,-1.92,1.9)
+def heart(s,n=60):
+    from shapely.geometry import Polygon
+    q=[(s*math.sin(i*6.2832/n)**3,s*(13*math.cos(i*6.2832/n)-5*math.cos(i*12.5664/n)-2*math.cos(i*18.85/n)-math.cos(i*25.133/n))/16) for i in range(n)]
+    g=Polygon(q).buffer(-.16*s).buffer(.3*s).buffer(-.14*s).simplify(.012*s);return list(g.exterior.coords)[:-1]
+def m_lev(p):
+    base(p,3.6,'F6C9D6');poly(heart(3.05),1.0,'FF5D7D',p,bev=.45).location=(0,0,3.75);poly(heart(2.5),.12,'FF8FA6',p,bev=.1).location=(0,-1.42,3.85)
+    box(4.4,2.6,1.1,'FF5D7D',(0,0,.75),p,bev=.4)
+    text('וְאָהַבְתָּ',1.25,WH,(0,-1.62,4.75),p,depth=.05,bevel=0);door(p,0,-1.5,2.4,c='B83A5A',w=1.15)
+    for x,y,z,s in((-3,.2,6.2,.42),(3.05,-.2,6.7,.34),(2.9,.1,1.9,.3)):poly(heart(s),.08,['FF9DB5',YL,'FF9DB5'][int(s*10)%3],p,bev=.08).location=(x,y,z)
+def m_zayit(p):
+    base(p,3.7,'C9D7A0');lathe(p,[(0,.2),(1.5,.2),(2.1,.7),(2.55,1.8),(2.6,3),(2.2,4.1),(1.3,4.8),(1.05,5.2),(1.1,5.7),(1.4,5.95),(1.3,6.1),(.95,6),(0,5.9)],'D98F55')
+    ring(p,2.62,2.95,.12,'F0C08A');ring(p,2.3,3.95,.1,'F0C08A');cone(.92,.92,.08,'B9C23A',(0,0,5.98),p,seg=26)
+    for q in(-1,1):tube([(q*1.15,0,5.3),(q*2.1,0,5.5),(q*2.5,0,4.6),(q*2.2,0,3.9)],.2,'C67B42',p)
+    tube([(.9,-.7,6.05),(1.35,-1.05,5.8),(1.6,-1.35,4.9),(1.7,-1.55,4.2)],.17,'D5C93C',p);flat(ball(.26,'D5C93C',(1.72,-1.6,3.85),p,(1,1,1.4),seg=12))
+    e=E((-2.75,-1.7,0),p=p);cone(1.15,1.2,.5,'CFC8BC',(0,0,.35),e,seg=26);cone(.95,.95,.06,'8E9A3A',(0,0,.62),e,seg=22);o=cone(.62,.62,.34,'E2DCD0',(.35,0,1.2),e,seg=22);o.rotation_euler.y=math.pi/2;tube([(-.5,0,1.2),(1.35,0,1.2)],.08,WD,e)
+    for i in range(6):a=i*1.05;ball(.15,['5E7A2C','3E5426'][i%2],(math.cos(a)*.65-.1,math.sin(a)*.65,.72),e,seg=8)
+    for q,x in((-1,-1.3),(1,1.0)):
+        tube([(x,-2.35,3.3),(x+q*.6,-2.45,3.75),(x+q*1.1,-2.2,3.6)],.06,WD,p)
+        for i in range(5):o=ball(.3,['8FB06A','A9C585'][i%2],(x+q*i*.27,-2.5+.04*i,3.3+.12*i+.2*(i%2)),p,(1.5,.4,.45),seg=8);o.rotation_euler.y=-q*.6
+        for i in range(2):ball(.2,'4C6428',(x+q*(.2+i*.45),-2.62,3.2+.16*i),p,(1,1,1.2),seg=10)
+    door(p,0,-2.38,2.4,w=1.1)
+def cylY(r,l,c,loc,p,seg=36,**k):o=cone(r,r,l,c,loc,p,seg=seg,**k);o.rotation_euler.x=math.pi/2;return o
+def m_talit(p):
+    base(p,3.9);box(5,3.9,2.4,'FFFDF6',(0,0,1.4),p,bev=.2);cylY(2.62,3.9,'FFFDF6',(0,0,2.5),p,seg=44)
+    for y in(-1.6,-1.25,-.9,.9,1.25,1.6):w=.2 if abs(y)!=1.25 else .26;cylY(2.68,w,'2E3345',(0,y,2.5),p,seg=44);[box(.12,w,2.2,'2E3345',(q*2.52,y,1.5),p,bev=.02) for q in(-1,1)]
+    cylY(2.8,1.1,WH,(0,0,2.52),p,seg=44);cylY(2.86,.7,'E3CE8A',(0,0,2.54),p,seg=44)
+    for x in(-1,1):
+        for y in(-1,1):
+            X,Y=x*2.72,y*1.75;ball(.16,'EAF1FA',(X,Y,1.55),p,seg=10);[cone(.12,.12,.13,'F6F9FD',(X,Y,1.4-k*.15),p,seg=8) for k in range(4)]
+            for k in range(4):tube([(X,Y,.85),(X+(k-1.5)*.12,Y,.5),(X+(k-1.5)*.2,Y+.05,.2)],.045,'FFFFFF',p)
+    door(p,0,-1.97,c=NV);win(p,-1.55,-1.97,2,.85);win(p,1.55,-1.97,2,.85)
+def m_yayin(p):
+    base(p,3.8,'E3C9A0');cylY(2.35,3.9,'B9743C',(0,.1,2.75),p,seg=40);cylY(2.48,1.8,'C4803F',(0,.1,2.75),p,seg=40)
+    for y in(-1.55,-.8,1,1.75):cylY(2.54 if abs(y)<1.2 else 2.44,.2,'5B6478',(0,y,2.75),p,seg=40)
+    cylY(2.1,.1,'D9A062',(0,-1.86,2.75),p,seg=36)
+    for x in(-2,2):box(.9,3.6,1,WD,(x,.1,.6),p,bev=.16)
+    for x in(-1.35,-.9,.9,1.35):box(.05,.06,3,'A9693A',(x,-1.93,2.9),p,bev=0)
+    bunch(p,-.95,-.3,6.3,1.15);bunch(p,.95,-.1,6.4,1.15,('6E3FB8','8E5BE0','5A2F9E'));[ball(.55,[GR,'4AA545'][i%2],(-1.8+i*.72,.2,5.3+.3*math.sin(i*.7)),p,(1.2,1,.5),seg=10) for i in range(6)]
+    e=E((2.75,-1.5,.1),p=p);lathe(e,[(0,0),(.55,0),(.62,.15),(.62,1.5),(.5,1.85),(.22,2.15),(.2,2.75),(.26,2.8),(.26,2.95),(0,2.95)],'2F6B46',20);cone(.64,.64,.8,'FFF4DF',(0,0,.85),e,seg=20);bunch(e,0,-.62,1.12,.3);cone(.24,.24,.3,'8E2A4E',(0,0,2.95),e,seg=12)
+    door(p,0,-1.92,2.4,w=1.15)
+def m_sidur(p):
+    base(p,3.6);box(4.5,2.5,.4,'7A2E4A',(0,0,.42),p,bev=.1);box(4.3,2.0,5.9,'FFF8E6',(.1,.0,3.5),p,bev=.12)
+    for y in(-1.12,1.12):box(4.8,.34,6.5,'A8385F',(0,y,3.5),p,bev=.14)
+    box(.5,2.5,6.5,'A8385F',(-2.3,0,3.5),p,bev=.2)
+    for i in range(7):box(.06,1.9,5.8,'E5D9BC',(2.24,-.02,3.5),p,bev=0) if i==0 else box(.04,.05,5.7,'D9CBA8',(2.29,-.8+i*.24,3.5),p,bev=0)
+    for z in(1.0,2.3,4.7,6):box(.62,2.6,.16,YL,(-2.32,0,z),p,bev=.05)
+    for x,z,w,h in((0,6.35,4,.12),(0,3.35,4,.12),(-1.95,4.85,.12,3),(1.95,4.85,.12,3)):box(w,.1,h,YL,(x,-1.3,z),p,bev=.03)
+    text('סִדּוּר',1.6,YL,(0,-1.33,4.9),p,depth=.05,bevel=0);tube([(.9,.2,6.5),(1,-.3,6.9),(1.05,-1.35,6.6),(1.1,-1.45,5.9)],.09,'5CBB4C',p)
+    door(p,0,-1.32,2.35,w=1.1)
+def m_arava(p):
+    base(p,3.9,'A7D98A');tube([(0,.3,0),(.15,.3,1.6),(-.05,.2,3.2),(0,.2,4.4)],1.25,'9A6A40',p);[ball(.8,'8A5C36',(math.cos(a)*1.25,.3+math.sin(a)*1.15,.3),p,(1.3,1,.6),seg=12) for a in(0,1.1,2,3.14,4,5.4)]
+    for a in(.2,1.4,2.6,3.8,5):tube([(0,.2,3.6),(math.cos(a)*1,.2+math.sin(a)*1,4.9),(math.cos(a)*1.7,.2+math.sin(a)*1.7,5.3)],.28,'9A6A40',p)
+    for a in((0,.2,5.9,1.9),(1.5,.1,5.4,1.3),(-1.5,.1,5.4,1.3),(0,-1.2,5.4,1.2),(0,1.5,5.4,1.3)):ball(a[3],['7CC45A','8FD06C'][int(a[3]*10)%2],a[:3],p,(1,1,.72),seg=18)
+    R2=random.Random(8)
+    for i in range(30):
+        a=i*6.283/30;r_=2.65+.35*(i%2);x,y=math.cos(a)*r_,.1+math.sin(a)*r_*.95;b=2.9 if abs(math.cos(a))<.42 and y<0 else 1.0+R2.random()*1.1
+        tube([(x*.72,y*.72,5.6),(x*1.0,y,5.2),(x*1.08,y*1.06,(5.2+b)/2),(x*1.05,y*1.05,b)],.055,'5DA845',p)
+        for j in range(int((5-b)/.42)):o=ball(.26,['7CC45A','A2DB7C','63B24A'][(i+j)%3],(x*1.07+(.13 if j%2 else -.13),y*1.06,4.9-j*.42),p,(.34,.3,1.05),seg=6)
+    door(p,0,-1.05,2.4,w=1.1);tube([(-3.4,-2.6,.16),(-1.8,-3.1,.16),(1.6,-3.2,.16),(3.4,-2.6,.16)],.34,'5CC9EE',p)
+def matza(p,r_,z,x=0,y=0,rx=0):
+    e=E((x,y,z),p=p);e.rotation_euler.x=rx;cone(r_,r_,.26,'F0D49A',(0,0,0),e,seg=34)
+    R2=random.Random(int(r_*100+z*10))
+    for i in range(26):a=R2.random()*6.28;q=math.sqrt(R2.random())*r_*.92;ball(.16+.14*R2.random(),['C98B45','DDAE66','B87636'][i%3],(math.cos(a)*q,math.sin(a)*q,.12),e,(1,1,.22),seg=8)
+    for i in range(16):a=i*.3927;ball(.16,'E3BE7A',(math.cos(a)*r_,math.sin(a)*r_,0),e,(1,1,.9),seg=8)
+def m_pesach(p):
+    base(p,3.7);cone(2.6,2.5,2.9,'FFF4DF',(0,0,1.6),p,seg=38);ring(p,2.62,2.75,.14,'4FA9F0')
+    for z,r_ in((3.25,3.1),(3.75,2.95),(4.25,2.8)):matza(p,r_,z)
+    matza(p,1.75,6.0,0,.3,math.radians(78));box(2.6,.9,.4,WL,(0,.2,4.5),p,bev=.12)
+    e=E((-2,-.6,4.4),p=p);lathe(e,[(0,0),(.45,0),(.45,.1),(.13,.22),(.12,.6),(.42,.8),(.56,1.4),(.48,1.42),(0,1.3)],'D5E0EC',20);cone(.48,.48,.05,'8E2A4E',(0,0,1.36),e,seg=18)
+    door(p,0,-2.52);win(p,-1.6,-2.02,1.75,.9,rz=-.62);win(p,1.6,-2.02,1.75,.9,rz=.62)
+def m_shma(p):
+    base(p,3.7);box(4.9,3.8,3.1,'5470C4',(0,0,1.75),p,bev=.4);poly([(-2.9,0),(2.9,0),(.9,2.5),(-.9,2.5)],1.95,NV,p,bev=.2).location=(0,0,3.35);box(6.2,4.5,.3,YL,(0,0,3.3),p,bev=.12)
+    for x,z,q in((-1.9,4.0,1),(1.95,4.05,1),(-1.2,5.3,.8),(1.25,5.25,.8),(0,5.6,1)):
+        t=.3*q;poly([(t*math.sin(i*math.pi/5)*(1 if i%2==0 else .5),t*math.cos(i*math.pi/5)*(1 if i%2==0 else .5)) for i in range(10)],.03,'FFE07A',p,bev=.03).location=(x,-2.2,z)
+    ball(1.05,'FFE9A0',(1.5,.3,6.9),p,seg=26);[ball(r_,'F3D27A',(1.5+x,.3-.96*math.sqrt(max(0,1-x*x-z*z)),6.9+z),p,(1,.3,1),seg=10) for x,z,r_ in((-.35,.3,.2),(.3,-.2,.26),(.1,.55,.13))]
+    e=E((0,-2.32,4.45),p=p)
+    for q in(-1,1):o=box(1.3,.16,1.25,'FFFBEF',(q*.63,0,0),e,bev=.07);o.rotation_euler.z=-q*.16;o=box(1.42,.12,1.37,'8A5A33',(q*.64,.1,-.02),e,bev=.05);o.rotation_euler.z=-q*.16
+    text('שְׁמַע',1.0,NV,(0,-.34,.05),e,depth=.03,bevel=0)
+    door(p,0,-1.92,2.3,c='39509A');win(p,-1.65,-1.92,1.75,.9);win(p,1.65,-1.92,1.75,.9)
+def bh(x):
+    t=max(0,(abs(x)/12-.15)/.85);t=min(1,t);return 6.2*(1-(.5*t+.5*t*t*(3-2*t)))
+def m_bridge(p): # לאורך X, מרכז מעל הפסים, קשת פתוחה לרכבת
+    n=30
+    for i in range(n):
+        x=-12+24*(i+.5)/n;z=bh(x);a=math.atan2(bh(x+.4)-bh(x-.4),.8);o=box(.86/math.cos(a),4.2,.3,['D99A5E','C98A55'][i%2],(x,0,z-.14),p,bev=.05);o.rotation_euler.y=-a
+    for q in(-1,1):
+        tube([(-12+i*1.0,q*2.05,bh(-12+i*1.0)+1.15) for i in range(25)],.15,RD,p);tube([(-12+i*1.0,q*2.05,bh(-12+i*1.0)+.6) for i in range(25)],.08,WH,p)
+        for i in range(13):x=-12+i*2;box(.26,.26,1.4,WH,(x,q*2.05,bh(x)+.5),p,bev=.07);ball(.2,YL,(x,q*2.05,bh(x)+1.32),p,seg=8)
+        for s in(-1,1):
+            for x in(3.4,6.2):box(1.0,.9,bh(x)-.1,'E2DCD0',(s*x,q*1.5,bh(x)/2-.1),p,bev=.12);box(1.25,1.1,.4,'CFC8BC',(s*x,q*1.5,.2),p,bev=.1)
+            box(.8,.8,2,'F1E6CE',(s*12.1,q*2.05,1),p,bev=.14);ball(.42,YL,(s*12.1,q*2.05,2.25),p,seg=12)
 LIMB={'boyleg','girlleg'}|{'boyarm'+k for k in BC}|{'girlarm'+k for k in GC}
 ALL={k[2:]:v for k,v in list(globals().items()) if k.startswith('m_')}
 def bake(name):
@@ -282,7 +390,7 @@ def bake(name):
         ev=o.evaluated_get(dg);me=ev.to_mesh();col=[tuple(m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value[:3]) for m in o.data.materials][0]
         bm=bmesh.new();bm.from_mesh(me);bm.transform(ev.matrix_world);bmesh.ops.triangulate(bm,faces=bm.faces)
         for _ in range(3):
-            L=1.25 if name!='mikdash' else 2.6;es=[e for e in bm.edges if e.calc_length()>L]
+            L=1.25 if name not in('mikdash','bridge') else 2.6;es=[e for e in bm.edges if e.calc_length()>L]
             if not es:break
             bmesh.ops.subdivide_edges(bm,edges=es,cuts=1);bmesh.ops.triangulate(bm,faces=bm.faces)
         if ev.matrix_world.determinant()<0:bmesh.ops.reverse_faces(bm,faces=bm.faces)
