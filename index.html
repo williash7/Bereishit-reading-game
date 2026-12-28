@@ -537,8 +537,8 @@ $('restBtn').addEventListener('pointerdown',function(){restHold=setTimeout(funct
  $('ov-rest').classList.remove('on');restShown=false;playStart=Date.now()},1200)});
 ['pointerup','pointerleave'].forEach(function(ev){
  $('restBtn').addEventListener(ev,function(){clearTimeout(restHold)})});
-/* שלום בדיבור רגיל נשאר „שלום”. רק בצורת הקריאה: חיריק מפורש ליו״ד, אחרת הקול מוסיף „יַם”. „בּוֹ” לבדו נקרא נכון יותר עם א׳ */
-var ASHK_PHRASE=[[/ש[\u05c1]?וֹלוֹים/g,'שׁוֹלוֹיִם'],[/(^|[ ,])(בּוֹ)(?=[!., ]|$)/g,'$1בּוֹא']];
+/* שלום בדיבור רגיל נשאר „שלום”. רק בצורת הקריאה: חיריק מפורש ליו״ד, אחרת הקול מוסיף „יַם”. ב׳ דגושה עם חולם נכתבת לקול בלי ו׳, אחרת הוא אומר bvo */
+var ASHK_PHRASE=[[/ש[\u05c1]?וֹלוֹים/g,'שׁוֹלוֹיִם'],[/ב\u05bcו\u05b9(?![א-ת])/g,'ב\u05bc\u05b9א'],[/ב\u05bcו\u05b9/g,'ב\u05bc\u05b9']];
 /* הקול לא נקטע: מה שהמשחק אומר מעצמו מחכה שהמשפט הקודם ייגמר. נגיעה של הילד עונה מיד. */
 var spk=null,spkQ=[],lastTap=0,spkN=0;
 ['pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,function(){lastTap=performance.now()},true)});
