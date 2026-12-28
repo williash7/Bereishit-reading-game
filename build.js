@@ -11,7 +11,11 @@ var HOME=[['bed','מ','מִטָּה',8,1.45,'f'],['table','שׁ','שֻׁלְחָ
 ['basketf','ס','סַל',3,.7,'s'],['stove','כּ','כִּירַיִם',7,1.05,'f'],['fridge','מ','מְקָרֵר',7,1.05,'f'],['kettle','ק','קֻמְקוּם',5,.45,'s'],['cup','גּ','גָּבִיעַ',6,.5,'s'],['plate','צ','צַלַּחַת',3,.45,'s'],['chala','ח','חַלָּה',3,.5,'s'],['candles','נ','נֵרוֹת',5,.6,'s'],
 ['book','ס','סֵפֶר',4,.55,'s'],['scroll','ס','סֵפֶר תּוֹרָה',9,.7,'s'],['phone','ט','טֶלֶפוֹן',6,.45,'s'],['bouquet','ז','זֵר',4,.6,'s'],['rose','ו','וֶרֶד',4,.65,'s'],['garden','פּ','פְּרָחִים',4,.8,'f'],['hadas','ה','הֲדַס',4,.65,'s'],['dove','י','יוֹנָה',5,.42,'s'],['bag','תּ','תִּיק',4,.55,'s'],
 ['raash','ר','רַעֲשָׁן',4,.6,'s'],['kadur','כּ','כַּדּוּר',5,.6,'s'],['doll','בּ','בֻּבָּה',7,.65,'s'],['svivon','ס','סְבִיבוֹן',4,.5,'s'],['kite','ע','עֲפִיפוֹן',6,.6,'s'],['bread','ל','לֶחֶם',2,.5,'s'],['cookies','ע','עוּגִיּוֹת',3,.5,'s'],['cake','ע','עוּגָה',4,.6,'s'],['honey','ד','דְּבַשׁ',5,.5,'s'],
-['sipur','ס','סִפּוּרִים',8,.5,'s'],['sidurb','ס','סִדּוּר',10,.5,'s'],['chumashb','ח','חֻמָּשׁ',12,.5,'s'],['tehilim','תּ','תְּהִלִּים',9,.5,'s']];
+['sipur','ס','סִפּוּרִים',8,.5,'s'],['sidurb','ס','סִדּוּר',10,.5,'s'],['chumashb','ח','חֻמָּשׁ',12,.5,'s'],['tehilim','תּ','תְּהִלִּים',9,.5,'s'],
+/* חגים, כלי נגינה וכלי בית (READ-033) */
+['chnk','ח','חֲנֻכִּיָּה',11,.62,'s'],['megil','מ','מְגִלָּה',10,.6,'s'],['shofarf','שׁ','שׁוֹפָר',12,.62,'s'],['etrogf','א','אֶתְרוֹג',9,.62,'s'],['lulavf','ל','לוּלָב',8,.62,'s'],['misl','מ','מִשְׁלוֹחַ מָנוֹת',6,.6,'s'],
+['guitar','גּ','גִּיטָרָה',16,.62,'s'],['flute','ח','חָלִיל',8,.62,'s'],['drum','תּ','תֹּף',7,.62,'s'],['violin','כּ','כִּנּוֹר',18,.65,'s'],
+['mirror','מ','מַרְאָה',8,.95,'w'],['curtn','ו','וִילוֹן',6,1.15,'w'],['etree','ע','עֵץ אֶתְרוֹגִים',14,1.05,'f'],['gstar','כּ','כּוֹכַב זָהָב',7,.6,'s']];
 /* העיר. סוג: a חיות טהורות, t עצים, f פרחים, s לרחוב. כל פריט נפתח עם האות שלו */
 var CITY=[['deer','א','אַיָּל',6,.85,'','a'],['pine','א','אֹרֶן',3,.9,'','t'],['iris','א','אִירִיס',2,1,'','f'],['rocks','א','אֲבָנִים',1,1,'','s'],
 ['duck','ב','בַּרְוָז',4,.8,'','a'],['cypress','ב','בְּרוֹשׁ',3,1.15,'','t'],['well','ב','בְּאֵר',6,1,'','s'],['pondc','ב','בְּרֵכָה',5,1.1,'','s'],
@@ -90,7 +94,7 @@ function enter(kind){if(shabbatLocked(new Date())||restShown)return;var from=men
   kid=makeChild(friendKind==='alef'?gender:gender,gender==='girl'?0xe2578c:0x2e7fc2,0x2b3a67);scene.remove(kid);inS.add(kid);if(window.MARKET&&MARKET.dressMe)MARKET.dressMe(kid);kid.scale.setScalar(.8);kid.position.set(1.8,0,3.4);kid.rotation.y=Math.PI;walk={x:1.6,z:1.4};
   /* דלת יציאה אמיתית בקיר: נוגעים בה ויוצאים */
   exitD=model('door');if(exitD){exitD.scale.setScalar(1.7);exitD.position.set(RX-.25,0,RZ-1.6);exitD.rotation.y=-Math.PI/2;inS.add(exitD)}
-  tray();fit();chime([523,659,784]);var n=LIVE.name(kind);if(kind!=='home'&&!tapped[kind]){tapped[kind]=1;earn(1);coinsUp()}
+  tray();fit();if(window.DAY)DAY.hit('visit');chime([523,659,784]);var n=LIVE.name(kind);if(kind!=='home'&&!tapped[kind]){tapped[kind]=1;earn(1);coinsUp()}
   speak(kind==='home'?'הַבַּיִת שֶׁלָּכֶם! מָה נָשִׂים בּוֹ?':(n?(pron==='chabad'?n[1]:n[0])+'! ':'')+DO[kind][0])})}
 /* ---------- העיר ---------- */
 var cityG=[],MAXC=LOWEND?100:150;
@@ -143,7 +147,7 @@ function buzz(b){if(b){b.classList.remove('no');void b.offsetWidth;b.classList.a
 function add(id,b){var x=def(id);if(!x)return;if(lk(x)){buzz(b);var L=LETTERS.filter(function(l){return l[0].charAt(0)===x[1].charAt(0)})[0];speak('קֹדֶם נִלְמַד אֶת הָאוֹת '+letterSay(L)+'!');return}
  if(items.length>=(mode==='city'?MAXC:40)){buzz(b);return}
  if(!S.inv[id]&&coins<x[3]){buzz(b);speak('עוֹד קְצָת מַטְבְּעוֹת! בּוֹאוּ נְשַׂחֵק!');return}
- var d={i:id,x:0,z:0,r:0};if(mode==='room'){if(x[5]==='w'){d.z=-RZ+.25;d.y=id==='door'?0:3.4;var xs=[0,-3.4,3.4,-1.7,1.7];for(var i=0;i<5;i++)if(!items.some(function(o){return o.df[5]==='w'&&Math.hypot(o.d.x-xs[i],o.d.z-d.z)<1.7})){d.x=xs[i];break}}
+ var d={i:id,x:0,z:0,r:0};if(mode==='room'){if(x[5]==='w'){d.z=-RZ+.25;d.y=id==='door'?0:id==='mirror'?.9:id==='curtn'?2.2:3.4;var xs=[0,-3.4,3.4,-1.7,1.7];for(var i=0;i<5;i++)if(!items.some(function(o){return o.df[5]==='w'&&Math.hypot(o.d.x-xs[i],o.d.z-d.z)<1.7})){d.x=xs[i];break}}
    else{var best=[[0,1.5],[-3,1.5],[3,1.5],[-3,-1.5],[3,-1.5],[0,3.6],[-3.4,3.6],[3.4,3.6]].filter(function(q){return !items.some(function(o){return o.df[5]!=='w'&&o.df[5]!=='r'&&Math.hypot(o.d.x-q[0],o.d.z-q[1])<1.6})})[0]||[0,1.5];d.x=best[0];d.z=best[1]}}
  else{var f=null;for(var r=0;r<24&&!f;r+=1.5)for(var a=0;a<12;a++){var X=look.x+Math.cos(a*.524)*r,Z=look.z+Math.sin(a*.524)*r;if(okCity(X,Z,0)&&!items.some(function(o){return Math.hypot(o.d.x-X,o.d.z-Z)<(x[6]==='f'&&o.df[6]==='f'?1.4:2.7)})){f=[X,Z];break}}if(!f){buzz(b);return}d.x=f[0];d.z=f[1];d.r=x[6]==='t'?Math.random()*6.28:x[6]==='a'?(Math.random()-.5)*1.6:0;look.x=d.x;look.z=d.z;fit()}
  if(S.inv[id]){if(!--S.inv[id])delete S.inv[id]}else{setCoins(coins-x[3]);coinsUp()}
@@ -170,7 +174,7 @@ box.addEventListener('pointermove',function(e){if(!mode||!pts[e.pointerId])retur
  if(!drag)return;if(!drag.mv){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;drag.mv=1;if(drag.it){select(drag.it);drag.it=sel}}
  if(!drag.it){if(mode==='city'){var s=(cam.position.y*1.18)/innerHeight;look.x=Math.max(-66,Math.min(66,drag.lx-(e.clientX-drag.x)*s));look.z=Math.max(-66,Math.min(66,drag.lz-(e.clientY-drag.y)*s*1.25));fit()}return}
  var it=drag.it,p=floorAt(e);
- if(it.df[5]==='w'){var hs=ray(e).intersectObjects(wallM)[0];if(hs){var w=hs.object.userData.w,hy=it.d.i==='door'?0:Math.max(1.6,Math.min(RH-1.2,hs.point.y));if(w===0){it.d.x=Math.max(-RX+1.3,Math.min(RX-1.3,hs.point.x));it.d.z=-RZ+.25;it.d.r=0}else{it.d.x=(w===1?-1:1)*(RX-.25);it.d.z=Math.max(-RZ+1.3,Math.min(RZ-1.3,hs.point.z));it.d.r=w===1?Math.PI/2:-Math.PI/2}it.d.y=hy;place(it)}return}
+ if(it.df[5]==='w'){var hs=ray(e).intersectObjects(wallM)[0];if(hs){var w=hs.object.userData.w,hy=it.d.i==='door'||it.d.i==='mirror'?(it.d.i==='door'?0:.9):Math.max(1.6,Math.min(RH-1.2,hs.point.y));if(w===0){it.d.x=Math.max(-RX+1.3,Math.min(RX-1.3,hs.point.x));it.d.z=-RZ+.25;it.d.r=0}else{it.d.x=(w===1?-1:1)*(RX-.25);it.d.z=Math.max(-RZ+1.3,Math.min(RZ-1.3,hs.point.z));it.d.r=w===1?Math.PI/2:-Math.PI/2}it.d.y=hy;place(it)}return}
  if(!p)return;var x=p.x+drag.dx,z=p.z+drag.dz;
  if(mode==='room'){var m=it.df[5]==='s'?.5:.9;it.d.x=Math.max(-RX+m,Math.min(RX-m,x));it.d.z=Math.max(-RZ+m,Math.min(RZ-m,z));if(it.df[5]==='s')rest(it);else place(it)}
  else{drag.ok=okCity(x,z,!!it.h,it.h);if(it.h){it.h.g.position.set(x,0,z);drag.nx=x;drag.nz=z}else{it.d.x=x;it.d.z=z;place(it)}ring.material.color.set(drag.ok?0x4be07a:0xff5a4d)}});
@@ -182,6 +186,8 @@ box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
 addEventListener('resize',fit);addEventListener('wheel',function(e){if(mode==='city'){look.d=Math.max(.5,Math.min(1.9,look.d*(e.deltaY>0?1.08:.93)));fit()}},{passive:true});
 /* נוגעים בחפץ: הוא קופץ, אומר את שמו ומשמיע קול */
 var SF={phone:function(){for(var i=0;i<10;i++)sfx(i%2?1100:880,i%2?1100:880,i*.06,.06,.06)},clock:function(){sfx(900,900,0,.05,.09);sfx(700,700,.4,.05,.09);sfx(900,900,.8,.05,.09)},toytrain:function(){toot()},kettle:function(){sfx(900,1500,0,.9,.05)},lampf:function(){},dove:function(){sfx(520,440,0,.25,.07);sfx(520,440,.35,.3,.07)}};
+function tune1(N,g,ty){N.forEach(function(f,i){if(f)sfx(f,f*(ty||1),i*g,g*1.25,.09)})}
+Object.assign(SF,{guitar:function(){tune1([196,247,294,392],.11)},violin:function(){tune1([659,784,880,784,988],.22,1.004)},flute:function(){tune1([880,988,1175,988,880],.18)},drum:function(){[0,.18,.36,.45,.54].forEach(function(t){sfx(150,70,t,.14,.2)})},shofarf:function(){sfx(330,350,0,.9,.12);sfx(350,500,.9,.35,.12)},chnk:function(){tune1([523,659,784],.14)}});
 Object.assign(SF,{cow:function(){sfx(170,125,0,.9,.12)},ox:function(){sfx(130,95,0,1,.13)},goat:function(){for(var i=0;i<5;i++)sfx(430,380,i*.09,.09,.08)},lamb:function(){for(var i=0;i<4;i++)sfx(560,500,i*.1,.1,.07)},sheep:function(){for(var i=0;i<4;i++)sfx(400,350,i*.11,.11,.08)},rooster:function(){sfx(520,700,0,.18,.08);sfx(700,900,.2,.2,.08);sfx(900,560,.42,.6,.09)},hen:function(){for(var i=0;i<4;i++)sfx(620,480,i*.17,.08,.08)},duck:function(){for(var i=0;i<3;i++)sfx(330,250,i*.2,.13,.1)},bird:function(){for(var i=0;i<5;i++)sfx(1500+i%2*400,2000,i*.13,.09,.05)},kupas:function(){sfx(1300,1300,0,.12,.07);sfx(1700,1700,.1,.3,.07)},mill:function(){sfx(200,320,0,.8,.06)}});
 /* החנות */
 function homeDef(id){return HOME.filter(function(x){return x[0]===id})[0]}

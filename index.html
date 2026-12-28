@@ -446,6 +446,7 @@ document.addEventListener('click',function(e){
   else if(a==='parentOpen')openParent();
   else if(a==='continue')continueGame();
   else if(a==='gates')openGates();
+  else if(a==='dayTask')DAY.tell();
   else if(a==='stage')startStage(arg);
   else if(a==='lettersPanel')openLetters(arg);
   else if(a==='tapLetter')tapLetter(parseInt(arg,10));
@@ -1259,6 +1260,7 @@ function startMission(i){missionIdx=i;var m=MISSIONS[i];
 
 function completeMission(key,coinsGain){if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key===key){
   if(coinsGain&&!rewarded[key]){rewarded[key]=true;earn(coinsGain)}
+  if(window.DAY&&/^(L|find|pic)/.test(key))DAY.hit(/^pic/.test(key)?'word':'find');
   confetti();startMission(missionIdx+1)}}
 var nearInteract=null;
 function openPanel(html,ret){autoWalk=false;walkTarget=null;panelReturn=ret||'world';
@@ -1662,7 +1664,7 @@ joyEl.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joyMove(
 function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;joyVec.x=0;joyVec.y=0;knob.style.transform=''}
 joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
 /* קפיצה: רווח במחשב, כפתור בנייד */
-var jumpT=-1;function doJump(){if(playing&&started&&!uiBlocked()&&jumpT<0){jumpT=0;chime([420,630,840])}}
+var jumpT=-1;function doJump(){if(playing&&started&&!uiBlocked()&&jumpT<0){jumpT=0;chime([420,630,840]);if(window.DAY)DAY.hit('jump')}}
 $('jumpBtn').addEventListener('pointerdown',function(e){e.preventDefault();doJump()});
 addEventListener('keydown',function(e){if(e.key===' '&&!e.repeat&&!/INPUT|TEXTAREA|BUTTON|SELECT/.test((document.activeElement||{}).tagName||''))doJump();keys[e.key.toLowerCase()]=true;
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(e.key.toLowerCase())>-1)e.preventDefault()});
@@ -1990,6 +1992,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="market.js"></script>
 <script src="scenery.js"></script>
 <script src="fx.js"></script>
+<script src="hag.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){

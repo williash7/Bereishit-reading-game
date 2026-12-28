@@ -644,10 +644,30 @@ def m_sgift(p):
     for q in(-1,1):tube([(0,.2,5.3),(q*1.5,.2,6.9),(q*2.2,.2,6.0),(q*1.2,.2,5.35),(0,.2,5.3)],.3,YL,p);tube([(0,-.2,5.4),(q*.9,-1.4,5.45),(q*1.3,-2.1,4.9)],.2,YL,p)
     ball(.55,'FFE08A',(0,.1,5.6),p,seg=16);door(p,0,-1.95,2.4,c='FF5D8F')
     for x,z in((-1.65,3.2),(1.65,3.3),(-1.7,1.5),(1.7,1.6)):t=.42;poly([(t*math.sin(i*math.pi/5)*(1 if i%2==0 else .5),t*math.cos(i*math.pi/5)*(1 if i%2==0 else .5)) for i in range(10)],.05,WH,p,bev=.04).location=(x,-1.85,z)
+def m_smusic(p): # תוף ענק
+    base(p,4.1,'F6E3C0');cone(3.0,3.0,4.4,RD,(0,.3,2.6),p,seg=40)
+    for z in(.65,4.65):cone(3.16,3.16,.5,YL,(0,.3,z),p,seg=40)
+    cone(2.95,2.95,.2,'FFFDF0',(0,.3,4.95),p,seg=40)
+    for k in range(14):
+        a=k*math.pi/7;b=a+math.pi/14
+        if k%14 in(10,):continue
+        for a1,a2 in((a,b),(b,a+math.pi/7)):
+            up=a1==a;tube([(3.08*math.cos(a1),.3+3.08*math.sin(a1),.95 if up else 4.35),(3.08*math.cos(a2),.3+3.08*math.sin(a2),4.35 if up else .95)],.07,WH,p)
+    for q in(-1,1):tube([(q*.4,-.2,5.35),(q*3.4,.9,6.5)],.17,WL,p);ball(.42,'FFF4DF',(q*.4,-.25,5.45),p,seg=16)
+    door(p,0,-2.75,2.5,c='4FA9F0');[rwin(p,q*1.75,-2.2,2.7,.46,q*.55,0,YL) for q in(-1,1)];chim(p,-1.6,1.7,5.1,.8,'C9443A',.8);pot(p,-3.3,-1.9,1,'FF7FA6')
+    e=E((3.3,-1.9,.2),p=p);ball(.5,'D98A3A',(0,0,.5),e,(1,.4,1),seg=16);ball(.38,'D98A3A',(0,0,1.05),e,(1,.45,.9),seg=14);box(.14,.12,1.1,'7A4A28',(0,-.05,1.8),e,bev=.03);cone(.14,.14,.05,'4A2A16',(0,-.2,.75),e,seg=12).rotation_euler.x=math.pi/2
+def m_shag(p): # חנוכייה ענקית: בניין לבן וזהב, ועל הגג שמונה נרות בגובה אחד ושמש
+    base(p,4.1,'DDEBFA');box(6.6,3.4,3.0,'FFF8E6',(0,.3,1.8),p,bev=.25);box(7.0,3.8,.5,YL,(0,.3,3.5),p,bev=.15);box(5.2,2.6,.5,'FFF8E6',(0,.3,3.95),p,bev=.14)
+    cone(.26,.26,3.3,YL,(0,.3,5.6),p,seg=16);ball(.42,YL,(0,.3,4.7),p,seg=16)
+    for i in range(1,5):
+        x=.82*i
+        for q in(-1,1):tube([(0,.3,6.35-x*.62),(q*x,.3,6.35)],.15,YL,p);cone(.24,.32,.3,YL,(q*x,.3,6.45),p,seg=14);cone(.17,.17,.9,[WH,'8FCBF5'][i%2],(q*x,.3,7.0),p,seg=14);ball(.2,'FFB52E',(q*x,.3,7.65),p,(.75,.75,1.5),seg=10)
+    cone(.3,.38,.34,YL,(0,.3,7.35),p,seg=14);cone(.19,.19,1.0,'FFB3C7',(0,.3,7.95),p,seg=14);ball(.22,'FFB52E',(0,.3,8.68),p,(.75,.75,1.5),seg=10)
+    door(p,0,-1.45,2.4,c='2F6FC2');[rwin(p,q*2.0,-1.42,2.1,.5,0,0,YL) for q in(-1,1)];chim(p,2.5,1.1,3.7,.8,'C9A25A',.75);pot(p,-3.6,-2.0,1,'4FA9F0');pot(p,3.6,-2.0,1,YL)
 def m_cave(p):
     for i in range(26):a=i*2.4;r_=.62*math.sqrt(i);ball(1.05,['A9B7C4','B9C6D1','97A6B4','7CC45A'][i%4 if i>4 else i%3],(math.cos(a)*r_*.95,1.9+math.sin(a)*r_*.55,.4+1.9*max(0,1-r_/3.4)),p,(1.1,1,.9),seg=10)
     cylY(.95,.5,'2B2440',(0,-1.1,1.0),p,seg=22);cylY(.8,.3,'8A5A33',(0,-1.36,.95),p,seg=22);ball(.1,YL,(.45,-1.55,.95),p,seg=8);[box(.05,.06,1.4,'6B4424',(x,-1.53,.95),p,bev=0) for x in(-.4,0,.4)];tube([(1.05*math.cos(k*math.pi/8),-1.35,1.0+1.05*math.sin(k*math.pi/8)) for k in range(9)],.16,'D8E0E8',p)
-MK={'k_'+n[2:]:globals()[n] for n in('m_sclothes','m_sfurn','m_stoys','m_sbake','m_sbooks','m_sgarden','m_sgift','m_cave')}
+MK={'k_'+n[2:]:globals()[n] for n in('m_sclothes','m_sfurn','m_stoys','m_sbake','m_sbooks','m_sgarden','m_sgift','m_smusic','m_shag','m_cave')}
 ALL={k[2:]:v for k,v in list(globals().items()) if k.startswith('m_')};WR={'w_'+k:v for k,v in W.items()};ALL.update(WR);[ALL.pop(n[2:]) for n in list(ALL) if 0];[ALL.pop(k[2:],None) for k in MK];ALL.update(MK);LIMB|={k for k in WR if k[2:5] in('ba_','ga_','bl_','gl_') or k[2:4] in('i_','r_','s_')}
 def bake(name):
     """AO לכל קודקוד בעזרת קרניים, צבע אפוי, ונרמול לקובץ קטן"""

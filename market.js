@@ -49,8 +49,10 @@ var SHOPS=[{id:'clothes',m:'k_sclothes',n:'בְּגָדִים',c:'#5aaef5'},
 {id:'toys',m:'k_stoys',n:'צַעֲצוּעִים',c:'#ff7fa6',g:['raash','kadur','blocks','balloon','svivon','kite','doll','toytrain']},
 {id:'bake',m:'k_sbake',n:'מַאֲפִיָּה',c:'#f0a24e',g:['bread','chala','cookies','cake','honey','candles']},
 {id:'gift',m:'k_sgift',n:'הַפְתָּעָה',c:'#9b7bef'},
-{id:'furn',m:'k_sfurn',n:'רָהִיטִים',c:'#e2574c',g:['chair','table','bed','closet','sofa','shelf','rug','lampf','window','picture','clock','plant']},
+{id:'furn',m:'k_sfurn',n:'רָהִיטִים',c:'#e2574c',g:['chair','table','bed','closet','sofa','shelf','rug','lampf','window','curtn','mirror','picture','clock','plant','etree','gstar']},
 {id:'books',m:'k_sbooks',n:'סְפָרִים',c:'#3558a8',g:['sipur','sidurb','chumashb','tehilim']},
+{id:'hag',m:'k_shag',k:.78,n:'חַגִּים',c:'#4f8fd8',g:['chnk','megil','misl','shofarf','etrogf','lulavf']},
+{id:'music',m:'k_smusic',n:'כְּלֵי נְגִינָה',c:'#e2574c',g:['drum','flute','guitar','violin']},
 {id:'garden',m:'k_sgarden',n:'גִּנָּה',c:'#3fae5a'}];
 var GAP=10.5,mode=null,MS=null,cam=new THREE.PerspectiveCamera(38,1,.1,300),run=0,T0=0,T=0,ret='menu',done=null,bought=false,foc=0,fx=0,shop=null,shops=[],me=null,keep=null,goods=[],sel=null,walkX=null,dolly=0,dollyT=0,tryL=null,spin=0,jump=0,busy=false,loaded=0,flags=[],tab='hat';
 var css=document.createElement('style');css.textContent=
@@ -84,7 +86,7 @@ function street(at){show('street');light(MS,0xaee6f7,13);MS.fog=new THREE.Fog(0x
  var rd=new THREE.Mesh(new THREE.PlaneGeometry(W,7),new THREE.MeshStandardMaterial({color:0xf0dcab,roughness:1}));rd.rotation.x=-Math.PI/2;rd.position.set(0,.03,7.2);rd.receiveShadow=true;MS.add(rd);
  var st=new THREE.InstancedMesh(new THREE.CylinderGeometry(.55,.6,.1,9),new THREE.MeshStandardMaterial({roughness:.7}),160),d=new THREE.Object3D(),c=new THREE.Color();for(var i=0;i<160;i++){d.position.set((Math.sin(i*12.9)*.5+.5)*W-W/2,.06,4.3+(Math.sin(i*78.2)*.5+.5)*5.8);d.scale.setScalar(.6+(i%5)*.12);d.updateMatrix();st.setMatrixAt(i,d.matrix);st.setColorAt(i,c.set([0xf4dfb0,0xe6cc97,0xfff0cd][i%3]))}MS.add(st);
  [[-1,18,-34,16],[1,24,-40,20],[0,-14,-46,24],[1,-42,-36,17],[0,48,-38,18]].forEach(function(h){var m=new THREE.Mesh(new THREE.SphereGeometry(h[3],24,16),new THREE.MeshStandardMaterial({color:h[0]?0x5fb85a:0x74c868,roughness:1}));m.position.set(h[1],-h[3]*.62,h[2]);MS.add(m)});
- SHOPS.forEach(function(s,i){var g=new THREE.Group(),x=sx(i);g.position.set(x,0,0);g.add(MD.mesh(s.m));MS.add(g);
+ SHOPS.forEach(function(s,i){var g=new THREE.Group(),x=sx(i);g.position.set(x,0,0);g.add(MD.mesh(s.m,s.k));MS.add(g);
   var b=new THREE.Group(),sg=sign(s.n,5.2,1.5,s.c);b.add(sg);var bx=new THREE.Box3().setFromObject(g);b.position.set(0,Math.min(bx.max.y+1.15,9.6),1.2);g.add(b);
   var k=npc(i%2?'girl':'boy',[0xff9d5c,0x9b6fe0,0x35b37e][i%3]);k.scale.setScalar(.8);k.position.set(x+(i%2?-3.6:3.6),0,3.5);k.rotation.y=i%2?.35:-.35;
   shops.push({s:s,g:g,b:b,k:k,x:x,t:i*.7});
@@ -117,7 +119,7 @@ function stripes(c){var cv=document.createElement('canvas');cv.width=256;cv.heig
 function pick(it){if(busy)return;sel=it;var c=$q('.buyc'),pr=it.df[3];var cr=canRead(it.df[2]);c.querySelector('b').textContent=cr?it.df[2]:it.df[2].charAt(0);c.querySelector('.y').innerHTML='🪙 '+pr;c.classList.toggle('poor',coins<pr);c.classList.remove('on');void c.offsetWidth;c.classList.add('on');$q('.hm').style.display='none';chime([523,784]);speak(cr?'קִרְאוּ מָה כָּתוּב, וּקְנוּ!':ns(it.df[2])+'!')}
 function unpick(){sel=null;var c=$q('.buyc');if(c)c.classList.remove('on')}
 function buyIt(b){if(mode==='dress'){buyWear(b);return}if(!sel||busy)return;var it=sel,pr=it.df[3];if(coins<pr){buzz(b);speak('עוֹד קְצָת מַטְבְּעוֹת! בּוֹאוּ נְשַׂחֵק!');return}
- busy=true;setCoins(coins-pr);coinsUp();BUILD.addInv(it.id);bought=true;save();[880,1175,1568].forEach(function(f,i){sfx(f,f,i*.07,.12,.06)});jump=1;it.fly=.001;unpick();sparks(innerWidth/2,innerHeight*.5,'star',10);confetti();speak(ns(it.df[2])+'! '+['תִּתְחַדְּשׁוּ!','אֵיזֶה יֹפִי!','תּוֹדָה רַבָּה!'][Math.floor(Math.random()*3)]);
+ busy=true;setCoins(coins-pr);coinsUp();BUILD.addInv(it.id);bought=true;if(window.DAY)DAY.hit('buy');save();[880,1175,1568].forEach(function(f,i){sfx(f,f,i*.07,.12,.06)});jump=1;it.fly=.001;unpick();sparks(innerWidth/2,innerHeight*.5,'star',10);confetti();speak(ns(it.df[2])+'! '+['תִּתְחַדְּשׁוּ!','אֵיזֶה יֹפִי!','תּוֹדָה רַבָּה!'][Math.floor(Math.random()*3)]);
  var r=run;setTimeout(function(){if(r!==run)return;busy=false;$q('.hm').style.display='block'},1100)}
 function sparks(x,y,ic,n){for(var i=0;i<n;i++){var s=document.createElement('img'),a=i/n*6.283;s.className='sp';s.src='assets/ic/'+ic+'.webp';s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--x',Math.cos(a)*(110+i%3*50)+'px');s.style.setProperty('--y',Math.sin(a)*(110+i%3*50)+'px');box.appendChild(s);setTimeout(function(q){q.remove()},1000,s)}}
 /* ---------- מול הראי ---------- */
