@@ -40,3 +40,4 @@
 | READ-027 | מיוז | שוק, חנויות בגדים ורהיטים, הלבשה, הפתעות ומעברי אנימציה ב־`content/design/market-and-surprises.md` ו־`content/shop/market.json` | הושלם, ממתין לשילוב של קלמן |
 | READ-028 | מיוז | מודל בלנדר ראשון: דוכן שוק, כתר אותיות ותיבת אוצר עם אנימציית מכסה, סקריפט `tools/muse_market.py`, תצוגה `models/market-stall-crown-chest.png`, GLB נבנה מהסקריפט | הושלם, ממתין לשילוב של קלמן |
 | READ-029 | מיוז | הילד בוחר לבוש: ארון בגדים לבן ולבת ב־`content/shop/wardrobe.json`, מודל מתלה ומראה `tools/muse_wardrobe.py` | הושלם, ממתין לשילוב של קלמן |
+| READ-030 | מיוז | בגדים ואביזרים לפי אותיות לפי רשימת המשתמש ב־`content/shop/clothing-by-letter.json` | הושלם, ממתין לשילוב של קלמן |
