@@ -40,6 +40,7 @@ button{font-family:inherit;cursor:pointer;min-height:44px;touch-action:manipulat
 #bubble{background:#fffdf4;border:3px solid #17324a;border-radius:20px;padding:10px 18px;font-size:clamp(18px,4.6vw,24px);font-weight:800;line-height:1.4;text-align:center;box-shadow:0 5px 0 #17324a55;max-width:560px}
 #bubble .serif{font-size:1.3em}
 #joy{position:fixed;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:18px;z-index:28;width:132px;height:132px;border-radius:50%;background:#ffffff55;border:3px solid #17324a88;display:none;touch-action:none}
+#jumpBtn{position:fixed;bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));right:20px;z-index:28;width:84px;height:84px;border-radius:50%;background:#4fa9f0;border:3px solid #17324a;box-shadow:0 6px 0 #17324a;display:none;align-items:center;justify-content:center;touch-action:none;padding:0}#jumpBtn:active{transform:translateY(5px);box-shadow:0 1px 0 #17324a}
 #joyKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:0;transform:translate(-50%,-50%);border-radius:50%;background:#ffd75e;border:3px solid #17324a;box-shadow:0 4px 0 #17324a88;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
 #prompt{position:fixed;bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));inset-inline:0;z-index:29;display:none;justify-content:center;pointer-events:none}
 #prompt button{pointer-events:auto;background:#2e9e5b;color:#fff;border:3px solid #17324a;border-radius:999px;font-size:24px;font-weight:900;padding:14px 34px;box-shadow:0 6px 0 #17324a;animation:bounce 1s ease-in-out infinite}
@@ -214,6 +215,7 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
  #mission{font-size:15px;padding:5px 10px;max-width:560px}
  #mission small{display:none}
  #walkBtn{font-size:14px;padding:6px 12px}
+ #jumpBtn{right:124px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:76px;height:76px}
  #joy{width:118px;height:118px;left:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #joyKnob{width:54px;height:54px;font-size:22px}
  #bubbleWrap{top:auto;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:0 150px}
@@ -321,6 +323,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
 <div id="bubbleWrap"><div id="bubble"></div></div>
 <div id="prompt"><button id="promptBtn"></button></div>
 <div id="joy"><div id="joyKnob">✥</div></div>
+<button id="jumpBtn" aria-label="קפיצה"><svg viewBox="0 0 48 48" width="62%"><path d="M24 6 L40 24 H31 V34 H17 V24 H8 Z" fill="#fff" stroke="#17324a" stroke-width="3" stroke-linejoin="round"/><path d="M12 42 q12 -6 24 0" fill="none" stroke="#17324a" stroke-width="4" stroke-linecap="round"/></svg></button>
 
 <div class="overlay dim" id="ov-parent"><div class="card">
  <div class="panelNav"><button class="back homeNav" data-act="menu">🏠</button></div>
@@ -337,14 +340,14 @@ body:has(#ov-menu.on) #homeBtn{display:none}
     <button data-v="lange" class="sel">לַאיִנְגֶע</button><button data-v="sofit">סוֹפִית</button></div>
     <button class="back" style="margin-top:10px" data-act="speakFinal">🔊 ן</button></fieldset>
   <fieldset><legend>קול ההדרכה והקריאה</legend>
-    <select id="voiceSel"><option value="">הקול של המכשיר</option></select>
+    <select id="voiceSel"><option value="">הקול של המשחק</option><option value="device">הקול של המכשיר</option></select>
     <div class="seg" style="margin-top:8px" id="seg-pitch">
       <button data-v="1.6" class="sel">קול ילדי</button><button data-v="1.25">קול צעיר</button><button data-v="1">קול רגיל</button></div></fieldset>
   <fieldset><legend>הקלטה עצמית במיקרופון</legend><div class="seg" id="seg-mic">
     <button data-v="0" class="sel">כבוי</button><button data-v="1">פעיל</button></div>
     <p class="note">הילד שומע את עצמו. לא נשמר ולא נשלח.</p></fieldset>
   <fieldset><legend>זמן משחק יומי</legend><div class="seg" id="seg-time">
-    <button data-v="10" class="sel">10 דקות</button><button data-v="15">15 דקות</button><button data-v="20">20 דקות</button></div></fieldset>
+    <button data-v="10" class="sel">10 דקות</button><button data-v="15">15 דקות</button><button data-v="20">20 דקות</button><button data-v="30">30 דקות</button><button data-v="9999">בלי הגבלה</button></div></fieldset>
   <fieldset><legend>מיקום לזמני שבת</legend>
     <select id="placeSel"><option>ירושלים</option><option>בני ברק</option><option>כפר חב״ד</option><option>צפת</option><option>חיפה</option><option>אחר</option></select>
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
@@ -401,6 +404,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
 </div></div>
 
 <script src="family.js"></script>
+<script src="voice.js"></script>
 <script src="three.js"></script>
 <script src="curriculum.js"></script>
 <script>
@@ -539,9 +543,14 @@ var ASHK_PHRASE=[[/ש[\u05b8\u05c1]{2}לוֹם|ש[\u05c1]?וֹלוֹים/g,'שׁ
 var spk=null,spkQ=[],lastTap=0,spkN=0;
 ['pointerdown','click','keydown'].forEach(function(e){document.addEventListener(e,function(){lastTap=performance.now()},true)});
 function speak(text,done){if(spk&&performance.now()-lastTap>450){spkQ.push([text,done]);if(spkQ.length>2)spkQ.shift();return}spkQ=[];sayNow(text,done)}
-function hush(){spkQ=[];spk=null;spkN++;try{speechSynthesis.cancel()}catch(e){}}
+function hush(){spkQ=[];spk=null;spkN++;if(window.VOICE)VOICE.stop();try{speechSynthesis.cancel()}catch(e){}}
 function sayNow(text,done){var id=++spkN,over=false;function next(){if(over||id!==spkN)return;over=true;spk=null;if(done)done();if(!spk&&spkQ.length){var q=spkQ.shift();sayNow(q[0],q[1])}}
- if(pron==='chabad')ASHK_PHRASE.forEach(function(q){text=text.replace(q[0],q[1])});try{var u=new SpeechSynthesisUtterance(text);spk=u;u.onend=u.onerror=next;setTimeout(next,2500+text.length*170);u.lang='he-IL';u.rate=pitch>1.4?.82:.74;u.pitch=pitch;
+ if(window.VOICE&&!$('voiceSel').value){try{speechSynthesis.cancel()}catch(e){}if(VOICE.play(text,next,function(x,cb){if(id===spkN)device(x,cb)})){spk={v:1};setTimeout(next,5000+text.length*190);return}VOICE.stop()}
+ device(text,next)}
+/* הקול של המכשיר: רק למה שעוד אין לו קובץ, או אם ההורה בחר בו */
+var devU=null;
+function device(text,next){var fin=0;function end(){if(fin)return;fin=1;next&&next()}
+ if(pron==='chabad')ASHK_PHRASE.forEach(function(q){text=text.replace(q[0],q[1])});try{var u=new SpeechSynthesisUtterance(text);devU=u;if(!spk||!spk.v)spk=u;u.onend=u.onerror=end;setTimeout(end,2500+text.length*170);u.lang='he-IL';u.rate=pitch>1.4?.82:.74;u.pitch=pitch;
  var vs=speechSynthesis.getVoices(),sel=$('voiceSel').value;
  var v=vs.filter(function(x){return x.name===sel})[0]||vs.filter(function(x){return /^he/.test(x.lang)})[0];
  if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){spk=null}}
@@ -1156,42 +1165,45 @@ function clearOrbs(){orbs.forEach(function(o){scene.remove(o.g)});orbs=[]}
 MISSIONS=[];
 
 
+/* „מְצָא קוֹמֶץ אָלֶף, אוֹ”: שם הנקודה, שם האות ואז הקריאה */
+function fullName(label,sayName){for(var i=0;i<SYL.length;i++)if(SYL[i][0]===label)return chederSay(i);return sayName}
+function seek(label,sayName){return (gender==='girl'?'מִצְאִי':'מְצָא')+' '+fullName(label,sayName)+'!'}
 function buildMissions(){
  if(paintBoard)paintBoard();builtPron=pron;builtStart=startAt;builtFinal=finalName;builtKey=progKey();
  MISSIONS=[];
 function find(key,label,sayName,pool,pic,upto){
   MISSIONS.push({key:key,type:'find',short:pic?label:'🔍 '+label,pool:pool||[],pic:pic||null,upto:upto,
-   say:(gender==='girl'?'מִצְאִי ':'מְצָא ')+sayName+'!',items:[{label:label,say:sayName,pic:pic}]})}
+   say:(pic?'נֵלֵךְ לִמְצֹא אֶת הַתְּמוּנָה!':/^L/.test(key)?'נֵלֵךְ לִמְצֹא אֶת הָאוֹת!':'נֵלֵךְ לְחַפֵּשׂ בָּעִיר!')+' '+seek(label,sayName),items:[{label:label,say:sayName,pic:pic}]})}
  function go(key,x,z,short,say,open,more){var m={key:key,type:'go',x:x,z:z,r:4.4,short:short,say:say,open:open};
   for(var k in more||{})m[k]=more[k];MISSIONS.push(m)}
  var G=window.GAMES||{};
  /* כל הברה במשחק אחר: מחפשים, דגים, רודפים, קוטפים, תופסים */
  function play(id,i,x,pool,upto){var k=i%5,t={label:x.label,say:x.say},o={upto:upto,target:t};
-  if(k===1)go('fish'+id,FISH.x,FISH.z,'🎣 '+x.label,'דּוּגוּ '+x.say+'!',function(){G.fish(t)},o);
-  else if(k===3)go('pick'+id,TREE.x,TREE.z,'🍎 '+x.label,'קִטְפוּ '+x.say+'!',function(){G.fruit(t)},o);
-  else if(k===4)go('catch'+id,0,8,'🎈 '+x.label,'תִּפְסוּ '+x.say+'!',function(){G.catch(t)},o);
+  if(k===1)go('fish'+id,FISH.x,FISH.z,'🎣 '+x.label,'נֵלֵךְ לַבְּרֵכָה לָדוּג אוֹתִיּוֹת! '+seek(x.label,x.say),function(){G.fish(t)},o);
+  else if(k===3)go('pick'+id,TREE.x,TREE.z,'🍎 '+x.label,'נֵלֵךְ לַפַּרְדֵּס לִקְטֹף אוֹתִיּוֹת! '+seek(x.label,x.say),function(){G.fruit(t)},o);
+  else if(k===4)go('catch'+id,0,8,'🎈 '+x.label,'נֵלֵךְ לִתְפֹּס בַּלּוֹנִים! '+seek(x.label,x.say),function(){G.catch(t)},o);
   else{find('find'+id,x.label,x.say,pool,null,upto);MISSIONS[MISSIONS.length-1].run=k===2}}
 
  var X=STAGES[gate],LP=stageLetters(gate).map(function(l){return{label:l,say:letterSay(LETTERS.filter(function(q){return q[0]===l})[0])}}),SP=listenPool(),N=SP.filter(function(x){return x.isNew}),W=stageWords(gate),PW=W.filter(function(w){return w.pic});
  function pic(i){if(PW.length<2)return;var w=PW[(PW.length-1-i%PW.length)];find('pic'+i,w.w,wordSay(w.w),PW.map(function(q){return{label:q.w,say:wordSay(q.w),pic:q.pic}}),w.pic)}
  /* האותיות החדשות: שם וצורה */
  X.l.forEach(function(l,i){var it=LP.filter(function(q){return q.label===l})[0];find('L'+i,it.label,it.say,LP.filter(function(q){return X.l.indexOf(q.label)<=i}).filter(function(q){return q.label!==l}))});
- go('kamatz',stationPos.x,stationPos.z-4.5,stageName(),'לְכוּ אֶל הַתַּחֲנָה!',openKamatz);
+ go('kamatz',stationPos.x,stationPos.z-4.5,stageName(),'נֵלֵךְ לַתַּחֲנָה לִקְרֹא עַל הַלּוּחַ!',openKamatz);
  /* שלב קצר: עד ארבע הברות חדשות, ועוד שני משחקים שמתחלפים משלב לשלב. כל השאר מחכה במשחקים, בלי חובה */
  var pick=N.length?N:shuffle(SP).slice(0,4);if(pick.length>4){var step=pick.length/4;pick=[0,1,2,3].map(function(i){return pick[Math.floor(i*step)]})}
- var SX=stationPos.x,SZ=stationPos.z-4.5,ex=[['listen',26,9,'👂','שִׁמְעוּ וּבַחֲרוּ!',openListen]];
- if(gate>0)ex.push(['nikud',17,-5,'🎯','שִׁמְעוּ וּבַחֲרוּ!',openNikud]);
- if(W.filter(function(w){return w.s.length>1}).length>1)ex.push(['train',SX,SZ,'🚂','בּוֹנִים מִלָּה בָּרַכֶּבֶת!',function(){G.train()}]);
- if(gate>1)ex.push(['memory',-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()}]);
- if(stageSentences(gate).length>1)ex.push(['sent',SX,SZ,'🚃','בּוֹנִים מִשְׁפָּט בָּרַכֶּבֶת!',function(){G.sent()}]);
- ex.push(['catch',0,8,'🎈','תִּפְסוּ אֶת הַבַּלּוֹן!',function(){G.catch()}]);
+ var SX=stationPos.x,SZ=stationPos.z-4.5,ex=[['listen',26,9,'👂','נֵלֵךְ לִשְׁמֹעַ, וְנִמְצָא מָה שָׁמַעְנוּ!',openListen]];
+ if(gate>0)ex.push(['nikud',17,-5,'🎯','נֵלֵךְ לִשְׁמֹעַ, וְנִבְחַר אֵיךְ כּוֹתְבִים!',openNikud]);
+ if(W.filter(function(w){return w.s.length>1}).length>1)ex.push(['train',SX,SZ,'🚂','נֵלֵךְ לָרַכֶּבֶת לִבְנוֹת מִלָּה!',function(){G.train()}]);
+ if(gate>1)ex.push(['memory',-10,17,'🧠','נֵלֵךְ לִמְצֹא זוּגוֹת!',function(){G.memory()}]);
+ if(stageSentences(gate).length>1)ex.push(['sent',SX,SZ,'🚃','נֵלֵךְ לָרַכֶּבֶת לִבְנוֹת מִשְׁפָּט!',function(){G.sent()}]);
+ ex.push(['catch',0,8,'🎈','נֵלֵךְ לִתְפֹּס בַּלּוֹנִים!',function(){G.catch()}]);
  function extra(k){var e=ex[(gate*2+k)%ex.length];go(e[0],e[1],e[2],e[3],e[4],e[5])}
  pick.forEach(function(x,i){play('B'+i,i+2+gate,x,SP.filter(function(q){return q!==x}));if(i===1)extra(0)});
  pic(gate);if(ex.length>1)extra(1);
  /* שלב שבו נלמדה אות של יעד: יוצאים למסע */
  var tr=window.TRIPS&&TRIPS.forStage(gate);if(tr)go('trip',0,21,'🗺️','יוֹצְאִים לַמַּסָּע!',function(){TRIPS.go(tr)});
  if(gate%3===2&&window.BUILD&&BUILD.goods)MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
-  short:'🛒',say:'קְנוּ בַּשּׁוּק!',open:function(){flyIn(shopPos.x,shopPos.z,'awn',function(){MARKET.open('world',function(){completeMission('shop',0)})})}});
+  short:'🛒',say:'נֵלֵךְ לַשּׁוּק! נִקְרָא וְנִקְנֶה.',open:function(){flyIn(shopPos.x,shopPos.z,'awn',function(){MARKET.open('world',function(){completeMission('shop',0)})})}});
 }
 
 function dist2(p,q){var dx=p.x-q.x,dz=p.z-q.z;return dx*dx+dz*dz}
@@ -1439,7 +1451,7 @@ function updateMenu(){
 function showMenu(){menuOpen=true;panelOpen=false;autoWalk=false;walkTarget=null;
  joyVec.x=0;joyVec.y=0;
  $('ov-panel').classList.remove('on');$('ov-parent').classList.remove('on');$('ov-friend').classList.remove('on');
- $('hud').style.display='none';$('joy').style.display='none';
+ $('hud').style.display='none';$('joy').style.display=$('jumpBtn').style.display='none';
  $('prompt').style.display='none';$('bubbleWrap').style.display='none';
  if(!started&&!intro){document.body.classList.add('fresh');filmSetup();playLoop()}
  updateMenu();$('ov-menu').classList.add('on');wmDraw()}
@@ -1455,7 +1467,7 @@ function goMenu(){
 function resumeWorld(){menuOpen=false;if(started){document.body.classList.remove('fresh');$('vLoop').pause()}
  $('ov-menu').classList.remove('on');$('ov-parent').classList.remove('on');$('ov-friend').classList.remove('on');
  if(!renderer){showMenu();return}
- if(started){$('hud').style.display='flex';$('joy').style.display='block'}}
+ if(started){$('hud').style.display='flex';$('joy').style.display='block';$('jumpBtn').style.display='flex'}}
 
 
 function continueGame(){
@@ -1631,7 +1643,10 @@ joyEl.addEventListener('pointerdown',function(e){joyId=e.pointerId;joyEl.setPoin
 joyEl.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joyMove(e)});
 function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;joyVec.x=0;joyVec.y=0;knob.style.transform=''}
 joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
-addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;
+/* קפיצה: רווח במחשב, כפתור בנייד */
+var jumpT=-1;function doJump(){if(playing&&started&&!uiBlocked()&&jumpT<0){jumpT=0;chime([420,630,840])}}
+$('jumpBtn').addEventListener('pointerdown',function(e){e.preventDefault();doJump()});
+addEventListener('keydown',function(e){if(e.key===' '&&!e.repeat&&!/INPUT|TEXTAREA|BUTTON|SELECT/.test((document.activeElement||{}).tagName||''))doJump();keys[e.key.toLowerCase()]=true;
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(e.key.toLowerCase())>-1)e.preventDefault()});
 addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false});
 var dragId=null,dragX=0,dragMoved=0,dragT=0;
@@ -1722,7 +1737,7 @@ function startIntro(){
  introRun++;speak(' ');coachOff();
  document.body.classList.remove('splash');document.body.classList.add('intro');
  ['ov-menu','ov-panel','ov-parent','ov-friend'].forEach(function(i){$(i).classList.remove('on')});
- menuOpen=true;panelOpen=false;document.body.classList.remove('fresh');$('hud').style.display=$('joy').style.display=$('prompt').style.display=$('bubbleWrap').style.display='none';
+ menuOpen=true;panelOpen=false;document.body.classList.remove('fresh');$('hud').style.display=$('joy').style.display=$('jumpBtn').style.display=$('prompt').style.display=$('bubbleWrap').style.display='none';
  try{localStorage.setItem('bereishit.intro','1')}catch(e){}
  if(film.ok){filmSetup();filmIntro();return}
  var save=startAt;startAt='letters';var a=makeAlef();startAt=save;a.visible=false;
@@ -1845,7 +1860,7 @@ function animate(){requestAnimationFrame(animate);
       else{var sd=(mx*cz-mz*cx)>=0?1:-1;playerPos.x+=cz/cd*sd*speed*dt*.9;playerPos.z-=cx/cd*sd*speed*dt*.9}}}});
   }
   player.position.copy(playerPos);
-  var py=onBridge?groundY(playerPos.x,playerPos.z):0;player.position.y=py+(moving&&!uiBlocked()?Math.abs(Math.sin(walkPhase))*.14:0);
+  var py=onBridge?groundY(playerPos.x,playerPos.z):0;player.position.y=py+(moving&&!uiBlocked()?Math.abs(Math.sin(walkPhase))*.14:0);if(jumpT>=0){jumpT+=dt;if(jumpT>.72)jumpT=-1;else{player.position.y+=Math.sin(jumpT/.72*Math.PI)*2.3;if(window.FUN&&FUN.jumped)FUN.jumped()}}
   player.rotation.y=playerAngle;
   var swing=moving&&!uiBlocked()?Math.sin(walkPhase)*.75:0;
   var u=player.userData;

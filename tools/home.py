@@ -374,6 +374,71 @@ def kite(p):
         me=bpy.data.meshes.new('t');X=1 if x>0 else -1;Z=1.05 if z>0 else -1.35;me.from_pydata([(0,-.04,0),(X*.95,-.04,0),(0,-.04,Z),(0,.04,0),(X*.95,.04,0),(0,.04,Z)],[],[(0,1,2),(3,5,4),(1,4,5,2),(0,2,5,3),(0,3,4,1)]);me.materials.append(mat(c));link(bpy.data.objects.new('t',me),e)
     tube([(0,-.07,-1.35),(0,-.07,1.05)],.03,WD,e);tube([(-.95,-.07,0),(.95,-.07,0)],.03,WD,e);tube([(0,0,-1.35),(.25,0,-1.6),(-.15,0,-1.9),(.2,0,-2.1)],.03,WH,e);[ball(.1,[RD,YL,BL][k],(.12-.1*k,0,-1.55-.2*k),e,(1.4,.5,.7)) for k in range(3)]
 F['kite']=kite
+# --- בית הכנסת: ספר תורה זקוף, ארון קודש, בימה, ספסלים ומחיצה ---
+def torah(p,w=.62,h=1.5): # פתוח: שני עצי חיים זקופים, והיריעה ביניהם
+    for q in(-1,1):
+        cone(.2,.2,h,'FFF1D2',(q*w,0,h/2+.42),p);cone(.075,.075,h+1.1,WD,(q*w,0,h/2+.42),p)
+        for z in(.38,h+.46):cone(.32,.32,.09,WD,(q*w,0,z),p);cone(.27,.27,.04,YL,(q*w,0,z+(.06 if z>1 else -.06)),p)
+        for z in(-.1,h+.98):ball(.14,YL,(q*w,0,z),p,(1,1,1.25))
+    box(w*2-.05,.05,h,'FFF6E0',(0,-.12,h/2+.42),p,bev=0)
+    for k in range(7):
+        for x in(-.24,.24):box(.36,.03,.045,'3A3F55',(x,-.155,h+.24-k*.19),p,bev=0)
+def d_scroll(p):e=E((0,0,.24),s=.98,p=p);e.rotation_euler.x=-.16;torah(e)
+F['scroll']=d_scroll
+def mantle(p): # סגור, במעיל ובכתר
+    box(.98,.5,1.5,'2F4FA8',(0,0,1.0),p,bev=.2);box(1.0,.52,.1,YL,(0,0,.42),p,bev=.04);box(1.0,.52,.08,YL,(0,0,1.55),p,bev=.03)
+    cone(.05,.2,.24,YL,(0,-.27,1.12),p).rotation_euler.x=0;ball(.15,YL,(0,-.26,1.02),p,(1,.4,1))
+    for q in(-1,1):cone(.07,.07,.4,WD,(q*.27,0,.12),p);cone(.14,.14,.06,WD,(q*.27,0,-.04),p);cone(.08,.08,.3,WD,(q*.27,0,1.85),p)
+    cone(.42,.5,.26,YL,(0,0,1.98),p);[ball(.085,[RD,BL,GR][k%3],(.47*math.cos(k*.785),.47*math.sin(k*.785),2.17),p) for k in range(8)];ball(.17,YL,(0,0,2.2),p)
+def aron(p):
+    W=3.5
+    box(W+1.2,1.9,.3,'E9D7B4',(0,-.1,.15),p,bev=.08);box(W+.7,1.6,.26,'F6E8C8',(0,.02,.42),p,bev=.08)
+    box(W,.16,4.0,'8A5028',(0,.62,2.5),p,bev=0)
+    for q in(-1,1):
+        box(.2,1.2,4.0,WL,(q*(W/2-.1),.06,2.5),p,bev=.05);cone(.21,.21,3.6,'FFF4DF',(q*(W/2+.02),-.66,2.5),p);cone(.3,.26,.22,YL,(q*(W/2+.02),-.66,.7),p);cone(.24,.33,.26,YL,(q*(W/2+.02),-.66,4.35),p)
+    box(W+.8,1.65,.42,WL,(0,-.05,4.66),p,bev=.1);box(W+.95,1.75,.12,YL,(0,-.05,4.92),p,bev=.04)
+    box(W-.6,1.2,.5,WL,(0,.05,5.18),p,bev=.18);cone(.55,.66,.36,YL,(0,-.05,5.6),p);[ball(.11,[RD,BL,GR][k%3],(.6*math.cos(k*.785),-.05+.6*math.sin(k*.785),5.84),p) for k in range(8)];ball(.24,YL,(0,-.05,5.88),p)
+    box(W-.4,1.1,.12,WL,(0,.06,.62),p,bev=.03)
+    for x in(-.78,.78):mantle(E((x,.1,.78),s=.96,p=p))
+    tube([(-W/2+.1,-.5,4.36),(W/2-.1,-.5,4.36)],.06,YL,p)
+    # נר תמיד
+    tube([(0,-1.0,5.0),(0,-1.0,4.75)],.025,YL,p)
+F['aronk']=aron
+def paro(p): # חצי פרוכת, נתלית מהצד השמאלי שלה (x=0) כלפי ימין
+    for k in range(6):box(.3,.16,3.45,'7A2348' if k%2 else '8E2A55',(.14+k*.262,-.03*(k%2),-1.75),p,bev=.07)
+    box(1.6,.2,.16,YL,(.8,-.02,-3.42),p,bev=.03);[cone(.03,.05,.2,YL,(.1+k*.2,-.02,-3.6),p) for k in range(8)];box(1.6,.2,.4,'5E1738',(.8,-.03,-.14),p,bev=.05);box(1.6,.22,.06,YL,(.8,-.03,-.36),p,bev=.02)
+F['paroc']=paro
+def bima(p):
+    cone(2.2,2.25,.3,'E9D7B4',(0,0,.15),p);cone(2.27,2.27,.07,YL,(0,0,.32),p)
+    for k in range(9):
+        a=math.radians(-50+k*35)
+        if k in(8,):continue
+        cone(.07,.07,.95,WL,(2.0*math.cos(a),2.0*math.sin(a),.82),p);ball(.12,YL,(2.0*math.cos(a),2.0*math.sin(a),1.34),p)
+    tube([(2.0*math.cos(math.radians(d)),2.0*math.sin(math.radians(d)),1.28) for d in range(-50,196,12)],.07,WL,p)
+    box(2.3,1.1,1.25,WL,(0,.1,.95),p,bev=.06);box(1.7,.06,.7,'8A5028',(0,-.46,.95),p,bev=.02)
+    e=E((0,.1,1.66),p=p);e.rotation_euler.x=.2;box(2.6,1.7,.16,'8E2A55',(0,0,0),e,bev=.05);box(2.62,.05,.3,'8E2A55',(0,-.84,-.14),e,bev=.02);box(2.62,.06,.05,YL,(0,-.85,-.28),e,bev=0)
+    t=E((0,-.95,.17),s=.92,p=e);t.rotation_euler.x=-math.pi/2+.0;torah(t,w=.66,h=1.15)
+F['bimat']=bima
+def bench(p):
+    box(2.7,.95,.16,WL,(0,0,.92),p,bev=.05);b=box(2.7,.14,1.2,WL,(0,.46,1.55),p,bev=.05);b.rotation_euler.x=-.1
+    for q in(-1,1):box(.16,1.0,1.35,'8A5028',(q*1.32,.02,.68),p,bev=.05);ball(.13,'8A5028',(q*1.32,-.38,1.38),p)
+    box(2.5,.12,.4,'8A5028',(0,.2,.5),p,bev=.03)
+F['spsal']=bench
+def shten(p):
+    box(2.7,.75,.12,WL,(0,0,1.62),p,bev=.04).rotation_euler.x=.22;box(2.6,.14,1.45,'8A5028',(0,.1,.8),p,bev=.04)
+    for q in(-1,1):box(.14,.7,1.6,'8A5028',(q*1.28,.05,.8),p,bev=.05);b=box(.62,.42,.14,[BL,RD][q>0],(q*.65,-.04,1.76),p,bev=.04);b.rotation_euler.x=.22
+F['shten']=shten
+def mech(p):
+    box(3.0,.2,1.0,WL,(0,0,.5),p,bev=.05);box(2.7,.23,.6,'8A5028',(0,0,.5),p,bev=.05)
+    for q in(-1,0,1):box(.18,.24,3.0,WL,(q*1.45,0,1.5),p,bev=.05)
+    box(3.1,.28,.18,WL,(0,0,3.02),p,bev=.06);[ball(.14,YL,(q*1.45,0,3.2),p) for q in(-1,1)]
+    for q in(-1,1):
+        for k in range(5):
+            for d in(-1,1):b=box(.07,.05,1.45,'E3B06C',(q*.73+(k-2)*.0,0,1.18+k*.4),p,bev=0);b.rotation_euler.y=d*1.05
+F['mech']=mech
+def amud(p):
+    box(1.3,.9,1.7,WL,(0,0,.85),p,bev=.08);box(1.0,.05,1.1,'8A5028',(0,-.46,.85),p,bev=.03);b=box(1.5,1.1,.14,WL,(0,0,1.8),p,bev=.05);b.rotation_euler.x=.25;b=box(.8,.6,.12,BL,(0,-.05,1.93),p,bev=.04);b.rotation_euler.x=.25
+F['amud']=amud
 Q=dict(kipa=st(q_kipa),chumash=st(d_book,.87,.9),sefer=st(d_scroll,.87,.95),tefilin=st(q_tefilin),etrog=st(q_etrog),gavia=st(d_cup,.87,.8),dvash=st(q_dvash),raashan=st(q_raashan,1.0),suka=st(q_suka),shofar=st(q_shofar),nerot=st(d_candles,.87,.85),tzitzit=st(q_tzitzit,1.0),chala=st(d_chala,.87,.95),mezuza=st(d_door,.87,.95),kupa=st(q_kupa),lulav=st(q_lulav),havdala=st(q_havdala),lev=st(q_lev),zayit=st(q_zayit),talit=st(q_talit),yayin=st(q_yayin),sidur=st(q_sidur),arava=st(q_arava),pesach=st(q_pesach),shma=st(q_shma))
 ALL={'f_'+k:v for k,v in F.items()};ALL.update({'q_'+k:v for k,v in Q.items()})
 i=M_.index("def bake(name):");j=M_.index("if __name__==",i);exec(M_[i:j].replace("ALL[name](root);","ALL[name](root);lite();"))
