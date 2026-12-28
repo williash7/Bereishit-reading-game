@@ -43,7 +43,7 @@ function map(){end();openPanel(panelHead('🗺️')+'<div class="trips">'+LIST.m
  speak('לְאָן נִסַּע?')}
 function go(id){var t=LIST.filter(function(x){return x.id===id})[0];if(!t)return;
  if(!known(t.letter)){speak('קֹדֶם נִלְמַד אֶת הָאוֹת '+letterSay(LETTERS.filter(function(l){return l[0].charAt(0)===t.letter})[0])+'!');return}
- var back=panelReturn;$('ov-panel').classList.remove('on');panelOpen=true;window.tripOn=true;document.body.classList.add('trip');run++;T={y:0,t:t,n:0,goal:6,eat:0,back:back,lock:true,miss:0,last:''};
+ var back=panelOpen||menuOpen?panelReturn:'world';$('ov-panel').classList.remove('on');panelOpen=true;window.tripOn=true;document.body.classList.add('trip');run++;T={y:0,t:t,n:0,goal:6,eat:0,back:back,lock:true,miss:0,last:''};
  box.className='on '+t.id+(t.climb?' climb':'');box.innerHTML=(t.far?FAR.replace(/#/g,t.far):'')+'<div class="ground"></div><div id="tcs"></div><div class="tv '+t.veh+'" style="'+(t.climb?'top:100%;left:38%':'top:46%;right:-60%')+';--ar:'+AR[t.veh]+'"><i style="background:'+u(t.veh)+' center/contain no-repeat">'+(t.veh==='plane'?'<span class="prop"></span>':'')+'</i></div>'+
   '<div class="scene" style="background-image:'+u(t.scene+(wide()?'-l':'-p'))+'"><button class="host '+t.host+'" data-act="tripHost" aria-label="" style="background-image:'+(t.stages?'none':u(t.host))+';--ha:'+AR[t.host]+'"></button><div class="gifts" id="tgs"></div></div>'+
   '<div class="top"><button data-act="tripEnd" aria-label="חזרה">🏠</button><span class="way">'+'<u style="background-image:'+u(t.host)+'"></u>'+'<b></b>'.repeat(T.goal)+'</span><button class="say" data-act="tripSay" aria-label="שוב">🔊</button></div>';
@@ -94,9 +94,13 @@ function give(ok,b){if(!T||T.lock)return;
  else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');chime([240,200]);badAnswer(T.c.label);T.miss++;speak('זֶה '+b.dataset.say+'. נְחַפֵּשׂ '+T.c.say+'!');if(T.miss>1)hint('.gf')}}
 function host(){var h=q('.host');h.classList.remove('yum');void h.offsetWidth;h.classList.add('yum');setTimeout(function(){h.classList.remove('yum')},720)}
 function finish(){$('tgs').innerHTML='';var first=!done[T.t.id];done[T.t.id]=(done[T.t.id]||0)+1;try{localStorage.setItem('bereishit.trips',JSON.stringify(done))}catch(e){}
- host();confetti();earn(first?12:6);speak(T.t.bye);later(2600,map)}
+ host();confetti();speak(T.t.bye);var m=MISSIONS[missionIdx];
+ if(started&&m&&m.key==='trip'&&forStage(gate)===T.t.id)later(2600,function(){end();panelReturn='world';closePanel();completeMission('trip',first?12:8)});
+ else{earn(first?12:6);later(2600,map)}}
+/* השלב שבו האות של היעד נלמדת */
+function forStage(g){var t=LIST.filter(function(x){return STAGES[g].l.some(function(l){return l.charAt(0)===x.letter})&&!(g&&stageLetters(g-1).some(function(l){return l.charAt(0)===x.letter}))})[0];return t&&t.id}
 function end(){if(!T)return;panelReturn=T.back;T=null;run++;window.tripOn=false;document.body.classList.remove('trip');panelOpen=false;box.className='';box.innerHTML=''}
 function act(a,arg,b){if(a==='journeys'){map();return true}if(a==='tripGo'){go(arg);return true}if(a.indexOf('trip')!==0||!T)return false;
  if(a==='tripEnd')map();else if(a==='tripSay')say();else if(a==='tripPick')pick(arg,b);else if(a==='tripFeed')give(arg,b);else if(a==='tripHost'){host();chime([300,360])}return true}
 addEventListener('resize',function(){if(!T)return;var L=lanes(box.querySelectorAll('.tc').length);[].forEach.call(box.querySelectorAll('.tc'),function(b,i){b.style.left=L[i][0]+'%';b.style.top=L[i][1]+'%'});q('.scene').style.backgroundImage=u(T.t.scene+(wide()?'-l':'-p'));var g=q('.ground');if(GR[T.t.ground])g.style.setProperty('--gw',Math.round(g.clientHeight*GR[T.t.ground])+'px');if(T.t.climb)stand(0);else q('.tv').style.top=idle()});
-return{act:act,map:map,go:go,end:end,state:function(){return T}}})();
+return{forStage:forStage,act:act,map:map,go:go,end:end,state:function(){return T}}})();

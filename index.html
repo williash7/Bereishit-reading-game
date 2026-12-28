@@ -1115,7 +1115,10 @@ function find(key,label,sayName,pool,pic,upto){
   if(i===5)pic(gate);if(i===6)go('memory',-10,17,'🧠','מִצְאוּ זוּגוֹת!',function(){G.memory()})});
  pic(gate+1);
  if(gate>0)go('nikud',17,-5,'🎯','שִׁמְעוּ וּבַחֲרוּ!',openNikud);
+ if(stageSentences(gate).length>1)go('sent',stationPos.x,stationPos.z-4.5,'🚃','בּוֹנִים מִשְׁפָּט בָּרַכֶּבֶת!',function(){G.sent()});
  go('catch',0,8,'🎈','תִּפְסוּ אֶת הַבַּלּוֹן!',function(){G.catch()});
+ /* שלב שבו נלמדה אות של יעד: יוצאים למסע */
+ var tr=window.TRIPS&&TRIPS.forStage(gate);if(tr)go('trip',0,21,'🗺️','יוֹצְאִים לַמַּסָּע!',function(){TRIPS.go(tr)});
  if(gate%3===2&&owned.length<SHOP.length)MISSIONS.push({key:'shop',type:'buy',x:shopPos.x,z:shopPos.z+3.6,r:4.4,
   short:'🛒',say:'קְנוּ בַּחֲנוּת!',open:openShop});
 }
