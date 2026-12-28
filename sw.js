@@ -1,5 +1,5 @@
 /* שומר את המשחק במכשיר. קוד: קודם מהרשת, ואם אין — מהשמור. תמונות ומודלים: מהשמור, ומתעדכנים ברקע. */
-var C='bereishit-6',CORE=['./','three.js','curriculum.js','icons.js','games.js','world.js','models.js','journeys.js','build.js','manifest.webmanifest','assets/models.dat','assets/home.dat','assets/hero-p.jpg','assets/hero-l.jpg','assets/list.json'];
+var C='bereishit-7',CORE=['./','three.js','curriculum.js','icons.js','games.js','world.js','models.js','journeys.js','build.js','manifest.webmanifest','assets/models.dat','assets/home.dat','assets/hero-p.jpg','assets/hero-l.jpg','assets/list.json'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(CORE)}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==C}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('message',function(e){if(e.data!=='all')return;e.waitUntil(caches.open(C).then(function(c){return fetch('assets/list.json').then(function(r){return r.json()}).then(function(l){
