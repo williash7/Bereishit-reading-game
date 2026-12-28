@@ -20,7 +20,7 @@ function clear(x,z,p){return Math.abs(x)>4.6&&Math.abs(z)>4.6&&Math.hypot(x,z)>1
   dummy.position.set(x,.24,z);dummy.rotation.set((rnd(i+.5)-.5)*.6,a,(rnd(i+.7)-.5)*.6);dummy.scale.setScalar(.7+rnd(i+.9)*.8);dummy.updateMatrix();m.setMatrixAt(n,dummy.matrix);
   m.setColorAt(n,c.set([0x6cc24f,0x8ad95f,0x57b14a][i%3]));n++}
  m.count=n;scene.add(m)})();
-var petalG=new THREE.SphereGeometry(.17,10,8),coreG=new THREE.SphereGeometry(.13,10,8),stemG=new THREE.CylinderGeometry(.035,.045,1,6);
+var petalG=new THREE.SphereGeometry(.17,7,5),coreG=new THREE.SphereGeometry(.13,7,5),stemG=new THREE.CylinderGeometry(.035,.045,1,6);
 (function(){var N=130,p=new THREE.InstancedMesh(petalG,std(0xffffff,.5),N*5),c=new THREE.InstancedMesh(coreG,std(0xffd23f,.5),N),s=new THREE.InstancedMesh(stemG,std(0x4fae4a,.7),N),col=new THREE.Color(),n=0;
  for(var i=0;i<1500&&n<N;i++){var a=rnd(i+9)*6.283,d=13+rnd(i+9.4)*29,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!clear(x,z,.8))continue;
   var h=.4+rnd(i)*.35;dummy.rotation.set(0,0,0);dummy.position.set(x,h/2,z);dummy.scale.set(1,h,1);dummy.updateMatrix();s.setMatrixAt(n,dummy.matrix);
@@ -128,7 +128,7 @@ function meet(k){if(uiBlocked())return;if(k.rest>0){k.joy=1.4;speak('שָׁלו�
 INTERACTS.push({x:0,z:0,r:3.4,label:'🙋 ▶',kid:null,open:function(){if(this.kid)meet(this.kid)}});
 var KI=INTERACTS[INTERACTS.length-1];
 /* מכשיר חלש: מורידים עומס לבד כדי שהמשחק יישאר חלק */
-var slow=0,seen=0,low=0,lastT=0;
+var slow=0,seen=0,low=LOWEND?1:0,lastT=0;
 function tune(){var n=performance.now(),d=n-lastT;lastT=n;if(d>1000||low>1)return;seen++;if(d>42)slow++;
  if(seen>=150){if(slow>95){low++;renderer.setPixelRatio(low===1?1:.8);if(low===2){renderer.shadowMap.enabled=false;scene.traverse(function(o){if(o.material)[].concat(o.material).forEach(function(m){m.needsUpdate=true})})}}seen=slow=0}}
 window.worldTick=function(dt){T+=dt;tune();gush=Math.max(0,gush-dt*.5);tickFountain();
