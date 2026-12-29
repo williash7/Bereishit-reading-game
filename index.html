@@ -426,7 +426,7 @@ var SHOP=[
  {id:'chala',kind:'chala',letter:'ח',emoji:'🍞',name:'חַלָּה',cat:'home',price:7,x:-13,z:-27,rot:.25,audio:'חַלּוֹ'},
  {id:'mezuza',kind:'mezuza',letter:'מ',emoji:'🚪',name:'מְזוּזָה',cat:'street',price:7,x:13,z:-27,rot:-.25,audio:'מְזוּזוֹ'},
  {id:'lulav',kind:'lulav',letter:'ל',emoji:'🌿',name:'לוּלָב',cat:'yard',price:6,x:-24,z:26,rot:.5,audio:'לוּלוֹב'},
- {id:'kupa',kind:'kupa',letter:'ק',emoji:'🪙',name:'קֻפַּת צְדָקָה',cat:'street',price:9,x:24,z:26,rot:-.5,audio:'קֻפַּס צְדוֹקוֹ'}];
+ {id:'kupa',kind:'kupa',letter:'צ',emoji:'🪙',name:'קֻפַּת צְדָקָה',cat:'street',price:9,x:24,z:26,rot:-.5,audio:'קֻפַּס צְדוֹקוֹ'}];
 var INTERACTS=[
  {x:0,z:32.5,r:4.6,label:'אָ ▶',open:function(){openKamatz()}},
  {x:26,z:9,r:5,label:'👂 ▶',open:function(){openListen()}},
@@ -445,7 +445,7 @@ document.addEventListener('click',function(e){
   else if(a==='skipIntro')endIntro();
   else if(a==='parentOpen')openParent();
   else if(a==='continue')continueGame();
-  else if(a==='gates')openGates();
+  else if(a==='gates'){var fw=started&&!menuOpen&&!panelOpen;openGates();if(fw)panelReturn='world'}
   else if(a==='dayTask')DAY.tell();
   else if(a==='stage')startStage(arg);
   else if(a==='lettersPanel')openLetters(arg);
@@ -535,11 +535,7 @@ function showRest(shabbat){if(window.TRIPS)TRIPS.end();if(window.BUILD)BUILD.exi
  speak(shabbat?v.join(' '):'סִיַּמְנוּ לְהַיּוֹם!')}
 /* אחרי צאת השבת או החג המשחק נפתח מעצמו */
 setInterval(function(){if(restShown&&restHoly&&!holyNow(new Date())){restShown=restHoly=false;playStart=Date.now();$('ov-rest').classList.remove('on');if(!started)showMenu()}else if(!restShown&&holyNow(new Date()))showRest(true)},20000);
-var restHold=null;
-$('restBtn').addEventListener('pointerdown',function(){restHold=setTimeout(function(){
- $('ov-rest').classList.remove('on');restShown=false;playStart=Date.now()},1200)});
-['pointerup','pointerleave'].forEach(function(ev){
- $('restBtn').addEventListener(ev,function(){clearTimeout(restHold)})});
+
 /* כתיב לקול של המכשיר בלבד. הוא קורא ו׳ עם חולם כעיצור (bvo, tovfsim), בולע הברה פתוחה בודדת, וקורא כָּל כ־kal */
 function devText(t){return t.replace(/(^|[^א-ת])כ\u05bc?\u05b8\u05bc?ל(?![א-ת\u05b0-\u05bc])/g,'$1כ\u05bc\u05b9ל').replace(/ש[\u05c1]?וֹלוֹים/g,'ש\u05c1\u05b9לוֹיִם')
  .replace(/([ב-הז-ת][\u05bc\u05c1\u05c2]*)ו\u05b9(?![א-ת])/g,'$1\u05b9א').replace(/([ב-הז-ת][\u05bc\u05c1\u05c2]*)ו\u05b9/g,'$1\u05b9')
@@ -1559,9 +1555,11 @@ function startStage(v,keep){
  resumeWorld();startMission(missionIdx)}
 function openGate(g){if(g>=gatesOpen)return;saveState();setGate(g);$('ov-panel').classList.remove('on');panelOpen=false;panelReturn='world';startStage('points',true)}
 function openGates(){
+ /* לכל שלב הבית שלו, והאות לידו */
+ function pic(g,t){return '<img class="hs" src="assets/st/'+g+'.webp" alt="" loading="lazy"><span class="ro"><b>'+t+'</b><small>שלב '+(g+1)+'</small></span>'}
  openPanel(panelHead('🗺️')+'<div class="gates">'+STAGES.map(function(x,gi){var t=(x.l.length?x.l.join(''):'')||(x.p.length?'א'+POINTS[x.p[0]][0]:'⭐');
-   return gi<gatesOpen?'<button class="gate open'+(gi===gate?' cur':'')+'" data-act="openGate" data-arg="'+gi+'"><span class="ex">'+t+'</span>'+(gi<gatesOpen-1?'⭐':'▶')+'</button>'
-    :'<button class="gate locked" data-act="lockedGate"><span class="ex">'+t+'</span>🔒</button>'}).join('')+(window.SIDDUR?SIDDUR.gates():'')+'</div><p class="feedback" id="gateFb"></p>','menu');
+   return gi<gatesOpen?'<button class="gate open'+(gi===gate?' cur':'')+'" data-act="openGate" data-arg="'+gi+'">'+pic(gi,t)+'<span class="mk">'+(gi<gatesOpen-1?'⭐':'▶')+'</span></button>'
+    :'<button class="gate locked" data-act="lockedGate">'+pic(gi,t)+'<span class="mk">🔒</span></button>'}).join('')+(window.SIDDUR?SIDDUR.gates():'')+'</div><p class="feedback" id="gateFb"></p>','menu');
  speak('בַּחֲרוּ!')}
 
 function lockedGate(name){$('gateFb').textContent='🔒';speak('עוֹד נָעוּל!')}
@@ -1844,7 +1842,7 @@ function animate(){requestAnimationFrame(animate);
   restTick+=dt;
   if(restTick>5&&!restShown){restTick=0;
    if(shabbatLocked(new Date()))showRest(true);
-   else if(playStart&&Date.now()-playStart>playMinutes*6e4)showRest(false)}
+  }
   var f={x:-Math.sin(camYaw),z:-Math.cos(camYaw)};
   var r={x:-f.z,z:f.x};
   var ix=joyVec.x,iy=-joyVec.y;
@@ -2002,6 +2000,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="hag.js"></script>
 <script src="surp.js"></script>
 <script src="point.js"></script>
+<script src="time.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){

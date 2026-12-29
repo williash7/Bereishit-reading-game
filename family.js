@@ -138,6 +138,8 @@ var EM={none:'אין קוד כזה. בדקו שוב את הספרות.',slow:'י
 function er(t){var e=el.querySelector('.er');if(e)e.textContent=t}
 function connect(c,who,pw,ky){st.wait=1;return(ky?Promise.resolve(ky):derive(pw,c)).then(function(k){ky=k;return join2(c,who,k)}).then(function(j){st.wait=0;if(j.ask){show('who',{c:c,ask:j.ask,ky:ky});return}if(j.ok){try{sessionStorage.removeItem('brs.hi')}catch(e){}set('bereishit.intro','1');reload();return}show('code',{c:c,pw:pw,er:EM[j.err]||EM.net})},function(){show('code',{c:c,pw:pw,er:EM.net})})}
 function click(e){var b=e.target.closest&&e.target.closest('[data-f]');if(!b||b.disabled||frozen)return;e.stopPropagation();var f=b.dataset.f,a=b.dataset.a,k;
+ /* נגמר הזמן של הילד הזה: מחליפים ילד רק דרך ההורה */
+ if(/^(open|pick|add|code)$/.test(f)&&a!==F.active&&window.TIME&&!TIME.free()&&!(document.getElementById('ov-parent').classList.contains('on'))){TIME.gate(function(){TIME.ok();b.isConnected?b.click():show('pick',{back:1})});return}
  if(f==='pick'&&kid(a).pin&&!(a===F.active&&st.back)){show('pin',{id:a,v:'',back:st.back});say2('מָה הַמִּסְפָּר הַסּוֹדִי?')}
  else if(f==='dig')dig(a);
  else if(f==='pins')show('gate',{id:a,to:'pins',x:12+Math.floor(Math.random()*8),y:6+Math.floor(Math.random()*4)});
