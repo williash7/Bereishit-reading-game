@@ -469,6 +469,7 @@ document.addEventListener('click',function(e){
   else if(window.TRIPS&&TRIPS.act(a,arg,b)){}
   else if(window.SIDDUR&&SIDDUR.act(a,arg,b)){}
   else if(window.BUILD&&BUILD.act(a,arg,b)){}
+  else if(window.POINT&&POINT.act(a,b)){}
   else if(window.GAMES&&GAMES.act&&GAMES.act(a,arg,b)){}
   else if(a==='lockedGate')lockedGate(arg);
   else if(a==='goMission')goMission();
@@ -1202,6 +1203,8 @@ function find(key,label,sayName,pool,pic,upto){
  function pic(i){if(PW.length<2)return;var w=PW[(PW.length-1-i%PW.length)];find('pic'+i,w.w,wordSay(w.w),PW.map(function(q){return{label:q.w,say:wordSay(q.w),pic:q.pic}}),w.pic)}
  /* האותיות החדשות: שם וצורה */
  X.l.forEach(function(l,i){var it=LP.filter(function(q){return q.label===l})[0];find('L'+i,it.label,it.say,LP.filter(function(q){return X.l.indexOf(q.label)<=i}).filter(function(q){return q.label!==l}))});
+ /* קודם צורת הנקודה לבדה, ורק אחר כך הלוח */
+ if(X.p.length)go('point',17,-5,X.p.map(function(p){return p==='o'||p==='w'?POINTS[p][0]:'\u25cc'+POINTS[p][0]}).join(' '),'לוֹמְדִים נְקֻדָּה חֲדָשָׁה!',function(){POINT.open()});
  go('kamatz',stationPos.x,stationPos.z-4.5,stageName(),'נֵלֵךְ לַתַּחֲנָה לִקְרֹא עַל הַלּוּחַ!',openKamatz);
  /* שלב קצר: עד ארבע הברות חדשות, ועוד שני משחקים שמתחלפים משלב לשלב. כל השאר מחכה במשחקים, בלי חובה */
  var pick=N.length?N:shuffle(SP).slice(0,4);if(pick.length>4){var step=pick.length/4;pick=[0,1,2,3].map(function(i){return pick[Math.floor(i*step)]})}
@@ -1302,7 +1305,11 @@ var listenRound=0,listenTarget=null,listenTries=0;
 var weak={},streak=0;
 function learn(label){learnedSyl[label]=1;if(collected.indexOf(label)<0)collected.push(label);if(window.onLearn)onLearn(label)}
 function goodAnswer(label){if(label&&weak[label]&&--weak[label]<=0)delete weak[label];
- streak++;if(streak>=5){streak=0;if(window.openTreasure)setTimeout(openTreasure,700)}}
+ streak++;if(streak>=5){streak=0;treasureDue=true}}
+/* האוצר לא קוטע משחק: הוא מחכה עד שחוזרים לעיר ויש רגע שקט */
+var treasureDue=false,treasureCalm=0;
+setInterval(function(){if(!treasureDue||!started||!playing||uiBlocked()||window.tripOn||spk||autoWalk||walkTarget||(window.BUILD&&BUILD.state().mode)||(window.MARKET&&MARKET.state().mode)||(MISSIONS[missionIdx]&&MISSIONS[missionIdx].type==='find')){treasureCalm=0;return}
+ if(++treasureCalm>=4){treasureCalm=0;treasureDue=false;if(window.openTreasure)openTreasure()}},500);
 function badAnswer(label){if(label)weak[label]=Math.min(4,(weak[label]||0)+2);streak=0}
 /* בחירה שמחזירה בעדינות את מה שהתבלבל */
 function pickWeak(pool){var w=pool.filter(function(x){return weak[x.label]});
@@ -1994,6 +2001,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="fx.js"></script>
 <script src="hag.js"></script>
 <script src="surp.js"></script>
+<script src="point.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){

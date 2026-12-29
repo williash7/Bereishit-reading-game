@@ -224,7 +224,7 @@ document.addEventListener('click',function(e){var r=e.target.closest&&e.target.c
 var ch=document.createElement('div');ch.id='chest';ch.innerHTML='<i class="ray"></i><button data-act="gChest" aria-label="אוצר"><img class="c0" src="assets/bg/chest0.webp" alt=""><img class="c1" src="assets/bg/chest1.webp" alt="">'+
  [[-120,-120],[-60,-170],[0,-190],[60,-170],[120,-120]].map(function(p){return '<span class="fly" style="--x:'+p[0]+'px;--y:'+p[1]+'px">🪙</span>'}).join('')+'</button>';document.body.appendChild(ch);
 var chT=null;
-window.openTreasure=function(){if(document.body.classList.contains('intro')||menuOpen||restShown)return;ch.className='on';speak('חָמֵשׁ בְּרֶצֶף! אוֹצָר!');clearTimeout(chT);chT=setTimeout(openChest,4200)};
+window.openTreasure=function(){if(document.body.classList.contains('intro')||menuOpen||restShown)return;ch.className='on';speak('תֵּבַת אוֹצָר!');clearTimeout(chT);chT=setTimeout(openChest,4200)};
 function openChest(){if(ch.className!=='on')return;clearTimeout(chT);ch.className='on open';earn(5);confetti();speak('חָמֵשׁ מַטְבְּעוֹת!');setTimeout(function(){ch.className=''},2900)}
 
 function hub(){hubOpen=true;var g=[['gFishing','🎣'],['gFruit','🍎'],['gKatch','🎈'],['gTrain','🚂'],['gSent','🚃'],['gMemory','🧠'],['gPics','🖼️'],['gListen','👂']];
