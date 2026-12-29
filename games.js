@@ -69,7 +69,7 @@ function open(kind,title,html,line,next){run++;st={kind:kind,n:0,run:run};
  var r=run;speak(line,function(){if(st&&st.run===r&&panelOpen)next()})}
 var hubOpen=false;
 function live(r){return st&&st.run===r&&panelOpen}
-function finish(coinsGain){var k=st.kind,kf=st.fix,m=mission(),r=st.run;if(kf)learn(kf.label);chime([523,659,784,1046]);confetti();speak(['יָפֶה מְאֹד!','כָּל הַכָּבוֹד!','אַלּוּף!'][st.run%2]);
+function finish(coinsGain){var k=st.kind,kf=st.fix,m=mission(),r=st.run;if(kf)learn(kf.label);chime([523,659,784,1046]);confetti();speak(['יָפֶה מְאֹד!','כָּל הַכָּבוֹד!','יָפֶה מְאֹד!'][st.run%2]);
  setTimeout(function(){if(!live(r))return;st=null;hubOpen=false;
   if(m&&m.key.indexOf(k)===0&&started&&(!m.target||kf&&kf.label===m.target.label)){panelReturn='world';closePanel();completeMission(m.key,coinsGain)}
   else{earn(coinsGain);closePanel()}},1500)}

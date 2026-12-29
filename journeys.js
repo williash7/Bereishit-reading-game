@@ -3,7 +3,7 @@
 var TRIPS=(function(){
 var LIST=[
  {id:'lion',letter:'א',veh:'plane',item:'puff',ground:'land',far:'puff',scene:'savana',host:'lion',gift:'fruit',mouth:[.5,.44],sky:'#58b8f1,#a9e0fb 62%,#e9faff',
-  go:'טָסִים אֶל הָאַרְיֵה! דֶּרֶךְ אֵיזֶה עָנָן נָטוּס?',arrive:'הִגַּעְנוּ אֶל הָאַרְיֵה! הוּא רָעֵב! מָה נִתֵּן לוֹ?',bye:'תּוֹדָה! הָיָה טָעִים!'},
+  go:'דֶּרֶךְ אֵיזֶה עָנָן נָטוּס?',arrive:'הִגַּעְנוּ אֶל הָאַרְיֵה! הוּא רָעֵב! מָה נִתֵּן לוֹ?',bye:'תּוֹדָה! הָיָה טָעִים!'},
  {id:'camel',letter:'ג',low:1,veh:'jeep',item:'sign',ground:'dunes',scene:'desert',host:'camel',gift:'pail',mouth:[.06,.32],sky:'#8fd0f5,#ffedc6 17%,#f8d994 17.2%,#efc677 80%',
   go:'נוֹסְעִים בַּמִּדְבָּר! אֶל אֵיזֶה שֶׁלֶט נִסַּע?',arrive:'הִנֵּה הַגָּמָל! הוּא צָמֵא! אֵיזֶה דְּלִי מַיִם נִתֵּן לוֹ?',bye:'תּוֹדָה! אֵיזֶה מַיִם טוֹבִים!'},
  {id:'snow',letter:'ה',climb:1,veh:'climber',item:'ledge',ground:'wall',scene:'summit',host:'snow3',stages:1,gift:'snowball',mouth:[.5,.55],sky:'#a9bdd2,#a9bdd2',
@@ -11,7 +11,7 @@ var LIST=[
  {id:'sea',letter:'י',veh:'ship',item:'buoy',low:1,ground:'sea',far:'ripple',scene:'beach',host:'dolphin',gift:'ball',mouth:[.06,.42],sky:'#8fd6f8,#e6f8ff 17%,#5cbdec 17.2%,#2f93d3 80%',
   go:'מַפְלִיגִים בַּיָּם! אֶל אֵיזֶה מָצוֹף נָשׁוּט?',arrive:'הִנֵּה הַדּוֹלְפִין! הוּא רוֹצֶה לְשַׂחֵק! אֵיזֶה כַּדּוּר נִזְרֹק לוֹ?',bye:'אֵיזֶה כֵּיף בַּיָּם!'},
  {id:'kotel',letter:'כ',show:'כּ',veh:'airb',item:'puff',ground:'land',far:'puff',scene:'kotel',host:'tzbox',gift:'coinb',mouth:[.5,.02],sky:'#6fc3f3,#c8ecfc 62%,#fff6dd',
-  go:'טָסִים אֶל הַכֹּתֶל! דֶּרֶךְ אֵיזֶה עָנָן נָטוּס?',arrive:'הִגַּעְנוּ אֶל הַכֹּתֶל! בּוֹאוּ נִתֵּן צְדָקָה! אֵיזֶה מַטְבֵּעַ?',bye:'אֵיזוֹ מִצְוָה גְּדוֹלָה!'},
+  go:'דֶּרֶךְ אֵיזֶה עָנָן נָטוּס?',arrive:'הִגַּעְנוּ אֶל הַכֹּתֶל! בּוֹאוּ נִתֵּן צְדָקָה! אֵיזֶה מַטְבֵּעַ?',bye:'אֵיזוֹ מִצְוָה גְּדוֹלָה!'},
  {id:'moon',letter:'ל',veh:'rocket',item:'planet',items:3,ground:'night',far:'star1',scene:'space',host:'moon',gift:'starb',mouth:[.5,.5],sky:'#23235f,#4b4bb8 60%,#8b80ea',
   go:'טָסִים אֶל הַלְּבָנָה! אֶל אֵיזֶה כּוֹכָב נָטוּס?',arrive:'הִגַּעְנוּ אֶל הַלְּבָנָה! אֵיזֶה כּוֹכָב נִתֵּן לָהּ?',bye:'תּוֹדָה! לַיְלָה טוֹב!'},
  {id:'monkey',letter:'ק',climb:1,veh:'climber',item:'leaf',ground:'jwall',scene:'jungle',host:'monkey',gift:'fruit',mouth:[.5,.4],sky:'#4c9f57,#4c9f57',
