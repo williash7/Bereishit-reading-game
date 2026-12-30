@@ -26,9 +26,9 @@ def shelf(p):
     cs=[RD,BL,YL,'67CB6A',PU,'FF9A4D',NV]
     for k,z in enumerate((.2,1.45,2.75)):
         x=-1.32
-        for j in range(9):
+        for j in range(3 if k==1 else 9): # המדף האמצעי פנוי לחפצים של הילד
             w=.2+.05*((j*3+k)%3);h=.8+.1*((j+k*2)%3);
-            if j==5 and k==1:x+=.45
+            if x+w>1.4:break
             box(w,.62,h,cs[(j*2+k*3)%7],(x+w/2,-.06,z+h/2),p,bev=.03);x+=w+.045
 def basketf(p):
     cone(.72,.95,.95,'D99A52',(0,0,.48),p)
@@ -540,6 +540,30 @@ def door0(p): # דלת בלי מזוזה: את המזוזה קובע הילד
     ball(.1,YL,(.5,-.28,1.35),p)
 F['door']=door0
 def ring(p,r,z,t,c,n=33):tube([(math.cos(a*2*math.pi/(n-1))*r,math.sin(a*2*math.pi/(n-1))*r,z) for a in range(n)],t,c,p)
+# ארון ומקרר שנפתחים: גוף עם מדפים, ודלתות שהציר שלהן ב־x=0
+IN='F0C58E'
+def closeto(p):
+    box(1.9,.1,2.6,'B9783A',(0,.4,1.45),p,bev=.03)
+    for q in(-1,1):box(.1,.9,2.6,WD,(q*.9,0,1.45),p,bev=.03);cone(.12,.08,.3,'8A5230',(q*.72,0,.05),p)
+    box(2.1,1,.2,'8A5230',(0,0,2.8),p,bev=.07);box(1.9,.9,.12,WD,(0,0,.2),p,bev=.03)
+    for z in(1.06,1.9):box(1.72,.74,.07,IN,(0,.0,z),p,bev=.02)
+def cdoor(s):
+    def f(p):box(.9,.1,2.42,'D9985F',(s*.45,-.05,0),p,bev=.06);box(.62,.05,.95,'E8AC74',(s*.45,-.1,.6),p,bev=.03);box(.62,.05,.95,'E8AC74',(s*.45,-.1,-.6),p,bev=.03);box(.78,.03,2.2,IN,(s*.45,.01,0),p,bev=0);ball(.07,YL,(s*.76,-.15,0),p)
+    return f
+F['closeto']=closeto;F['closetl']=cdoor(1);F['closetr']=cdoor(-1)
+def fridgeo(p):
+    CW='E9F4FA';CI='F7FCFF'
+    box(1.9,.14,4,CW,(0,.68,2.05),p,bev=.06)
+    for q in(-1,1):box(.14,1.4,4,CW,(q*.88,.03,2.05),p,bev=.05)
+    for z,h in((.13,.18),(3.97,.18)):box(1.9,1.42,h,CW,(0,.03,z),p,bev=.06)
+    for z in(1.12,2.06,3.0):box(1.64,1.2,.05,'A9DDF2',(0,.04,z),p,bev=.01)
+    ball(.12,'FFF6C8',(0,.5,3.78),p,emit=1)
+def fridged(p):
+    box(1.9,.16,3.96,'E9F4FA',(.95,-.08,0),p,bev=.08);box(1.92,.05,.06,'A9BDCB',(.95,-.15,.72),p,bev=.01);box(1.6,.04,3.6,'D3E6F0',(.95,.02,0),p,bev=.01)
+    for z in(1.17,.07):box(.1,.16,.6,'8FA3B8',(1.63,-.22,z),p,bev=.04)
+    ball(.14,RD,(.6,-.18,1.37),p);ball(.14,YL,(.9,-.18,1.17),p);ball(.14,'67CB6A',(.55,-.18,1.02),p)
+    for z in(-1.2,-.2):box(1.5,.24,.3,'B5E2F5',(.95,.12,z),p,bev=.03)
+F['fridgeo']=fridgeo;F['fridged']=fridged
 NV2='3A4560'
 def negel(p): # נעגל וואסער: קערה וספל עם שתי ידיות, מים בפנים
     cone(1.35,1.0,.16,'8FA3B8',(0,0,.1),p);cone(1.05,1.75,.75,'BFD2E2',(0,0,.5),p,seg=36);ring(p,1.75,.88,.1,'E9F1F8',25);cone(1.55,1.55,.06,'6CC8F6',(0,0,.9),p,seg=30)
