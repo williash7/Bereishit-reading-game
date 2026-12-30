@@ -60,7 +60,7 @@ var css3=document.createElement('style');css3.textContent=['sky','pond','orch','
 function mission(){return MISSIONS[missionIdx]}
 /* מה שהילד כבר למד */
 function syllables(){return listenPool()}
-function words(){var n=stageWords(gate).map(function(w){return{w:w.w,s:w.s,pic:w.pic,isNew:gate>0&&!allowedWord(w.w,gate-1)}});return shuffle(n).sort(function(a,b){return (b.isNew?1:0)-(a.isNew?1:0)})}
+function words(){var n=stageWords(gate).map(function(w){return{w:w.w,s:w.s,pic:w.pic,isNew:gate>0&&!allowedWord(w.w,gate-1)}});return freshFirst(n)}
 function distinct(pool,target,n){var u={};u[soundKey(target.say)]=1;
  return shuffle(pool).filter(function(x){var k=soundKey(x.say);if(u[k])return false;u[k]=1;return true}).slice(0,n)}
 function dots(n,t){var s='';for(var i=0;i<t;i++)s+=i<n?'⭐':'☆';return s}
@@ -83,7 +83,7 @@ function katchRound(){var p=syllables(),t=target(p),o=shuffle([t].concat(distinc
  $('sky').innerHTML=o.map(function(x,i){return '<button class="bal'+(x.label.length>4?' w3':'')+'" data-act="gCatch" data-arg="'+(x===t?1:0)+'" style="left:'+Math.round(Math.min(gap,bw+30)*i+Math.max(0,(W-bw-Math.min(gap,bw+30)*(o.length-1))/2))+'px;--s:'+pic3('balloon'+(i+st.n)%6)+';animation-duration:'+(11+i%3*1.6)+'s;animation-delay:-'+(2.2+[1.6,0,2.4,.8][i%4])+'s">'+x.label+'</button>'}).join('');
  $('gFb').textContent=dots(st.n,st.goal)}
 /* כשהמשימה היא אות מסוימת — דווקא היא המטרה */
-function target(p){if(!st.fix)return pickWeak(p);var h=p.filter(function(x){return x.label===st.fix.label})[0];if(!h){h=st.fix;p.push(h)}return h}
+function target(p){st.had=st.had||[];if(!st.fix||st.had.length&&st.had.length%3){var z=pickNext(p,st.had);st.had.push(z.label);return z}st.had.push(st.fix.label);var h=p.filter(function(x){return x.label===st.fix.label})[0];if(!h){h=st.fix;p.push(h)}return h}
 function sayT(){if(st&&st.t)speak(st.kind==='pics'&&!st.lock?READ:st.t.say)}
 function doCatch(ok,b){if(b.classList.contains('pop')||st.lock)return;
  if(ok==='1'){st.lock=true;b.classList.add('pop');chime([660,880]);st.n++;goodAnswer(st.t.label);speak(st.t.say);$('gFb').textContent=dots(st.n,st.goal);
@@ -98,9 +98,9 @@ function train(){open('train','🚂','<div class="bigpic" id="gPic"></div><div c
 /* 3ב. רכבת המשפטים: כל קרון הוא מילה */
 function sent(){open('sent','🚂','<div class="bigpic" id="gPic"></div><div class="center"><button class="listen" data-act="gSay">🔊</button></div><div class="track" id="gTr" dir="rtl"></div><div class="pcs" id="gPc" dir="rtl"></div>',
   'שִׁמְעוּ אֶת הַמִּשְׁפָּט, וּבְנוּ אוֹתוֹ בַּקְּרוֹנוֹת!',function(){sayT()});
- var a=stageSentences(gate),n=a.filter(function(x){return gate>0&&!allowedWord(x.w.replace(/ /g,''),gate-1)});st.list=shuffle(n).concat(shuffle(a.filter(function(x){return n.indexOf(x)<0}))).slice(0,3);trainRound()}
+ var a=stageSentences(gate),n=a.map(function(x){x.isNew=gate>0&&!allowedWord(x.w.replace(/ /g,''),gate-1);return x});st.list=freshFirst(n).slice(0,3);trainRound()}
 function sentSay(t){return t.split(' ').map(wordSay).join('. ')}
-function trainRound(){var w=st.list[st.n];st.t={label:w.w,say:sentSay(w.w)};st.w=w;st.at=0;st.miss=0;
+function trainRound(){var w=st.list[st.n];sawWord(w.w);st.t={label:w.w,say:sentSay(w.w)};st.w=w;st.at=0;st.miss=0;
  st.parts=w.s.map(function(x){return{t:x,say:wordSay(x)}});
  $('gPic').textContent=w.pic||'🔊';$('gPic').style.display=w.pic?'':'none';
  var extra=words().filter(function(q){return q.w!==w.w&&(st.kind==='sent'?w.s.indexOf(q.w)<0&&q.w.length<11&&q.w.length>5:q.s.length>1)&&w.s.indexOf(q.s[0])<0&&soundKey(wordSay(q.s[0]))!==soundKey(st.parts[0].say)})[0];
@@ -123,7 +123,7 @@ function piece(i,b){if(st.lock)return;i=+i;
 function memory(){open('memory','🧠','<div class="mem" id="gMem"></div>','הִפְכוּ קְלָפִים, וּמִצְאוּ זוּגוֹת!',function(){});
  var c=[];
  if(words().filter(function(w){return w.pic}).length<4){var p=syllables(),t=pickWeak(p);[t].concat(distinct(p.filter(function(x){return x!==t}),t,3)).forEach(function(x,i){c.push({k:i,h:x.label,say:x.say},{k:i,h:x.label,say:x.say})})}
- else{var seen={};words().filter(function(w){if(!w.pic||seen[w.pic])return false;return seen[w.pic]=1}).slice(0,4).forEach(function(w,i){c.push({k:i,h:w.w,say:wordSay(w.w)},{k:i,h:w.pic,say:wordSay(w.w)})})}
+ else{var seen={};words().filter(function(w){if(!w.pic||seen[w.pic])return false;return seen[w.pic]=1}).slice(0,4).forEach(function(w,i){sawWord(w.w);c.push({k:i,h:w.w,say:wordSay(w.w)},{k:i,h:w.pic,say:wordSay(w.w)})})}
  st.c=shuffle(c);st.up=[];
  $('gMem').innerHTML=st.c.map(function(x,i){return '<button class="mc" data-act="gFlip" data-arg="'+i+'">⭐</button>'}).join('');coach('#gMem .mc','memory')}
 function flip(i,b){if(st.lock||b.classList.contains('up'))return;var x=st.c[i];b.classList.add('up');b.textContent=x.h;speak(x.say);st.up.push([x,b]);
@@ -134,9 +134,9 @@ function flip(i,b){if(st.lock||b.classList.contains('up'))return;var x=st.c[i];b
 /* 5. קוראים מילה ובוחרים תמונה */
 /* הילד קורא לבד: את המילה שומעים רק אחרי שבחר בתמונה הנכונה */
 var READ='קִרְאוּ אֶת הַמִּלָּה, וּמִצְאוּ אֶת הַתְּמוּנָה!';
-function pics(){open('pics','🖼️','<div class="verse" id="gW"></div><div class="pick" id="gP"></div>','קִרְאוּ אֶת הַמִּלָּה, וּמִצְאוּ אֶת הַתְּמוּנָה!',function(){});
- st.list=words().filter(function(w){return w.pic}).slice(0,5);picRound()}
-function picRound(){var w=st.list[st.n],u={};u[w.pic]=1;st.miss=0;st.t={label:w.w,say:wordSay(w.w)};
+function pics(){var up={};open('pics','🖼️','<div class="verse" id="gW"></div><div class="pick" id="gP"></div>','קִרְאוּ אֶת הַמִּלָּה, וּמִצְאוּ אֶת הַתְּמוּנָה!',function(){});
+ st.list=words().filter(function(w){if(!w.pic||up[w.pic])return false;return up[w.pic]=1}).slice(0,5);picRound()}
+function picRound(){var w=st.list[st.n];sawWord(w.w);var u={};u[w.pic]=1;st.miss=0;st.t={label:w.w,say:wordSay(w.w)};
  var o=shuffle([w].concat(words().filter(function(q){if(!q.pic||u[q.pic])return false;return u[q.pic]=1}).slice(0,2)));
  $('gW').textContent=w.w;$('gP').innerHTML=o.map(function(x){return '<button data-act="gPic" data-arg="'+(x.w===w.w?1:0)+'">'+x.pic+'</button>'}).join('');$('gFb').textContent=dots(st.n,st.list.length)}
 function pic(ok,b){if(st.lock)return;
@@ -177,25 +177,29 @@ function gather(kind,tg){var fish=kind==='fish';
  open(kind,fish?'🎣':'🍎','<div class="center" style="display:flex;gap:14px;justify-content:center;align-items:center"><span class="want" id="gWant"></span><button class="listen" data-act="gSay">🔊</button></div><div class="'+(fish?'pond':'orch')+'" id="gA">'+(fish?'<span class="rod" id="gRod"></span>':'')+'</div>',
   fish?'דּוּגוּ רַק אֶת הָאוֹת שֶׁאֲנִי אוֹמֶרֶת!':'קִטְפוּ רַק מָה שֶׁאֲנִי אוֹמֶרֶת!',function(){sayT()});
  st.n=0;st.fix=tg&&tg.say?tg:null;gatherRound()}
-function gatherRound(){var fish=st.kind==='fish',p=syllables(),byMark=!fish&&gate>0&&!st.fix&&st.n===1,all=[],t;
+function gatherRound(){st.q=null;var fish=st.kind==='fish',p=syllables(),byMark=!fish&&gate>0&&st.n===1,all=[],t;
  if(byMark){ /* אוספים לפי הנקודה: אותיות שונות, אותה נקודה */
   var K=stagePoints(gate).filter(function(q){return 'kpesiu'.indexOf(q)>-1&&q.length===1}),kk=STAGES[gate].p.filter(function(q){return K.indexOf(q)>-1})[0]||K[Math.floor(Math.random()*K.length)],ms=K.map(function(q){return POINTS[q][0]}),m=POINTS[kk][0],nm=POINTS[kk][pron==='chabad'?1:2],L=shuffle(stageLetters(gate).filter(function(l){return !/[ךםןףץ]/.test(l)}));while(L.length<8)L=L.concat(L);
   t={label:'◌'+m,say:nm};for(var i=0;i<4;i++)all.push({h:L[i]+m,ok:1});var o=ms.filter(function(x){return x!==m});for(i=4;i<8;i++)all.push({h:L[i]+o[i%o.length],ok:0})}
- else{t=target(p);for(i=0;i<4;i++)all.push({h:t.label,ok:1});var d=distinct(p.filter(function(x){return x!==t}),t,4);for(i=0;i<4&&d.length;i++)all.push({h:d[i%d.length].label,say:d[i%d.length].say,ok:0})}
+ else{ /* ארבע הברות שונות, אחת אחרי השנייה; השאר מסיחים */
+  st.had=[];var q4=[];for(i=0;i<4;i++){var z=target(p);if(i&&st.fix&&i===3&&z.label===st.fix.label&&p.length>3)z=pickNext(p,st.had);for(var tr=0;tr<6&&i&&q4.some(function(w){return w.label!==z.label&&soundKey(w.say)===soundKey(z.say)});tr++)z=pickNext(p,st.had);q4.push(z)}
+  q4.forEach(function(z){all.push({h:z.label,say:z.say,ok:0})});var hv=q4.map(function(z){return soundKey(z.say)}),d=shuffle(p).filter(function(x){var k=soundKey(x.say);if(hv.indexOf(k)>-1)return false;hv.push(k);return true}).slice(0,4);for(i=0;i<4;i++){var y=d[i]||p[i%p.length];all.push({h:y.label,say:y.say,ok:0})}
+  st.q=q4;t=q4[0]}
  st.t=t;st.miss=0;st.got=0;st.lock=false;$('gWant').textContent=t.label;all=shuffle(all);
  [].forEach.call($('gA').querySelectorAll('.fi,.fr'),function(x){x.remove()});
  var pos=[[20,15],[43,7],[66,15],[10,36],[33,30],[56,33],[78,37],[45,53]];
  $('gA').insertAdjacentHTML('beforeend',all.map(function(x,i){
-  return fish?'<button class="fi'+(i%2?' rv':'')+'" data-act="gTake" data-arg="'+x.ok+'" data-say="'+(x.say||'')+'" style="top:calc((100% - var(--fh))*'+(.02+i*.137).toFixed(3)+');--s:'+pic3('fish'+i%6)+';animation-duration:'+(13+i%4*2.2)+'s;animation-delay:-'+(i*3.7%13)+'s"><b>'+x.h+'</b></button>'
-   :'<button class="fr" data-act="gTake" data-arg="'+x.ok+'" data-say="'+(x.say||'')+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;--s:'+pic3('fruit'+i%3)+';animation-delay:-'+i*.4+'s">'+x.h+'</button>'}).join(''));
+  return fish?'<button class="fi'+(i%2?' rv':'')+'" data-act="gTake" data-arg="'+x.ok+'" data-h="'+x.h+'" data-say="'+(x.say||'')+'" style="top:calc((100% - var(--fh))*'+(.02+i*.137).toFixed(3)+');--s:'+pic3('fish'+i%6)+';animation-duration:'+(13+i%4*2.2)+'s;animation-delay:-'+(i*3.7%13)+'s"><b>'+x.h+'</b></button>'
+   :'<button class="fr" data-act="gTake" data-arg="'+x.ok+'" data-h="'+x.h+'" data-say="'+(x.say||'')+'" style="left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;--s:'+pic3('fruit'+i%3)+';animation-delay:-'+i*.4+'s">'+x.h+'</button>'}).join(''));
  basket()}
 function basket(){$('gFb').textContent=(st.kind==='fish'?'🪣 ':'🧺 ')+dots(st.got,4)}
-function take(ok,b){if(st.lock||b.classList.contains('got'))return;var fish=st.kind==='fish';
+function take(ok,b){if(st.lock||b.classList.contains('got'))return;var fish=st.kind==='fish';if(st.q)ok=b.dataset.h===st.t.label?'1':'0';
  if(ok==='1'){b.classList.add('got');st.got++;chime([520+st.got*70,700+st.got*70]);basket();speak(st.t.say);
   if(fish){var a=$('gA').getBoundingClientRect(),q=b.getBoundingClientRect(),rod=$('gRod');b.style.left=(q.left-a.left)+'px';b.style.top=(q.top-a.top)+'px';b.style.animation='none';void b.offsetWidth;rod.style.left=(q.left-a.left+q.width/2)+'px';rod.style.height=(q.top-a.top+10)+'px';b.classList.add('reel');after(650,function(){rod.style.height='0'})}
-  if(st.got>=4){st.lock=true;goodAnswer(st.t.label);st.n++;if(st.n>=(st.fix?1:2))finish(st.fix?3:6);else after(1500,function(){gatherRound();sayT()})}}
+  if(st.got>=4){st.lock=true;goodAnswer(st.t.label);st.n++;if(st.n>=(st.fix&&(fish||gate<1)?1:2))finish(st.fix?3:6);else after(1500,function(){gatherRound();sayT()})}
+  else if(st.q){goodAnswer(st.t.label);st.lock=true;st.miss=0;after(fish?1150:1000,function(){st.t=st.q[st.got];st.lock=false;$('gWant').textContent=st.t.label;$('gWant').animate&&$('gWant').animate([{transform:'scale(.6)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:420});sayT()})}}
  else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');st.miss++;badAnswer(st.t.label);speak((b.dataset.say?'זֶה '+b.dataset.say+'. ':'')+st.t.say);
-  if(st.miss>=2)[].forEach.call($('gA').querySelectorAll('[data-arg="1"]:not(.got)'),function(x){x.classList.add('lit')})}}
+  if(st.miss>=2)[].forEach.call($('gA').querySelectorAll('[data-act="gTake"]:not(.got)'),function(x){if(st.q?x.dataset.h===st.t.label:x.dataset.arg==='1')x.classList.add('lit')})}}
 
 /* 10. הבית שלי: אות שנאספה היא מפתח לחפצים שמתחילים בה */
 var STUFF=[['א','אֲרוֹן','🗄️',0,5],['ב','בַּלּוֹן','🎈',0,4],['ג','גָּבִיעַ','🏆','גּוֹבִיעַ',6],['ד','דֶּלֶת','🚪','דֶּלֶס',5],['ה','הֲדַס','🌿',0,4],['ו','וֶרֶד','🌹',0,4],['ז','זֵר','💐','זֵייר',4],

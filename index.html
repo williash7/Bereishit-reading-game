@@ -365,7 +365,7 @@ body.c3w #ov-menu,body.c3w .wmap{background:none!important}body.c3w #wmPath,body
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">59</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">60</b></p>
 </div></div>
 
 
@@ -1241,14 +1241,17 @@ function find(key,label,sayName,pool,pic,upto){
  var X=STAGES[gate],LP=stageLetters(gate).map(function(l){return{label:l,say:letterSay(LETTERS.filter(function(q){return q[0]===l})[0])}}),SP=listenPool(),N=SP.filter(function(x){return x.isNew}),W=stageWords(gate),PW=W.filter(function(w){return w.pic});
  /* התמונות האחרות לא דורשות קריאה, ולכן הן מכל המילים שבמשחק */
  function allPics(){var L=[];for(var g=0;g<STAGES.length;g++)stageWords(g).forEach(function(q){if(q.pic&&L.every(function(z){return z.pic!==q.pic}))L.push({label:q.w,say:wordSay(q.w),pic:q.pic})});return L}
- function pic(i){if(PW.length<2)return;var w=PW[(PW.length-1-i%PW.length)];find('pic'+i,w.w,wordSay(w.w),allPics(),w.pic)}
+ function pic(i){if(!PW.length)return;var pk=PW.map(function(w,j){return{w:w,k:(wseen[w.w]||0)*2-(gate>0&&!allowedWord(w.w,gate-1)?1:0)-j*.001}}).sort(function(a,b){return a.k-b.k}),w=pk[0].w;find('pic'+i,w.w,wordSay(w.w),allPics(),w.pic)}
  /* האותיות החדשות: שם וצורה */
  X.l.forEach(function(l,i){var it=LP.filter(function(q){return q.label===l})[0];find('L'+i,it.label,it.say,LP.filter(function(q){return X.l.indexOf(q.label)<=i}).filter(function(q){return q.label!==l}))});
  /* קודם צורת הנקודה לבדה, ורק אחר כך הלוח */
  if(X.p.length)go('point',17,-5,X.p.map(function(p){return p==='o'||p==='w'?POINTS[p][0]:'\u25cc'+POINTS[p][0]}).join(' ')+' נְקֻדָּה','לוֹמְדִים נְקֻדָּה חֲדָשָׁה!',function(){POINT.open()});
  go('kamatz',stationPos.x,stationPos.z-4.5,stageName(),'נֵלֵךְ לַתַּחֲנָה לִקְרֹא עַל הַלּוּחַ!',openKamatz);
  /* שלב קצר: עד ארבע הברות חדשות, ועוד שני משחקים שמתחלפים משלב לשלב. כל השאר מחכה במשחקים, בלי חובה */
- var pick=N.length?N:shuffle(SP).slice(0,4);if(pick.length>4){var step=pick.length/4;pick=[0,1,2,3].map(function(i){return pick[Math.floor(i*step)]})}
+ var pick;(function(){var R=SYL.map(function(q,i){return{x:SP[i],l:X.l.indexOf(q[3])>-1,p:X.p.indexOf(q[4])>-1,L:q[3],P:q[4],i:i}}),A=R.filter(function(r){return r.l&&r.p}),B=R.filter(function(r){return!r.l&&r.p}),C=R.filter(function(r){return r.l&&!r.p}),O=R.filter(function(r){return!r.l&&!r.p}),out=[],uL={},uP={};
+  function one(G,seed){var c=G.filter(function(r){return out.indexOf(r)<0});if(!c.length)return false;c=c.map(function(r){return{r:r,k:(uL[r.L]||0)*2+(uP[r.P]||0)*1.5+Math.random()}}).sort(function(a,b){return a.k-b.k});var r=c[0].r;out.push(r);uL[r.L]=(uL[r.L]||0)+1;uP[r.P]=(uP[r.P]||0)+1;return true}
+  /* שתיים מהחדש של השלב, ושתיים בהגרלה מכל האותיות והנקודות שכבר נלמדו */
+  var nw=[A,B,C].filter(function(G){return G.length});if(nw.length)one(nw[0]);if(nw.length)one(nw[1%nw.length]);[O,O,O,B,C,A,B,C].forEach(function(G){if(out.length<4)one(G)});if(out.length>2&&Math.random()<.5)out.splice(1,0,out.splice(2,1)[0]);pick=out.map(function(r){return r.x})})();
  var SX=stationPos.x,SZ=stationPos.z-4.5,ex=[['listen',26,9,'👂','נֵלֵךְ לִשְׁמֹעַ, וְנִמְצָא מָה שָׁמַעְנוּ!',openListen]];
  if(gate>0)ex.push(['nikud',17,-5,'🎯','נֵלֵךְ לִשְׁמֹעַ, וְנִבְחַר אֵיךְ כּוֹתְבִים!',openNikud]);
  if(W.filter(function(w){return w.s.length>1}).length>1)ex.push(['train',SX,SZ,'🚂','נֵלֵךְ לָרַכֶּבֶת לִבְנוֹת מִלָּה!',function(){G.train()}]);
@@ -1305,6 +1308,7 @@ function startMission(i){missionIdx=i;var m=MISSIONS[i];
 
 function completeMission(key,coinsGain){if(MISSIONS[missionIdx]&&MISSIONS[missionIdx].key===key){
   if(coinsGain&&!rewarded[key]){rewarded[key]=true;earn(coinsGain)}
+  if(/^pic/.test(key)&&MISSIONS[missionIdx].items)sawWord(MISSIONS[missionIdx].items[0].label);
   if(window.DAY&&/^(L|find|pic)/.test(key))DAY.hit(/^pic/.test(key)?'word':'find');
   confetti();startMission(missionIdx+1)}}
 var nearInteract=null;
@@ -1346,6 +1350,15 @@ var listenRound=0,listenTarget=null,listenTries=0;
 
 /* ===== מעקב: מה נלמד, מה עוד מתבלבל, ורצף הצלחות ===== */
 var weak={},streak=0;
+/* כמה פעמים כבר ראינו כל מילה וכל משפט: מתחילים במה שעוד לא ראינו, וכך כלום לא חוזר סתם */
+var wseen={};function sawWord(w){wseen[w]=(wseen[w]||0)+1}
+function freshFirst(L){var k=new Map();L.forEach(function(x){k.set(x,(wseen[x.w]||0)*2-(x.isNew?1:0)+Math.random()*.9)});return L.slice().sort(function(a,b){return k.get(a)-k.get(b)})}
+/* הברה אחרת מאלה שכבר היו במשחק הזה: קודם החדשות של השלב, ואז חזרה */
+function pickNext(pool,had){var L=pool.filter(function(x){return had.indexOf(x.label)<0}),n=L.filter(function(x){return x.isNew}),w=L.filter(function(x){return weak[x.label]});if(!L.length)return pickWeak(pool);if(w.length&&Math.random()<.25)return any(w);if(n.length&&Math.random()<.3)return any(n);
+ /* הגרלה מכל מה שנלמד: קודם אות ואז נקודה, ומעדיפים אות ונקודה שעוד לא היו במשחק הזה */
+ var ls=had.map(function(q){return q.replace(/[\u05b0-\u05bb]|ו[\u05b9\u05bc]$/g,'')}),ps=had.map(mk),mkF=L.filter(function(x){return ls.indexOf(x.label.replace(/[\u05b0-\u05bb]|ו[\u05b9\u05bc]$/g,''))<0}),G=mkF.length?mkF:L,H=G.filter(function(x){return ps.indexOf(mk(x.label))<0});return any(H.length?H:G);
+ function mk(q){return(q.match(/[\u05b0-\u05bb]|ו[\u05b9\u05bc]$/)||[''])[0]}}
+function any(L){return L[Math.floor(Math.random()*L.length)]}
 function learn(label){learnedSyl[label]=1;if(collected.indexOf(label)<0)collected.push(label);if(window.onLearn)onLearn(label)}
 function goodAnswer(label){if(label&&weak[label]&&--weak[label]<=0)delete weak[label];
  streak++;if(streak>=5){streak=0;treasureDue=true}}
@@ -1357,7 +1370,7 @@ function badAnswer(label){if(label)weak[label]=Math.min(4,(weak[label]||0)+2);st
 /* בחירה שמחזירה בעדינות את מה שהתבלבל */
 function pickWeak(pool){var w=pool.filter(function(x){return weak[x.label]});
  if(w.length&&Math.random()<.4)return w[Math.floor(Math.random()*w.length)];
- var nw=pool.filter(function(x){return x.isNew});if(nw.length&&Math.random()<.65)return nw[Math.floor(Math.random()*nw.length)];
+ var nw=pool.filter(function(x){return x.isNew});if(nw.length&&Math.random()<.35)return nw[Math.floor(Math.random()*nw.length)];
  return pool[Math.floor(Math.random()*pool.length)]}
 function shuffle(a){return a.slice().sort(function(){return Math.random()-.5})}
 
@@ -1479,7 +1492,7 @@ function resetAll(b){if(!b.dataset.sure){b.dataset.sure=1;b.style.background='#c
 function saveState(){if(wiped)return;try{
  if(started&&missionIdx>=0)prog[builtKey||progKey()]=startAt==='letters'&&!MISSIONS[missionIdx]?REVIEW:missionIdx;
  var d=JSON.stringify({v:1,v2:1,v3:1,gender:gender,startAt:startAt,pron:pron,finalName:finalName,pitch:pitch,friend:started||hasSave?friendKind:null,
-  coins:coins,owned:owned,collected:collected,syl:learnedSyl,rewarded:rewarded,prog:prog,gate:gate,gatesOpen:gatesOpen,weak:weak,mic:micOK,tapped:tapped,room:room,
+  coins:coins,owned:owned,collected:collected,syl:learnedSyl,rewarded:rewarded,prog:prog,gate:gate,gatesOpen:gatesOpen,weak:weak,wseen:wseen,mic:micOK,tapped:tapped,room:room,
   place:$('placeSel').value,minutes:playMinutes,voice:$('voiceSel').value||savedVoice});
  if(d!==lastSave){localStorage.setItem(SAVE_KEY,d);lastSave=d}}catch(e){}}
 var hasSave=false,savedVoice='',micOK=false,tapped={},room=[];
@@ -1487,7 +1500,7 @@ function loadState(){try{var d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'
  gender=d.gender;startAt=d.startAt;pron=d.pron;finalName=d.finalName||'lange';syncSeg('seg-final',finalName);pitch=[1.6,1.25,1].indexOf(d.pitch)>-1&&d.v2?d.pitch:1.6;playMinutes=d.minutes;savedVoice=d.voice||'';
  syncSeg('seg-gender',gender);syncSeg('seg-pron',pron);syncSeg('seg-pitch',pitch);syncSeg('seg-time',playMinutes);
  $('placeSel').value=d.place;if(savedVoice)$('voiceSel').value=savedVoice;
- coins=d.coins;collected=d.collected||[];learnedSyl=d.syl||{};rewarded=d.rewarded||{};prog=d.prog||prog;weak=d.weak||{};micOK=!!d.mic;tapped=d.tapped||{};room=d.room||[];syncSeg('seg-mic',micOK?'1':'0');gatesOpen=d.v3?d.gatesOpen:1;if(!d.v3){d.gate=0;prog={}}startAt='points';
+ coins=d.coins;collected=d.collected||[];learnedSyl=d.syl||{};rewarded=d.rewarded||{};prog=d.prog||prog;weak=d.weak||{};wseen=d.wseen||{};micOK=!!d.mic;tapped=d.tapped||{};room=d.room||[];syncSeg('seg-mic',micOK?'1':'0');gatesOpen=d.v3?d.gatesOpen:1;if(!d.v3){d.gate=0;prog={}}startAt='points';
  Object.keys(learnedSyl).forEach(function(k){if(/^\d+$/.test(k)){delete learnedSyl[k];if(SYL_KAMATZ[k])learnedSyl[SYL_KAMATZ[k][0]]=1}});
  setGate(d.gate||0);
  if(d.friend){friendKind=d.friend;hasSave=true}
