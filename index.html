@@ -306,7 +306,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
 [hidden]{display:none!important}.wp-coll,.wp-friend,.wp-story{width:calc(var(--s)*.86);height:calc(var(--s)*.86)}.wp-airb{width:calc(var(--s)*1.12);height:calc(var(--s)*1.25)}.wp-airb img{animation:wmFloat 4s ease-in-out infinite alternate}@keyframes wmFloat{from{transform:translateY(-5px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
 .wmTitle{position:absolute;left:64%;top:8%;width:min(62vw,44vh);transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 7px 5px #17324a33);pointer-events:none}
 .wmPlane{position:absolute;top:15.5%;left:0;width:calc(var(--s)*.42);z-index:3;pointer-events:none;animation:wmFly 26s linear infinite}@keyframes wmFly{from{transform:translateX(105vw)}to{transform:translateX(-40vw)}}
-#menuParentBtn{position:absolute!important;right:8px;top:12.6%;width:auto!important;min-height:40px!important;margin:0!important;padding:.35em 1em;font-size:max(14px,calc(var(--s)*.1))!important;z-index:5;border:2px solid #ffffffaa;background:#ffffffc4;border-radius:15px}
+#fsBtn{position:absolute;z-index:61;right:112px;top:12.6%;width:46px;height:44px;min-height:0;padding:0;border:2px solid #ffffffaa;border-radius:15px;background:#ffffffc4;display:flex;align-items:center;justify-content:center}#fsBtn.on{background:#ffd75e}#menuParentBtn{position:absolute!important;right:8px;top:12.6%;width:auto!important;min-height:40px!important;margin:0!important;padding:.35em 1em;font-size:max(14px,calc(var(--s)*.1))!important;z-index:5;border:2px solid #ffffffaa;background:#ffffffc4;border-radius:15px}
 @media(min-aspect-ratio:1/1){.wmap{background-image:url(assets/bg/map-l.webp);--s:min(14.6vw,31vh)}.wp{left:var(--lx);top:var(--ly)}.wmTitle{left:50%;top:14%;width:min(32vw,62vh)}.wmPlane{top:29%}#menuParentBtn{right:auto;left:50%;left:38%;top:44%;transform:translateX(-50%);min-height:32px!important;font-size:13px!important}.wp-pond,.wp-orch,.wp-garden,.wp-missions,.wp-coll,.wp-friend,.wp-voice,.wp-story{width:calc(var(--s)*.87);height:calc(var(--s)*.87)}.wp-play{width:calc(var(--s)*1.25);height:calc(var(--s)*1.25)}}
 body.barp #ov-panel{top:62px;padding-top:10px}
 </style>
@@ -357,7 +357,7 @@ body.barp #ov-panel{top:62px;padding-top:10px}
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">49</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">50</b></p>
 </div></div>
 
 
@@ -387,7 +387,7 @@ body.barp #ov-panel{top:62px;padding-top:10px}
  <button class="wp wp-friend" data-act="changeFriend" aria-label="חבר" style="--px:62%;--py:90%;--lx:73%;--ly:85%"><img src="assets/bg/v_friend.webp" alt="" draggable="false"><span>חבר</span></button>
  <button class="wp wp-voice" hidden data-act="none" aria-label="קול" style="--px:38%;--py:90%;--lx:85%;--ly:85%"><img src="assets/bg/v_voice.webp" alt="" draggable="false"><span>קול</span></button>
  <button class="wp wp-story" data-act="intro" aria-label="סיפור" style="--px:14%;--py:90%;--lx:96%;--ly:85%"><img src="assets/bg/v_story.webp" alt="" draggable="false"><span>סיפור</span></button>
- <button id="menuParentBtn" aria-label="הורה">👨‍👩‍👧 הורה</button><span id="menuAvatar" hidden></span>
+ <button id="fsBtn" data-act="full" aria-label="מסך מלא"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#17324a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="menuParentBtn" aria-label="הורה">👨‍👩‍👧 הורה</button><span id="menuAvatar" hidden></span>
 </div></div>
 
 <div class="overlay dim" id="ov-friend"><div class="card center">
@@ -443,7 +443,8 @@ document.addEventListener('click',function(e){
  var a=b.dataset.act,arg=b.dataset.arg;
  try{
   if(window.TR&&TR.hold(a,b))return;
-  if(a==='menu')goMenu();
+  if(a==='full')fullScreen();
+  else if(a==='menu')goMenu();
   else if(a==='intro')startIntro();
   else if(a==='skipIntro')endIntro();
   else if(a==='parentOpen')openParent();
@@ -551,10 +552,10 @@ function hush(){spkQ=[];spk=null;spkN++;if(window.VOICE)VOICE.stop();try{speechS
 function sayNow(text,done){var id=++spkN,over=false;function next(){if(over||id!==spkN)return;over=true;spk=null;if(done)done();if(!spk&&spkQ.length){var q=spkQ.shift();sayNow(q[0],q[1])}}
  if(window.VOICE){try{speechSynthesis.cancel()}catch(e){}if(VOICE.play(text,next,function(x,cb){if(id===spkN)device(x,cb)})){spk={v:1};setTimeout(next,5000+text.length*190);return}VOICE.stop()}
  device(text,next)}
-/* הקול של המכשיר: רק למילות הסידור, עד שיוקלטו */
+/* מה שאין לו הקלטה נשאר שקט: במשחק נשמע רק הקול שלו */
 var devU=null;
 function device(text,next){var fin=0;function end(){if(fin)return;fin=1;next&&next()}
- if(!window.__said&&!$('sdp')){setTimeout(end,500);return} /* רק הקול של המשחק */
+ if(!window.__said){setTimeout(end,500);return} /* רק הקול של המשחק */
  text=devText(text);try{var u=new SpeechSynthesisUtterance(text);devU=u;if(!spk||!spk.v)spk=u;u.onend=u.onerror=end;setTimeout(end,2500+text.length*170);u.lang='he-IL';u.rate=pitch>1.4?.82:.74;u.pitch=pitch;
  var vs=speechSynthesis.getVoices(),sel=$('voiceSel').value;
  var v=vs.filter(function(x){return x.name===sel})[0]||vs.filter(function(x){return /^(he|iw)/i.test(x.lang)&&/natural|avri|hila/i.test(x.name)})[0]||vs.filter(function(x){return /^(he|iw)/i.test(x.lang)})[0];
@@ -1509,6 +1510,15 @@ function showMenu(){menuOpen=true;panelOpen=false;autoWalk=false;walkTarget=null
  if(!started&&!intro){document.body.classList.add('fresh');filmSetup();playLoop()}
  updateMenu();$('ov-menu').classList.add('on');wmDraw()}
 
+/* מסך מלא: נזכר בבחירה. באייפון אין מסך מלא לאתר, ושם מסבירים איך להוסיף למסך הבית */
+function isFull(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function alone(){return matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches&&!isFull()||navigator.standalone}
+function fullScreen(){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(isFull()){try{localStorage.setItem('brsfull','0')}catch(e){}(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+ if(!f){say('<span>📱</span><small class="ex2">בספארי: שיתוף ← הוספה למסך הבית. משם המשחק נפתח במסך מלא.</small>',null,9000);$('bubbleWrap').style.zIndex=99;setTimeout(function(){$('bubbleWrap').style.zIndex=''},9000);return}
+ try{localStorage.setItem('brsfull','1')}catch(e){}var p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}
+/* מי שבחר מסך מלא חוזר אליו בנגיעה הראשונה בפעם הבאה */
+(function(){var want=false;try{want=localStorage.getItem('brsfull')==='1'}catch(e){}function sync(){var b=$('fsBtn');if(b){b.style.display=alone()?'none':'';b.classList.toggle('on',isFull())}}addEventListener('load',sync);['fullscreenchange','webkitfullscreenchange'].forEach(function(e){document.addEventListener(e,sync)});
+ if(want)document.addEventListener('pointerup',function g(e){document.removeEventListener('pointerup',g);if(!isFull()&&!alone()&&!(e.target.closest&&e.target.closest('#fsBtn'))){var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)try{var p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(function(){})}catch(x){}}})})();
 function goMenu(){
  if(shabbatLocked(new Date())){showRest(true);return}
  if(restShown)return;

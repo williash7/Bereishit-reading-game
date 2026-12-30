@@ -1,10 +1,14 @@
 # קבצים נוספים: xw/*.wav + x.json (טקסט → קובץ)
 from splice import *
 import subprocess
-V='/home/claude/bereishit-reading-game/assets/voice/';L=json.load(open(V+'list.json'))['k'];os.makedirs('xw',exist_ok=True);X={}
+V='/home/claude/bereishit-reading-game/assets/voice/';L=json.load(open(V+'list.json'))['k'];os.makedirs('xw',exist_ok=True);X={};CN=[0]
+import re as _re
+_n=lambda t:_re.sub('[\u05b0-\u05c7]+',lambda m:''.join(sorted(m.group())),t)
+L={**{_n(q):v for q,v in L.items()},**L}
 def clip(t):
+    t=t if t in L else _n(t)
     subprocess.run(['ffmpeg','-v','error','-y','-i',V+L[t]+'.mp3','-ar',str(SR),'-ac','1','/tmp/c.wav']);a=sf.read('/tmp/c.wav')[0];e=np.convolve(np.abs(a),np.ones(240)/240,'same');on=np.where(e>.03*e.max())[0];return fade(a[max(0,on[0]-300):on[-1]+500],o=.03)
-def put(t,z,lvl=.13):f=f'xw/{len(X):02d}.wav';sf.write(f,np.concatenate([lv(fade(z,o=.04),lvl),np.zeros(int(.03*SR))]),SR);X[t]=f
+def put(t,z,lvl=.13):CN[0]+=1;f=f'xw/{CN[0]:03d}.wav';sf.write(f,np.concatenate([lv(fade(z,o=.04),lvl),np.zeros(int(.03*SR))]),SR);X[t]=f
 def join(*w):
     z=clip(w[0]);z=fade(z[:int(.24*SR)],o=.03) if len(w)==2 else z
     return np.concatenate([lv(z)]+[lv(clip(q)) for q in w[1:]])
@@ -18,6 +22,22 @@ for t,r in json.load(open('rn.json')).items():
     if r[0]>=.7:put(t,sf.read(r[1])[0],.12)
 _s=sf.read('tes.wav')[0];_h=clip('חִי');_t=clip('טַ');_n=int(.03*SR);_t=fade(_t[:int(.26*SR)],o=.03);_e=_s[-int(.17*SR):]
 _z=np.concatenate([lv(fade(_h[:int(.3*SR)],o=.03)),np.zeros(int(.03*SR)),lv(_t)[:-_n],lv(_t)[-_n:]*np.linspace(1,0,_n)+_e[:_n]*np.linspace(0,1,_n)*.6,_e[_n:]*.6]);put('חִתַּס',_z)
+for t,r in json.load(open('sdr2.json')).items():
+    if t not in('שְׁלָאס מֶם','כָּל הַכָּבוֹד'):put(t,sf.read(r[1])[0],.12)
+_m=clip('מֶם');_mt=_m[-int(.13*SR):]
+def chain(*w):
+    o=[]
+    for i,q in enumerate(w):
+        if q=='_s':z=_s[-int(.17*SR):]*.6
+        elif q=='_m':z=_mt
+        else:
+            z=lv(clip(q));sh='\u05b0' in q;last=i==len(w)-1 or w[i+1][0]=='_';z=z[:int((.17 if sh else .34 if last else .24)*SR)]
+        n=int(.022*SR);z=z.copy();z[:n//2]*=np.linspace(0,1,n//2);z[-n:]*=np.linspace(1,0,n);o.append(z)
+    n=int(.012*SR);y=o[0]
+    for z in o[1:]:y=np.concatenate([y[:-n],y[-n:]+z[:n],z[n:]])
+    return y
+for t,w in {'מֶלֶךְ':('מֶ','לֶ','כְ'),'לוֹנוּ':('לוֹ','נוּ'),'בּוֹרוּךְ':('בּוֹ','רוּ','כְ'),'אֵיס':('אֵי','_s'),'עוֹיד':('עוֹי','דְ'),'אַשְׁרֵי':('אַ','שְׁ','רֵי'),'הוֹאוֹרֶץ':('הוֹ','אוֹ','רֶ','צְ'),'הוֹעוֹילוֹם':('הוֹ','עוֹי','לוֹ','_m'),'הוֹעוֹם':('הוֹ','עוֹ','_m')}.items():put(t,chain(*w))
+_z=chain('שְׁ','לוֹ','_s');put('שְׁלָאס מֶם',np.concatenate([_z,np.zeros(int(.09*SR)),lv(_m)]))
 json.dump(X,open('x.json','w'),ensure_ascii=False)
 a=sf.read('nmz/טֵיס.wav')[0];b=sf.read('nmz/חֶס.wav')[0];c=int(.105*SR);d=int(.172*SR);n=int(.012*SR);k=np.linspace(0,1,n)
 T=np.concatenate([a[:c-n],a[c-n:c]*(1-k)+b[d-n:d]*k,b[d:]]);sf.write('tes.wav',T,SR);put('_t',T);y=sf.read(X['_t'])[0]
