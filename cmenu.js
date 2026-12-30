@@ -22,7 +22,7 @@ function able(){return SPOTS.ready()&&window.modelsReady}
 var t0=performance.now(),late=false;
 function on(){return shown()&&able()&&!late}
 /* מצב התצוגה מתעדכן לפי מה שבאמת פתוח */
-function sync(){var sh=shown(),w=sh&&!able()&&!late;if(w&&performance.now()-t0>25000){late=true;w=false}if(!sh&&able())late=false;var o=on();B.classList.toggle('c3w',w);if(o===applied)return;applied=o;B.classList.toggle('c3',o);
+function sync(){var sh=shown(),w=sh&&!able()&&!late;if(w&&performance.now()-t0>90000){late=true;w=false}if(!sh&&able())late=false;var o=on();B.classList.toggle('c3w',w);if(o===applied)return;applied=o;B.classList.toggle('c3',o);
  if(o){near=scene.fog.near;far=scene.fog.far;F0=camera.fov;scene.fog.near=900;scene.fog.far=1500;fresh=true;dv=null;pan.x=0;pan.z=0;T=0;try{$('vLoop').pause()}catch(e){}cb.dataset.act='bCity';cb.lastElementChild.textContent='בונים'}
  else{scene.fog.near=near;scene.fog.far=far;camera.fov=F0;camera.updateProjectionMatrix();B.classList.remove('dive');occluders.forEach(function(q){q.g.visible=!q.g.userData.off})}}
 function view(){var A=innerWidth/innerHeight,t=Math.tan(50*PI/360),el=1.0,D=Math.max(25/(t*A),40*Math.sin(el)/t);D=Math.min(D,innerHeight/(2*t*6.4));return{D:D,el:el,t:t,A:A,hw:D*t*A,hh:D*t/Math.sin(el)}}

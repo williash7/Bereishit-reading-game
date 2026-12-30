@@ -365,7 +365,7 @@ body.c3w #ov-menu,body.c3w .wmap{background:none!important}body.c3w #wmPath,body
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">60</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">61</b></p>
 </div></div>
 
 
@@ -2069,8 +2069,12 @@ function animate(){requestAnimationFrame(animate);
  frameNo++;
  if(window.fxAfter&&!window.tripOn)fxAfter(dt);if(window.fxCam&&playing&&!intro&&!window.CINE)fxCam(dt);
  if(!window.tripOn&&(window.CMENU&&CMENU.on()||!/splash|fresh|film/.test(document.body.className))&&(intro||window.CINE||!uiBlocked()||frameNo%3===0))renderer.render(scene,camera);
- }catch(err){var el=$('err');el.style.display='block';el.textContent='אופס: '+err.message}
+ }catch(err){if(/not defined|not a function/.test(err.message)&&heal())return;var el=$('err');el.style.display='block';el.textContent='אופס: '+err.message}
 }
+/* קבצים מגרסאות שונות התערבבו במכשיר: מנקים את השמור (לא את ההתקדמות) וטוענים מחדש, פעם אחת */
+function heal(){try{if(sessionStorage.healed)return false;sessionStorage.healed=1}catch(e){return false}
+ var w=[];if(window.caches)w.push(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}));if(navigator.serviceWorker)w.push(navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}));
+ function go(){location.replace(location.pathname+'?t='+Date.now())}Promise.all(w).then(go,go);return true}
 animate();
 setGate(0);loadState();
 setCoins(coins);
@@ -2111,6 +2115,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(
  /* גרסה חדשה הגיעה: אם עוד לא התחילו לשחק טוענים אותה מיד, ואם באמצע משחק מחכים שיחזרו לתפריט או שהמסך ייסגר */
  var had=!!navigator.serviceWorker.controller,due=false;function fresh(){if(!due||started&&!menuOpen&&!document.hidden)return;due=false;saveState();location.reload()}
  navigator.serviceWorker.addEventListener('controllerchange',function(){if(had){due=true;fresh()}had=true});setInterval(fresh,3000);document.addEventListener('visibilitychange',fresh);
+ /* הגרסה התחלפה עוד בזמן הטעינה: טוענים שוב, שלם */
+ function same(){if(!window.caches||due)return;caches.keys().then(function(k){var v=+$('verN').textContent,m=0;k.forEach(function(n){var q=/^bereishit-(\d+)$/.exec(n);if(q)m=Math.max(m,+q[1])});if(m>v&&k.indexOf('bereishit-'+v)<0){var f='re'+m;if(sessionStorage[f])return;sessionStorage[f]=1;due=true;fresh()}}).catch(function(){})}same();setInterval(same,20000);
  setInterval(function(){navigator.serviceWorker.getRegistration().then(function(g){if(g)g.update()}).catch(function(){})},6e5);document.addEventListener('visibilitychange',function(){if(!document.hidden)navigator.serviceWorker.getRegistration().then(function(g){if(g)g.update()}).catch(function(){})});
  navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(r){
   if(!(navigator.connection&&navigator.connection.saveData))setTimeout(function(){if(r.active)r.active.postMessage('all')},12000)}).catch(function(){})});
