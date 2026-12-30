@@ -128,9 +128,9 @@ window.worldTap=function(rc){var best=null;function add(o,fn){if(!o||!o.visible)
  add(fountain,function(){gush=1;for(var i=0;i<8;i++)tone(700+rnd(i)*700,i*.08,.09,'sine',.05,1200)});
  add(train,function(){tone(740,0,.28,'triangle',.09);tone(740,.36,.6,'triangle',.09);puffs=1;say('🚂','רַכֶּבֶת הָאוֹתִיּוֹת!',2600)});
  houses.forEach(function(h){add(h.g,function(){if(window.BUILD&&BUILD.ready()&&started){flyIn(h.x,h.z,'door',function(){BUILD.enter(h.kind)});return}tapHouse(h.kind,h.g)})});add(temple,function(){if(window.BUILD&&BUILD.ready()&&started){flyIn(0,-12,'door',function(){BUILD.enter('mikdash')});return}tapHouse('mikdash',temple,11)});
- if(friend)add(friend,function(){hop=1;var m=MISSIONS[missionIdx];if(!started||!m){speak('בּוֹאוּ נְשַׂחֵק!');return}
+ if(friend)add(friend,function(){hop=1;var m=MISSIONS[missionIdx];if(!started||!m){if(started)nextStep();else speak('בּוֹאוּ נְשַׂחֵק!');return}
   /* נגיעה בחבר: מסביר מה עושים ומצביע לאן */
-  findHint=true;marker.visible=true;var t=missionTarget();if(t)sparkTo(t);say(m.short,m.say,7000)});
+  explain()});
  var gh=rc.intersectObject(ground)[0];if(!best||(gh&&gh.distance<best.d))return false;best.fn();return true};
 var hop=0,puffs=0;
 function sparkTo(t){var dx=t.x-playerPos.x,dz=t.z-playerPos.z,d=Math.hypot(dx,dz)||1;for(var i=1;i<9;i++)(function(i){setTimeout(function(){var k=Math.min(d,i*2.6);burst(playerPos.x+dx/d*k,1.2,playerPos.z+dz/d*k,'✨',2)},i*140)})(i)}
