@@ -37,6 +37,8 @@ for s in SY:
 if os.path.exists('ref.pkl'):SY.update(pickle.load(open('ref.pkl','rb')))
 HEI=1;NM['הֵי']=lv(SY['הֵי'],.13) # שם האות ה הוא בדיוק הצליל של צירי ה
 for _w,_t in(('אַלֶף',.06),('דַלֶד',.06),('ווֹב',.03)):NM[_w]=lv(fade(NM[_w][int(_t*SR):],i=.012,o=.02)) # שאריות צליל מלפני האות
+NM['ווֹב']=lv(fade(NM['ווֹב'][:int(.36*SR)],i=.006,o=.04)) # בהקלטה נוספה תנועה אחרי הוו (vovi)
+NM['צֵיירֵי']=lv(fade(NM['צֵיירֵי'][:int(.56*SR)],i=.006,o=.05)) # סוף נקי, בלי ד קטנה
 SOFT={'הֵי','אַלֶף','עַיִן'} # אותיות שמתחילות ברוך: רווח ארוך יותר, שהצדי של קומץ לא יידבק
 os.makedirs('fin2',exist_ok=True);os.makedirs('nmz',exist_ok=True);R={'_done':[]}
 for w in list(NM)+['חֲטַף קוֹמַץ','חֲטַף פַּתַח','חֲטַף סֶגוֹל']:sf.write(f'nmz/{w}.wav',np.concatenate([name(w),Z(.02)]),SR)
