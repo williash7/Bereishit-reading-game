@@ -47,9 +47,10 @@ if(window.modelsReady)wearLoad();else{var om=window.onModels;window.onModels=fun
 /* ---------- החנויות ---------- */
 var SHOPS=[{id:'clothes',m:'k_sclothes',n:'בְּגָדִים',c:'#5aaef5'},
 {id:'toys',m:'k_stoys',n:'צַעֲצוּעִים',c:'#ff7fa6',g:['raash','kadur','blocks','balloon','svivon','kite','doll','toytrain']},
-{id:'bake',m:'k_sbake',n:'מַאֲפִיָּה',c:'#f0a24e',g:['bread','chala','cookies','cake','honey','candles']},
+{id:'bake',m:'k_sbake',n:'מַאֲפִיָּה',c:'#f0a24e',g:['bread','chala','cookies','cake','honey','candles','kmilk','keggs','kapple','kgezer','kfish','ksoup','ksalt']},
 {id:'gift',m:'k_sgift',n:'הַפְתָּעָה',c:'#9b7bef'},
 {id:'furn',m:'k_sfurn',n:'רָהִיטִים',c:'#e2574c',g:['chair','table','bed','closet','sofa','shelf','rug','lampf','window','curtn','mirror','picture','clock','plant','etree','gstar']},
+{id:'kitch',m:'k_skitch',n:'כְּלֵי מִטְבָּח',c:'#4b8be8',g:['kcount','ksink','stove','fridge','kpot','kpan','kbowl','plate','cup','kettle','kspoon','kjug','ktrash','ktowel','kapron']},
 {id:'books',m:'k_sbooks',n:'סְפָרִים',c:'#3558a8',g:['sipur','sidurb','chumashb','tehilim']},
 {id:'hag',m:'k_shag',k:.78,n:'חַגִּים',c:'#4f8fd8',g:['chnk','megil','misl','shofarf','etrogf','lulavf']},
 {id:'music',m:'k_smusic',n:'כְּלֵי נְגִינָה',c:'#e2574c',g:['drum','flute','guitar','violin']},

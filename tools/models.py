@@ -667,7 +667,13 @@ def m_shag(p): # חנוכייה ענקית: בניין לבן וזהב, ועל �
 def m_cave(p):
     for i in range(26):a=i*2.4;r_=.62*math.sqrt(i);ball(1.05,['A9B7C4','B9C6D1','97A6B4','7CC45A'][i%4 if i>4 else i%3],(math.cos(a)*r_*.95,1.9+math.sin(a)*r_*.55,.4+1.9*max(0,1-r_/3.4)),p,(1.1,1,.9),seg=10)
     cylY(.95,.5,'2B2440',(0,-1.1,1.0),p,seg=22);cylY(.8,.3,'8A5A33',(0,-1.36,.95),p,seg=22);ball(.1,YL,(.45,-1.55,.95),p,seg=8);[box(.05,.06,1.4,'6B4424',(x,-1.53,.95),p,bev=0) for x in(-.4,0,.4)];tube([(1.05*math.cos(k*math.pi/8),-1.35,1.0+1.05*math.sin(k*math.pi/8)) for k in range(9)],.16,'D8E0E8',p)
-MK={'k_'+n[2:]:globals()[n] for n in('m_sclothes','m_sfurn','m_stoys','m_sbake','m_sbooks','m_sgarden','m_sgift','m_smusic','m_shag','m_cave')}
+def m_skitch(p): # סיר ענק על כירה
+    base(p,4.1,'F3E6D0');cone(3.1,3.3,3.9,'4B8BE8',(0,.4,2.35),p,seg=30,ro=.25);cone(3.45,3.45,.3,WH,(0,.4,4.4),p,seg=30);cone(3.3,1.2,1.0,'7FB2F5',(0,.4,5.0),p,seg=30,ro=.25);cone(.35,.3,.35,YL,(0,.4,5.65),p,seg=14);ball(.62,YL,(0,.4,6.15),p,seg=18)
+    for q in(-1,1):tube([(q*3.15,-.2,3.3),(q*4.0,-.2,3.4),(q*4.0,1.0,3.4),(q*3.15,1.0,3.3)],.2,YL,p)
+    cone(3.32,3.32,.32,'E2574C',(0,.4,1.35),p,seg=30);door(p,0,-2.95,2.4,c='E2574C');[rwin(p,q*1.75,-2.42,3.0,.45,0,0,YL) for q in(-1,1)]
+    e=E((-3.3,-2.6,.2),p=p);cone(.1,.1,2.7,WL,(0,0,1.35),e,seg=10);ball(.55,'DCE6EE',(0,0,3.0),e,(1,.35,1.3),seg=16)
+    e=E((3.3,-2.6,.2),p=p);cone(.1,.1,2.3,WL,(0,0,1.15),e,seg=10);box(1.0,.2,.4,'DCE6EE',(0,0,2.4),e,bev=.08);[box(.17,.17,.95,'DCE6EE',(k*.38,0,2.95),e,bev=.05) for k in(-1,0,1)]
+MK={'k_'+n[2:]:globals()[n] for n in('m_sclothes','m_sfurn','m_stoys','m_sbake','m_sbooks','m_sgarden','m_sgift','m_smusic','m_shag','m_cave','m_skitch')}
 ALL={k[2:]:v for k,v in list(globals().items()) if k.startswith('m_')};WR={'w_'+k:v for k,v in W.items()};ALL.update(WR);[ALL.pop(n[2:]) for n in list(ALL) if 0];[ALL.pop(k[2:],None) for k in MK];ALL.update(MK);LIMB|={k for k in WR if k[2:5] in('ba_','ga_','bl_','gl_') or k[2:4] in('i_','r_','s_')}
 def bake(name):
     """AO לכל קודקוד בעזרת קרניים, צבע אפוי, ונרמול לקובץ קטן"""

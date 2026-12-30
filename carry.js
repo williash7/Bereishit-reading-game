@@ -40,7 +40,7 @@ function attach(){if(!ready){if(S.h[0]||S.h[1])need(attach);return}var p=who();i
   if(id&&!g){var m=BUILD.shot(id);if(!m)return;var b=new THREE.Box3().setFromObject(m),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),k=.95/Math.max(s.x,s.y,s.z);m.scale.multiplyScalar(k);m.position.set(-c.x*k,-b.min.y*k-.12,-c.z*k);g=new THREE.Group();g.add(m);g.userData.id=id;g.position.set(0,-1.02,.3);arm.add(g);G[i]=g}
   p.userData[i?'hold':'holdL']=id?1:i&&p.userData.armR.children.some(function(q){return q.userData.wear})?1:0})}
 /* ---------- שימושים: חפץ מתאים במקום מתאים ---------- */
-var FOOD={chala:1,bread:1,cookies:1,cake:1},WAT={cup:1,kettle:1,negel:1},BOOK={book:1,sidurb:1,chumashb:1,tehilim:1,chitat:1,scroll:1,sipur:1},FLOW={rose:1,bouquet:1,hadas:1};
+var FOOD={kapple:1,kgezer:1,chala:1,bread:1,cookies:1,cake:1},WAT={cup:1,kettle:1,negel:1},BOOK={book:1,sidurb:1,chumashb:1,tehilim:1,chitat:1,scroll:1,sipur:1},FLOW={rose:1,bouquet:1,hadas:1};
 function near(x,z,r){return Math.hypot(playerPos.x-x,playerPos.z-z)<r}
 function animal(){var b=null;LIVE.sheep.forEach(function(s){if(near(s.g.position.x,s.g.position.z,6.5))b={hop:function(){s.hop=1},x:s.g.position.x,z:s.g.position.z,snd:function(){for(var i=0;i<5;i++)sfx(400-i*8,345,i*.1,.1,.09)}}});if(!b&&BUILD.cityG)BUILD.cityG().forEach(function(q){if(q.df[6]==='a'&&near(q.g.position.x,q.g.position.z,6))b={hop:function(){q.hop=1},x:q.g.position.x,z:q.g.position.z,snd:function(){BUILD.sound(q.d.i)}}});return b}
 function kidNear(){return LIVE.kids.filter(function(k){return near(k.x,k.z,4.8)})[0]}
@@ -53,7 +53,7 @@ function use(id,i){var a=act(id);if(!a)return false;hopT[i]=.7;a.f();var x=a.x==
 var UI={x:999,z:0,r:9,label:'✨ ▶',top:1,open:function(){for(var i=1;i>=0;i--)if(S.h[i]&&act(S.h[i])){use(S.h[i],i);lastU=T;return}}},lastU=-9;INTERACTS.unshift(UI);
 /* ---------- בקשות עזרה ---------- */
 var Q=null,nextQ=55,pk=[],bub=null;
-var POOL=['chala','cup','plate','kettle','book','hadas','rose','bouquet','raash','kadur','doll','svivon','bread','cookies','cake','honey','sidurb','chumashb','tehilim','shofarf','etrogf','pushka','chitat','guitar','flute','drum','toytrain','bag'];
+var POOL=['chala','kapple','kgezer','kpot','kmilk','kjug','cup','plate','kettle','book','hadas','rose','bouquet','raash','kadur','doll','svivon','bread','cookies','cake','honey','sidurb','chumashb','tehilim','shofarf','etrogf','pushka','chitat','guitar','flute','drum','toytrain','bag'];
 function open(id){var d=BUILD.homeDef(id);return d&&stageLetters(gate).some(function(l){return l.charAt(0)===d[1].charAt(0)})}
 function start(){var L=POOL.filter(open);if(L.length<2)L=['chala','cup','book','kadur','rose'];L=L.filter(function(i){return i!==S.last});var n=S.n>=6&&hasBag()?3:S.n>=3?2:1,room=(S.h[0]?0:1)+(S.h[1]?0:1)+(hasBag()?CAP-S.b.length:0);n=Math.min(n,room,L.length);if(n<1)return;
  var K=LIVE.kids.filter(function(k){return!k.rest&&!k.br&&Math.hypot(k.x,k.z)<42});if(!K.length)return;K.sort(function(a,b){return Math.hypot(a.x-playerPos.x,a.z-playerPos.z)-Math.hypot(b.x-playerPos.x,b.z-playerPos.z)});L=L.sort(function(){return Math.random()-.5}).slice(0,n);

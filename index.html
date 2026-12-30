@@ -365,7 +365,7 @@ body.c3w #ov-menu,body.c3w .wmap{background:none!important}body.c3w #wmPath,body
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">56</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">57</b></p>
 </div></div>
 
 
@@ -1872,8 +1872,9 @@ function animateIntro(dt){if(intro.film)return;var I=intro,now=performance.now()
 
 var onBridge=false;
 /* הדרך ליעד שמעבר לפסים: אל רגל הגשר, מעליו, ולאורך כביש הטבעת */
+function onB(t){return Math.abs(t.z)<2.6&&Math.abs(t.x)>32&&Math.abs(t.x)<58}
 function viaBridge(t,e){var x=e?e.x:playerPos.x,z=e?e.z:playerPos.z,o=Math.hypot(x,z)>45,to=Math.hypot(t.x,t.z)>45,s;
- if(e?e.br:onBridge){if(Math.abs(t.z)<2.6&&Math.abs(t.x)>32&&Math.abs(t.x)<58&&t.x*x>0)return null; /* היעד עצמו על הגשר */
+ if(e?e.br:onBridge){if(onB(t)&&t.x*x>0)return null; /* היעד עצמו על הגשר */
   s=x<0?-1:1;return[s*(to?60:30),0]}
  if(o===to&&!o)return null;
  var g=t;if(o!==to){s=(o?x:x+t.x)<0?-1:1;if(Math.abs(z)<1.3&&x*s>(o?55:28)&&x*s<(o?62.5:34))return[s*45,0];g={x:s*(o?60:31),z:0};if(!o)return[g.x,0]}
@@ -1883,7 +1884,7 @@ function viaBridge(t,e){var x=e?e.x:playerPos.x,z=e?e.z:playerPos.z,o=Math.hypot
  if(Math.abs(d)<.3)return[g.x,g.z];a+=d>0?.22:-.22;return[Math.cos(a)*61.2,Math.sin(a)*61.2]}
 /* צעד אחד של מישהו שמטייל בעיר (ילד, אות): עוקף בניינים, ועובר את הפסים רק בגשר */
 function stroll(e,t,step){var w=viaBridge(t,e)||[t.x,t.z],dx=w[0]-e.x,dz=w[1]-e.z,d=Math.hypot(dx,dz)||1,m=Math.min(step,d);dx/=d;dz/=d;e.x+=dx*m;e.z+=dz*m;var a=Math.abs(e.x),b=Math.abs(e.z);
- if(e.br){if(a<=33||a>=57)e.br=false;else e.z=Math.max(-1.4,Math.min(1.4,e.z))}else if(a>33&&a<57&&b<2.4)e.br=true;
+ if(e.br){if(a<=33||a>=57)e.br=false;else e.z=Math.max(-1.4,Math.min(1.4,e.z))}else if(a>33&&a<57&&b<2.4){if(!viaBridge(t,e)&&!onB(t))e.z=(t.z<0?-1:1)*2.4;else e.br=true}
  if(!e.br)colliders.forEach(function(c){var cx=e.x-c.x,cz=e.z-c.z,q=Math.hypot(cx,cz),R=c.r+.7;if(q<R&&q>.001){e.x=c.x+cx/q*R;e.z=c.z+cz/q*R;var s=dx*cz-dz*cx>=0?1:-1;e.x+=cz/q*s*m*.9;e.z-=cx/q*s*m*.9}});
  e.y=e.br?groundY(e.x,e.z):0;return[dx,dz]}
 function groundY(x,z){return Math.abs(z)<2.6&&Math.abs(Math.abs(x)-45)<12?bridgeY(x):0}
@@ -1951,6 +1952,7 @@ function animate(){requestAnimationFrame(animate);
    var ba=Math.abs(playerPos.x),bz=Math.abs(playerPos.z);
    if(onBridge&&(ba<=33||ba>=57||bz>4))onBridge=false;
    if(onBridge)playerPos.z=Math.max(-1.5,Math.min(1.5,playerPos.z));
+   else if(ba>33&&ba<57&&bz<2.5&&walkTarget&&!viaBridge(walkTarget)&&!onB(walkTarget)){playerPos.z=(walkTarget.z<0?-1:1)*2.5} /* היעד ליד הגשר ולא מעליו */
    else if(ba>33&&ba<57&&bz<2.5){if((ba<35.2||ba>54.8)&&bz<2.3)onBridge=true;
     else{playerPos.z=(playerPos.z<0?-1:1)*2.5;if(walkTarget)playerPos.x+=(playerPos.x<0?-1:1)*(wasOut?1:-1)*speed*dt*1.5}}
    if(!onBridge){var lim=wasOut?(rr<48.5?48.5:0):(rr>41.5?41.5:0);if(lim){playerPos.x*=lim/rr;playerPos.z*=lim/rr}}
@@ -2087,6 +2089,7 @@ document.body.classList.remove('boot');
 <script src="prize.js"></script>
 <script src="xw.js"></script>
 <script src="carry.js"></script>
+<script src="paths.js"></script>
 <script>
 if(!window.CMENU)document.body.classList.remove('c3w');document.body.classList.remove('boot');
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
