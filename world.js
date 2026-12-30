@@ -122,7 +122,7 @@ window.worldTap=function(rc){var best=null;function add(o,fn){if(!o||!o.visible)
  garden.forEach(function(o){add(o.l,function(){var l=LETTERS[o.i];o.w=1.2;chime([660,880]);say('<span class="serif">'+l[0]+'</span>',letterSay(l),2600)})});
  sheep.forEach(function(s){add(s.g,function(){s.hop=1;tone(420,0,.12,'triangle',.08,380);tone(390,.12,.5,'triangle',.08,360)})});
  birds.forEach(function(b){add(b.g,function(){b.up=3;tone(1500,0,.1,'sine',.06,2000);tone(1700,.16,.12,'sine',.06,2200)})});
- if(window.SPOTS)SPOTS.taps(add);if(window.BUILD&&BUILD.taps)BUILD.taps(add);if(window.FUN)FUN.taps(add);
+ if(window.SPOTS)SPOTS.taps(add);if(window.XW)XW.taps(add);if(window.BUILD&&BUILD.taps)BUILD.taps(add);if(window.FUN)FUN.taps(add);
  add(cave,function(){if(started&&BUILD.ready())flyIn(0,-36,'door',function(){BUILD.enter('cave')})});scene.children.forEach(function(g){if(g.isGroup&&g.userData.what==='stall')add(g,function(){if(started)flyIn(shopPos.x,shopPos.z,'awn',function(){MARKET.open('world')})})});
  add(pond,function(){if(started)GAMES.fish()});add(orchard,function(){if(started)GAMES.fruit()});
  add(fountain,function(){gush=1;for(var i=0;i<8;i++)tone(700+rnd(i)*700,i*.08,.09,'sine',.05,1200)});

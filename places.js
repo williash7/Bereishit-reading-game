@@ -58,7 +58,7 @@ var V=[
  {id:'camel',m:'r_jeep',i:'🚙',a:-24.5,R:53.4,r:3.2,s:.95,k:.6,seat:[[-.55,1.25,.6],[-.55,1.25,-.6]],sit:1}];
 function by(id){return V.filter(function(v){return v.id===id})[0]}
 /* יש מקום לכלי תחבורה: לא על דבר שהילד בנה, לא על גשר, לא על גבעה ולא על כלי אחר */
-var HILL=[[-95,-40,24],[116,-40,28],[-80,55,21],[104,78,25],[0,-115,31]];
+var HILL=[];
 function freeV(x,z,v,a){var f=v.R<61?1:-1,t=a*PI/180,d=v.id==='sea'?11.9:v.r+2,mx=Math.cos(t)*(v.R+f*d),mz=Math.sin(t)*(v.R+f*d);if(v.R<61&&Math.abs(z)<v.r+4.5)return false;
  return !decor().some(function(o){return Math.hypot(o.x-x,o.z-z)<v.r+1.6||Math.hypot(o.x-mx,o.z-mz)<2})&&!houses.some(function(h){return!h.g.userData.off&&(Math.hypot(h.x-x,h.z-z)<v.r+4.4||Math.hypot(h.x-mx,h.z-mz)<5)})&&HILL.every(function(h){return Math.hypot(h[0]-x,h[1]-z)>h[2]+v.r*.8})&&V.every(function(w){return w===v||w.hid||w.x==null||Math.hypot(w.x-x,w.z-z)>w.r+v.r+1})}
 function setV(v,deg){v.a=deg;var a=deg*PI/180,out=v.R<61,d=(out?1:-1)*(v.id==='sea'?11.9:v.r+2);v.x=Math.cos(a)*v.R;v.z=Math.sin(a)*v.R;v.ry=out?Math.atan2(v.x,v.z):Math.atan2(-v.x,-v.z);v.g.position.set(v.x,0,v.z);v.g.rotation.y=v.ry;v.mx=Math.cos(a)*(v.R+d);v.mz=Math.sin(a)*(v.R+d);v.c.x=v.x;v.c.z=v.z;v.it.x=v.mx;v.it.z=v.mz;if(v.o){v.o.x=v.x;v.o.z=v.z}}

@@ -30,7 +30,7 @@ function sync(){var o=on(),w=shown()&&!able()&&performance.now()-t0<14000;B.clas
  else{scene.fog.near=near;scene.fog.far=far;camera.fov=F0;camera.updateProjectionMatrix();B.classList.remove('dive');occluders.forEach(function(q){q.g.visible=!q.g.userData.off})}}
 function view(){var A=innerWidth/innerHeight,t=Math.tan(50*PI/360),el=1.0,D=Math.max(25/(t*A),40*Math.sin(el)/t);D=Math.min(D,innerHeight/(2*t*6.4));return{D:D,el:el,t:t,A:A,hw:D*t*A,hh:D*t/Math.sin(el)}}
 function cam(dt){T+=dt;var V=view(),k=Math.min(1,dt*(window.FAST?20:3.2));if(camera.fov!==50){camera.fov=50;camera.updateProjectionMatrix()}
- pan.x=Math.max(Math.min(-52+V.hw,0),Math.min(Math.max(86-V.hw,0),pan.x));pan.z=Math.max(Math.min(-50+V.hh*.8,0),Math.min(Math.max(50-V.hh*.8,0),pan.z));
+ var RC=window.XW?XW.reach():60;pan.x=Math.max(-RC,Math.min(RC,pan.x));pan.z=Math.max(-RC,Math.min(RC,pan.z));
  var tx,ty,tz,lx,ly,lz,oz=innerHeight>innerWidth?6:9;if(dv){tx=dv.x+(dv.a?dv.a[0]*15:0);ty=8;tz=dv.z+(dv.a?dv.a[1]*15:15);lx=dv.x;ly=2.6;lz=dv.z;k=Math.min(1,dt*(window.FAST?30:4.6))}else{tx=pan.x;ty=Math.sin(V.el)*V.D;tz=pan.z+oz+Math.cos(V.el)*V.D;lx=pan.x;ly=0;lz=pan.z+oz}
  if(fresh){fresh=false;if(!started){P.set(tx,ty*1.25,tz*1.2);L.set(lx,0,lz)}else{P.copy(camera.position);L.set(playerPos.x,2,playerPos.z)}}
  if(drag&&!dv)k=1;P.lerp(v.set(tx,ty,tz),k);L.lerp(v.set(lx,ly,lz),k);camera.position.copy(P);camera.lookAt(L);camera.updateMatrixWorld();if(window.sunFollow)sunFollow(Math.round(pan.x/12)*12,Math.round(pan.z/12)*12);

@@ -357,7 +357,7 @@ body.barp #ov-panel{top:62px;padding-top:10px}
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">50</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">51</b></p>
 </div></div>
 
 
@@ -829,7 +829,7 @@ var skyMesh=null;
  scene.add(dome);skyMesh=dome})();
 var ground=new THREE.Mesh(new THREE.CircleGeometry(110,56),mat(0x63c74d,.9));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-[[-95,-40,34],[116,-40,40],[-80,55,30],[104,78,36],[0,-115,44]].forEach(function(h){
+[].forEach(function(h){
  var hill=sph(h[2],0x5da85d,h[0],-h[2]*.72,h[1]);hill.castShadow=false});
 function street(w,l,x,z,rot){var s=new THREE.Mesh(new THREE.PlaneGeometry(w,l),mat(0xecd9a8,1));
  s.rotation.x=-Math.PI/2;s.rotation.z=rot||0;s.position.set(x,.02,z);s.receiveShadow=true;scene.add(s)}
@@ -1936,7 +1936,7 @@ function animate(){requestAnimationFrame(animate);
    if(onBridge)playerPos.z=Math.max(-1.5,Math.min(1.5,playerPos.z));
    else if(ba>33&&ba<57&&bz<2.5){if((ba<35.2||ba>54.8)&&bz<2.3)onBridge=true;
     else{playerPos.z=(playerPos.z<0?-1:1)*2.5;if(walkTarget)playerPos.x+=(playerPos.x<0?-1:1)*(wasOut?1:-1)*speed*dt*1.5}}
-   if(!onBridge){var lim=wasOut?(rr<48.5?48.5:rr>73?73:0):(rr>41.5?41.5:0);if(lim){playerPos.x*=lim/rr;playerPos.z*=lim/rr}}
+   if(!onBridge){var lim=wasOut?(rr<48.5?48.5:0):(rr>41.5?41.5:0);if(lim){playerPos.x*=lim/rr;playerPos.z*=lim/rr}}
    colliders.forEach(function(c){var cx=playerPos.x-c.x,cz=playerPos.z-c.z;
     var cd=Math.hypot(cx,cz);
     if(cd<c.r&&cd>.001){playerPos.x=c.x+cx/cd*c.r;playerPos.z=c.z+cz/cd*c.r;
@@ -2067,6 +2067,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="amb.js"></script>
 <script src="cmenu.js"></script>
 <script src="prize.js"></script>
+<script src="xw.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){

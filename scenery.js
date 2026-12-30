@@ -38,10 +38,11 @@ scene.fog=new W.Fog(0xdff0ea,60,190);
  var dt=new W.CanvasTexture(dc);dt.wrapS=dt.wrapT=W.RepeatWrapping;dt.anisotropy=4;
  var mt=new W.MeshStandardMaterial({map:tex(c),roughness:.95,metalness:0,envMapIntensity:.45});
  mt.onBeforeCompile=function(s){s.uniforms.dtl={value:dt};s.fragmentShader='uniform sampler2D dtl;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n vec3 dd=texture2D(dtl,vMapUv*64.).rgb*texture2D(dtl,vMapUv*19.+.37).rgb;diffuseColor.rgb*=mix(vec3(1.),dd*1.12,.75);')};
- ground.material=mt;
+ var c0=mt.onBeforeCompile;mt.transparent=true;mt.onBeforeCompile=function(s){c0(s);s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.a*=smoothstep(108.,90.,length(vMapUv-.5)*220.);')};
+ ground.material=mt;window.GRASS={sm:sm,R:R,dt:dt};
  scene.children.slice().forEach(function(o){if(o===ground||o===plazaRing||!o.isMesh||!o.geometry)return;var q=o.geometry.type;if((q==='PlaneGeometry'||q==='CircleGeometry'||q==='RingGeometry')&&o.position.y<.045&&Math.abs(o.rotation.x+Math.PI/2)<.01)o.visible=false})})();
 /* --- האופק: גבעות, עצים וכיפות רחוקות, דהויים כמו באוויר --- */
-var hz=[];
+var hz=[];window.HZ=hz;
 (function(){function ring(rad,h,y,draw,rep){var c=canvas(2048,256),g=c.getContext('2d');draw(g,2048,256);var t=tex(c);t.wrapS=W.RepeatWrapping;t.repeat.x=rep;
   var m=new W.Mesh(new W.CylinderGeometry(rad,rad,h,64,1,true),new W.MeshBasicMaterial({map:t,transparent:true,side:W.BackSide,fog:false,depthWrite:false,toneMapped:false}));m.position.y=y+h/2;m.renderOrder=-6+hz.length;scene.add(m);hz.push(m);return m}
  ring(222,34,-9,function(g,w,h){[['#b4dbe0',92,60,.7],['#a3cfb8',150,44,1.3]].forEach(function(q){g.fillStyle=q[0];g.beginPath();g.moveTo(0,h);for(var x=0;x<=w;x+=8){var a=x/w*6.2832;g.lineTo(x,q[1]+Math.sin(a*3)*q[2]*.6+Math.sin(a*7+q[3])*q[2]*.4+Math.sin(a*13)*q[2]*.16)}g.lineTo(w,h);g.fill()})},1);
