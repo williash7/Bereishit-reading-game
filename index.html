@@ -1144,18 +1144,35 @@ INTERACTS.push({x:FISH.x,z:FISH.z,r:4.6,label:'🎣 ▶',open:function(){GAMES.f
 function spawnOrbs(m){clearOrbs();findHint=false;findRow=null;
  var it=m.items[0],off=Math.max(0,missionIdx);
  var spots=[[-14,6],[14,6],[-12,-15],[12,-15],[-20,22],[20,22],[0,26],[-26,-6],[26,-6],[0,-33],[-9,30],[9,30],[-32,6],[32,6]];
- var used={},ok=[{label:it.label,say:it.say,pic:it.pic,ok:true}];used[it.pic||soundKey(it.say)]=1;
- shuffle(m.pool||[]).forEach(function(x){var k=x.pic||soundKey(x.say);
-  if(ok.length<3&&!used[k]&&x.label!==it.label&&Math.abs((x.label.length)-(it.label.length))<9){used[k]=1;ok.push({label:x.label,say:x.say,pic:x.pic,ok:false})}});
+ /* הרבה אפשרויות, רק ממה שנלמד: שלוש פעמים האות הנכונה (תמונה: פעם אחת), והשאר אחרות. אם נלמדו מעט, הן חוזרות */
+ var used={},goodN=it.pic?1:3,ok=[],bad=[];used[it.pic||soundKey(it.say)]=1;
+ shuffle(m.pool||[]).forEach(function(x){var k=x.pic||soundKey(x.say);if(!!x.pic!==!!it.pic)return;
+  if(bad.length<(it.pic?8:6)&&!used[k]&&x.label!==it.label&&(it.pic||Math.abs((x.label.length)-(it.label.length))<9)){used[k]=1;bad.push(x)}});
+ for(var q=0;q<goodN;q++)ok.push({label:it.label,say:it.say,pic:it.pic,ok:true});
+ var badN=it.pic?bad.length:Math.min(6,bad.length*3);
+ for(q=0;q<badN;q++){var bx=bad[q%bad.length];ok.push({label:bx.label,say:bx.say,pic:bx.pic,ok:false})}
  ok=shuffle(ok);
+ /* מקום פתוח בעיר, שיש בו מספיק מקום לטייל */
  for(var t=0;t<spots.length;t++){var p=spots[(off*3+t)%spots.length],dx=p[0]-playerPos.x,dz=p[1]-playerPos.z,d=Math.hypot(dx,dz);
-  if(d<13)continue;dx/=d;dz/=d;
-  var pts=ok.map(function(_,i){var o=(i-(ok.length-1)/2)*4.7;return[p[0]-dz*o,p[1]+dx*o]});
-  var st=[p[0]-dx*10.5,p[1]-dz*10.5];
-  if(freeAt(st[0],st[1])&&pts.every(function(q){return freeAt(q[0],q[1])&&freeAt((q[0]+st[0])/2,(q[1]+st[1])/2)})){findRow={x:st[0],z:st[1],cx:p[0],cz:p[1],look:1,pts:pts};break}}
- if(!findRow)findRow={x:14,z:0,cx:24,cz:0,look:1,pts:ok.map(function(_,i){return[24,(i-1)*5.6]})};
+  if(d<13)continue;dx/=d;dz/=d;var st=[p[0]-dx*14,p[1]-dz*14];if(!freeAt(st[0],st[1]))continue;
+  var pts=orbSpots(p[0],p[1],st,ok.length);if(pts.length>=ok.length){findRow={x:st[0],z:st[1],cx:p[0],cz:p[1],look:1,pts:pts};break}}
+ if(!findRow){pts=orbSpots(26,0,[13,0],ok.length);while(pts.length<ok.length)pts.push([20+pts.length%3*4,(pts.length-3)*3]);findRow={x:13,z:0,cx:24,cz:0,look:1,pts:pts}}
  ok.forEach(function(x,i){makeOrb(x,findRow.pts[i])});
  if(ok.length<2)findHint=true;marker.visible=findHint}
+var ROAM=14;
+function orbSpots(cx,cz,st,n){var L=[];for(var i=0;i<150&&L.length<n;i++){var a=i*2.4,q=ROAM*Math.sqrt((i%50+.5)/50),x=cx+Math.cos(a)*q,z=cz+Math.sin(a)*q;
+ if(freeAt(x,z)&&Math.hypot(x-st[0],z-st[1])>5.5&&L.every(function(p){return Math.hypot(p[0]-x,p[1]-z)> 4.4}))L.push([x,z])}return shuffle(L)}
+/* האותיות מטיילות: כל אחת הולכת לה ממקום למקום, נעצרת, וממשיכה. ליד הילד היא עומדת ומחכה, ולא נתקלת בו */
+function roam(o,i,dt){var near=Math.hypot(o.x-playerPos.x,o.z-playerPos.z),mine=walkTarget&&walkTarget.orb===o,sp=(MISSIONS[missionIdx]&&MISSIONS[missionIdx].run?2.7:1.7);
+ o.v=o.v||0;var go=playing&&!uiBlocked()&&!mine&&near>4.6;
+ if(go){if(o.rest>0){o.rest-=dt;go=false}
+  else{if(!o.to){for(var k=0;k<8&&!o.to;k++){var a=Math.random()*6.283,q=ROAM*Math.sqrt(Math.random()),x=findRow.cx+Math.cos(a)*q,z=findRow.cz+Math.sin(a)*q;if(freeAt(x,z)&&Math.hypot(x-playerPos.x,z-playerPos.z)>5.5)o.to=[x,z]}o.tt=0}
+   if(!o.to)go=false;else{var dx=o.to[0]-o.x,dz=o.to[1]-o.z,d=Math.hypot(dx,dz);o.tt+=dt;if(d<.4||o.tt>9){o.to=null;o.rest=.5+Math.random()*1.8;go=false}
+    else{dx/=d;dz/=d;orbs.forEach(function(p){if(p===o||p.taken)return;var ex=o.x-p.x,ez=o.z-p.z,e=Math.hypot(ex,ez)||1;if(e<4.4){var w=(4.4-e)*.8;dx+=ex/e*w-ez/e*w*.6;dz+=ez/e*w+ex/e*w*.6}});
+     var l=Math.hypot(dx,dz)||1;o.dx=softTo(o.dx||0,dx/l,5,dt);o.dz=softTo(o.dz||0,dz/l,5,dt)}}}}
+ o.v=softTo(o.v,go?sp:0,6,dt);if(o.v>.03&&o.dx!==undefined){var nx=o.x+o.dx*o.v*dt,nz=o.z+o.dz*o.v*dt;if(freeAt(nx,nz)&&(near>4||Math.hypot(nx-playerPos.x,nz-playerPos.z)>near)){o.x=nx;o.z=nz}else{o.to=null;o.v=0}}
+ o.ph=(o.ph||i*1.3)+o.v*dt*4.6;var w=Math.min(1,o.v/1.2);o.g.position.set(o.x,o.baseY+Math.abs(Math.sin(o.ph))*.16*w+Math.sin(elapsed*1.7+i*1.3)*.04,o.z);o.g.rotation.z=Math.sin(o.ph)*.07*w;
+ if(o.legs)o.legs.forEach(function(g,k){g.rotation.x=Math.sin(o.ph+k*Math.PI)*.65*w})}
 function makeOrb(it,p){
   var g=new THREE.Group();g.position.set(p[0],2.1,p[1]);scene.add(g);
   if(it.pic){var ps=makePic(it.pic);g.add(ps)}
@@ -1166,7 +1183,9 @@ function makeOrb(it,p){
    new THREE.MeshStandardMaterial({color:letterColor(it.label),roughness:.3}));
   g.add(ring);
   var sg=makeLetter3D(it.label,letterColor(it.label),1.75,false);sg.position.z=.18;g.add(sg)}
-  orbs.push({g:g,x:p[0],z:p[1],hx:p[0],hz:p[1],item:it,taken:false,baseY:2.3})}
+  /* רגליים קטנות, כדי שיוכלו לטייל */
+  var lm=new THREE.MeshStandardMaterial({color:0x3b4a63,roughness:.7}),sm=new THREE.MeshStandardMaterial({color:it.pic?0xf0a93b:letterColor(it.label),roughness:.45}),legs=[-.5,.5].map(function(x){var L=new THREE.Group();L.position.set(x,-1.25,0);var c=cyl(.12,.12,.8,lm.color.getHex(),0,-.38,0,L);c.material=lm;var s=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),sm);s.scale.set(1,.62,1.4);s.position.set(0,-.86,.14);s.castShadow=true;L.add(s);g.add(L);return L});
+  orbs.push({g:g,x:p[0],z:p[1],hx:p[0],hz:p[1],item:it,taken:false,baseY:2.28,legs:legs,rest:Math.random()*1.5})}
 function makePic(e){var cv=document.createElement('canvas');cv.width=cv.height=256;var c=cv.getContext('2d');
  c.beginPath();c.arc(128,128,120,0,7);c.fillStyle='#ffffff';c.fill();c.lineWidth=12;c.strokeStyle='#f6c95c';c.stroke();
  c.font='140px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#000';
@@ -1197,7 +1216,9 @@ function find(key,label,sayName,pool,pic,upto){
   else{find('find'+id,x.label,x.say,pool,null,upto);MISSIONS[MISSIONS.length-1].run=k===2}}
 
  var X=STAGES[gate],LP=stageLetters(gate).map(function(l){return{label:l,say:letterSay(LETTERS.filter(function(q){return q[0]===l})[0])}}),SP=listenPool(),N=SP.filter(function(x){return x.isNew}),W=stageWords(gate),PW=W.filter(function(w){return w.pic});
- function pic(i){if(PW.length<2)return;var w=PW[(PW.length-1-i%PW.length)];find('pic'+i,w.w,wordSay(w.w),PW.map(function(q){return{label:q.w,say:wordSay(q.w),pic:q.pic}}),w.pic)}
+ /* התמונות האחרות לא דורשות קריאה, ולכן הן מכל המילים שבמשחק */
+ function allPics(){var L=[];for(var g=0;g<STAGES.length;g++)stageWords(g).forEach(function(q){if(q.pic&&L.every(function(z){return z.pic!==q.pic}))L.push({label:q.w,say:wordSay(q.w),pic:q.pic})});return L}
+ function pic(i){if(PW.length<2)return;var w=PW[(PW.length-1-i%PW.length)];find('pic'+i,w.w,wordSay(w.w),allPics(),w.pic)}
  /* האותיות החדשות: שם וצורה */
  X.l.forEach(function(l,i){var it=LP.filter(function(q){return q.label===l})[0];find('L'+i,it.label,it.say,LP.filter(function(q){return X.l.indexOf(q.label)<=i}).filter(function(q){return q.label!==l}))});
  /* קודם צורת הנקודה לבדה, ורק אחר כך הלוח */
@@ -1225,6 +1246,7 @@ function lateMissions(){
 }
 addEventListener('load',function(){if(MISSIONS.length){lateMissions();if(started)updateStars()}});
 
+function joyDir(o){if(o.item.ok!==false)return true;var a=Math.atan2(o.x-playerPos.x,o.z-playerPos.z)-playerAngle;return Math.cos(a)>.5}
 function dist2(p,q){var dx=p.x-q.x,dz=p.z-q.z;return dx*dx+dz*dz}
 function missionTarget(){var m=MISSIONS[missionIdx];if(!m)return null;
  if(m.type==='collect'||m.type==='find'){var left=orbs.filter(function(o){return!o.taken});
@@ -1842,10 +1864,9 @@ function animate(){requestAnimationFrame(animate);
   var s=Math.min(1,p.t),ease=1+2.2*Math.pow(s-1,3)+1.2*Math.pow(s-1,2);
   p.g.scale.set(ease,ease,ease);if(s>=1){p.g.scale.set(1,1,1);popping.splice(pi,1)}}
  orbs.forEach(function(o,i){if(o.taken)return;
-  o.g.position.y=o.baseY+Math.sin(elapsed*1.7+i*1.3)*.26;
+  roam(o,i,dt);
   o.g.rotation.y=Math.atan2(camera.position.x-o.x,camera.position.z-o.z)+Math.sin(elapsed*1.3+i)*.16;
   if(o.hop>0){o.hop-=dt*.8;o.g.position.y+=Math.abs(Math.sin(o.hop*9.4))*1.5}
-  var rm=MISSIONS[missionIdx];if(rm&&rm.run&&playing){var ra=elapsed*.9+i*2.1;o.x=o.hx+Math.cos(ra)*1.5;o.z=o.hz+Math.sin(ra)*2.4;o.g.position.x=o.x;o.g.position.z=o.z}
   if(o.shake>0){o.shake-=dt;o.g.position.x=o.x+Math.sin(elapsed*40)*.18}});
  if(marker.visible){mRing.rotation.z+=dt*1.6;
   mCone.position.y=5.4+Math.sin(elapsed*2.2)*.4;
@@ -1928,6 +1949,8 @@ function animate(){requestAnimationFrame(animate);
    if(m.type==='collect'||m.type==='find'){
     orbs.forEach(function(o){if(o.taken)return;
      if(dist2(playerPos,o)>=6.5)o.cool=false;
+     /* מי שלוחץ על אות אחת לא נתקל באחרות בדרך, ואות שעברה לידו לא נחשבת בחירה */
+     if(walkTarget&&walkTarget.orb?walkTarget.orb!==o:!(moving&&joyDir(o)))return;
      if(dist2(playerPos,o)<5.2){
       if(o.item.ok===false){if(!o.cool){o.cool=true;o.shake=.5;autoWalk=false;walkTarget=null;badAnswer(m.items[0].label);
         findHint=true;marker.visible=true;chime([330,294]);
