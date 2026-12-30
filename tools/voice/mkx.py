@@ -14,6 +14,10 @@ z,s=sf.read('ts/s176.wav');put('זֶה',z[int(.02*s):int(.47*s)])
 for t,r in json.load(open('rd.json')).items():
     if r[0]>=.74:put(t,sf.read(r[1])[0],.12)
     else:print('skip',t,r)
+for t,r in json.load(open('rn.json')).items():
+    if r[0]>=.7:put(t,sf.read(r[1])[0],.12)
+_s=sf.read('tes.wav')[0];_h=clip('חִי');_t=clip('טַ');_n=int(.03*SR);_t=fade(_t[:int(.26*SR)],o=.03);_e=_s[-int(.17*SR):]
+_z=np.concatenate([lv(fade(_h[:int(.3*SR)],o=.03)),np.zeros(int(.03*SR)),lv(_t)[:-_n],lv(_t)[-_n:]*np.linspace(1,0,_n)+_e[:_n]*np.linspace(0,1,_n)*.6,_e[_n:]*.6]);put('חִתַּס',_z)
 json.dump(X,open('x.json','w'),ensure_ascii=False)
 a=sf.read('nmz/טֵיס.wav')[0];b=sf.read('nmz/חֶס.wav')[0];c=int(.105*SR);d=int(.172*SR);n=int(.012*SR);k=np.linspace(0,1,n)
 T=np.concatenate([a[:c-n],a[c-n:c]*(1-k)+b[d-n:d]*k,b[d:]]);sf.write('tes.wav',T,SR);put('_t',T);y=sf.read(X['_t'])[0]

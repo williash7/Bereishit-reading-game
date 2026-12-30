@@ -533,6 +533,35 @@ def gstar(p):
     pts=[(.95*(1 if k%2==0 else .45)*math.sin(k*math.pi/5),.95*(1 if k%2==0 else .45)*math.cos(k*math.pi/5)) for k in range(10)]
     o=poly(pts,.13,'FFC21F',p,bev=.07);o.location=(0,0,1.15);cone(.42,.36,.12,BL,(0,0,.06),p);cone(.06,.06,.3,YL,(0,0,.2),p)
 F['gstar']=gstar
+# --- חפצים חסידיים ---
+def door0(p): # דלת בלי מזוזה: את המזוזה קובע הילד
+    box(1.75,.25,2.9,CR,(0,.05,1.45),p,bev=.08);box(1.4,.24,2.65,'E0774F',(0,-.05,1.36),p,bev=.09)
+    for z in(.8,1.95):box(.95,.12,.85,'F08E66',(0,-.17,z),p,bev=.07)
+    ball(.1,YL,(.5,-.28,1.35),p)
+F['door']=door0
+def ring(p,r,z,t,c,n=33):tube([(math.cos(a*2*math.pi/(n-1))*r,math.sin(a*2*math.pi/(n-1))*r,z) for a in range(n)],t,c,p)
+NV2='3A4560'
+def negel(p): # נעגל וואסער: קערה וספל עם שתי ידיות, מים בפנים
+    cone(1.35,1.0,.16,'8FA3B8',(0,0,.1),p);cone(1.05,1.75,.75,'BFD2E2',(0,0,.5),p,seg=36);ring(p,1.75,.88,.1,'E9F1F8',25);cone(1.55,1.55,.06,'6CC8F6',(0,0,.9),p,seg=30)
+    e=E((-.1,-.1,.82),p=p);cone(.62,.72,1.15,'E8EEF4',(0,0,.58),e,seg=28);ring(e,.72,1.16,.07,YL,21);ring(e,.64,.1,.06,YL,21);cone(.62,.62,.05,'6CC8F6',(0,0,1.18),e,seg=24);ring(e,.67,.62,.05,BL,21)
+    for q in(-1,1):tube([(q*.64,0,1.0),(q*1.15,0,1.0),(q*1.2,0,.55),(q*.66,0,.3)],.09,YL,e)
+F['negel']=negel
+def pushka(p): # קופת צדקה לבית
+    box(1.7,1.3,1.9,BL,(0,0,1.0),p,bev=.16);box(1.9,1.5,.2,YL,(0,0,2.0),p,bev=.07);box(1.9,1.5,.18,YL,(0,0,.1),p,bev=.06);box(.9,.26,.08,NV,(0,0,2.12),p,bev=.02)
+    o=cone(.42,.42,.12,'FFD34D',(.05,0,2.42),p,seg=24);o.rotation_euler=(math.pi/2,.1,0);text('צדקה',.62,WH,(0,-.68,1.05),p,depth=.03,bevel=0)
+    ball(.16,RD,(-.42,-.68,.52),p,(1,.4,1));ball(.16,RD,(.42,-.68,.52),p,(1,.4,1));ball(.16,RD,(0,-.68,.42),p,(1,.4,1))
+F['pushka']=pushka
+def mezuzaf(p): # גב המזוזה בקיר (y=0), החזית לכיוון -Y
+    box(.42,.22,1.9,'E9D3A0',(0,-.12,0),p,bev=.09);box(.5,.26,.2,YL,(0,-.13,.92),p,bev=.06);box(.5,.26,.2,YL,(0,-.13,-.92),p,bev=.06);box(.3,.06,1.35,WH,(0,-.24,0),p,bev=.03);text('ש',.42,NV,(0,-.28,.3),p,depth=.02,bevel=0)
+    for z in(1.05,-1.05):ball(.07,NV2,(0,-.12,z),p)
+F['mezuzaf']=mezuzaf
+def otcert(p): # תעודה ממוסגרת: לי יש אות בספר התורה
+    box(2.9,.2,2.2,WL,(0,-.1,0),p,bev=.09);box(2.6,.12,1.9,YL,(0,-.18,0),p,bev=.04);box(2.42,.1,1.72,'FFF6DC',(0,-.22,0),p,bev=.03)
+    for q in(-1,1):o=cone(.13,.13,1.9,WL,(q*1.02,-.3,0),p);[ball(.15,YL,(q*1.02,-.3,z),p) for z in(-1,1)]
+    text('לי יש אות',.36,NV,(0,-.3,.58),p,depth=.02,bevel=0);text('בספר התורה',.32,NV,(0,-.3,-.62),p,depth=.02,bevel=0)
+F['otcert']=otcert
+F['chitat']=bk('7A2F6E',tx('חת״ת',.5))
+NV2='3A4560'
 def sevivon2(p):svivon(p)
 Q=dict(kipa=st(q_kipa),chumash=st(d_book,.87,.9),sefer=st(d_scroll,.87,.95),tefilin=st(q_tefilin),etrog=st(q_etrog),gavia=st(d_cup,.87,.8),dvash=st(q_dvash),raashan=st(q_raashan,1.0),suka=st(q_suka),shofar=st(q_shofar),nerot=st(d_candles,.87,.85),tzitzit=st(q_tzitzit,1.0),chala=st(d_chala,.87,.95),mezuza=st(d_door,.87,.95),kupa=st(q_kupa),lulav=st(q_lulav),havdala=st(q_havdala),lev=st(q_lev),zayit=st(q_zayit),talit=st(q_talit),yayin=st(q_yayin),sidur=st(q_sidur),arava=st(q_arava),pesach=st(q_pesach),shma=st(q_shma))
 ALL={'f_'+k:v for k,v in F.items()};ALL.update({'q_'+k:v for k,v in Q.items()})
