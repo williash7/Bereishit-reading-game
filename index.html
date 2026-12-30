@@ -25,7 +25,7 @@ button{font-family:inherit;cursor:pointer;min-height:44px;touch-action:manipulat
 #hud{position:fixed;top:0;inset-inline:0;z-index:30;display:none;flex-direction:column;gap:6px;padding:8px 10px;pointer-events:none}
 #hud .row{display:flex;gap:8px;align-items:center}
 .pill{background:#17324ae6;color:#fff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:17px;display:flex;gap:7px;align-items:center;box-shadow:0 3px 0 #0003}
-.ptTabs{display:grid;grid-template-columns:repeat(13,1fr);gap:7px;margin:4px 0 12px;position:sticky;top:0;z-index:3;background:#fffdf4;padding:4px 0}.ptTabs button{border:3px solid #17324a;border-radius:14px;background:#fff;padding:2px;aspect-ratio:10/11;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px}.ptTabs button.sel{background:#ffd75e;box-shadow:0 0 0 3px #2e9e5b}.ptTabs b{font-size:32px;line-height:1}@media(max-width:700px){.ptTabs{grid-template-columns:repeat(7,1fr);gap:5px}}
+.hb{display:inline-block;position:relative;width:min(60vw,320px);height:38px;border:3px solid #17324a;border-radius:20px;background:#fff;overflow:hidden;vertical-align:middle}.hb i{position:absolute;inset:0 auto 0 0;background:#8fe3a5;transition:width .4s}.hb b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;direction:ltr;font-size:20px;line-height:1;color:#17324a}.hb b .emo{width:26px;height:26px;margin:0}#lBoard .ok{position:relative}#lBoard .ok:after{content:'✓';position:absolute;left:4px;top:2px;width:24px;height:24px;border-radius:50%;background:#2e9e5b;color:#fff;font:900 16px/24px sans-serif}#letterFb{position:sticky;bottom:0;background:#fffdf4;padding:6px 0;z-index:3;margin:6px 0}.ptTabs{display:grid;grid-template-columns:repeat(13,1fr);gap:7px;margin:4px 0 12px;position:sticky;top:0;z-index:3;background:#fffdf4;padding:4px 0}.ptTabs button{border:3px solid #17324a;border-radius:14px;background:#fff;padding:2px;aspect-ratio:10/11;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px}.ptTabs button.sel{background:#ffd75e;box-shadow:0 0 0 3px #2e9e5b}.ptTabs b{font-size:32px;line-height:1}@media(max-width:700px){.ptTabs{grid-template-columns:repeat(7,1fr);gap:5px}}
 .ex2{display:block;font:700 17px/1.4 Heebo,sans-serif;margin-top:4px}#walkBtn.pls{animation:pls .45s 6 alternate ease-in-out}@keyframes pls{to{transform:scale(1.22);box-shadow:0 0 0 8px #ffd75e99}}
 .coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe98a,#f2b705);border:2px solid #b8860b;display:inline-block}
 #starBar{color:#ffd75e;letter-spacing:3px;font-size:19px}
@@ -308,6 +308,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
 .wmPlane{position:absolute;top:15.5%;left:0;width:calc(var(--s)*.42);z-index:3;pointer-events:none;animation:wmFly 26s linear infinite}@keyframes wmFly{from{transform:translateX(105vw)}to{transform:translateX(-40vw)}}
 #menuParentBtn{position:absolute!important;right:8px;top:12.6%;width:auto!important;min-height:40px!important;margin:0!important;padding:.35em 1em;font-size:max(14px,calc(var(--s)*.1))!important;z-index:5;border:2px solid #ffffffaa;background:#ffffffc4;border-radius:15px}
 @media(min-aspect-ratio:1/1){.wmap{background-image:url(assets/bg/map-l.webp);--s:min(14.6vw,31vh)}.wp{left:var(--lx);top:var(--ly)}.wmTitle{left:50%;top:14%;width:min(32vw,62vh)}.wmPlane{top:29%}#menuParentBtn{right:auto;left:50%;left:38%;top:44%;transform:translateX(-50%);min-height:32px!important;font-size:13px!important}.wp-pond,.wp-orch,.wp-garden,.wp-missions,.wp-coll,.wp-friend,.wp-voice,.wp-story{width:calc(var(--s)*.87);height:calc(var(--s)*.87)}.wp-play{width:calc(var(--s)*1.25);height:calc(var(--s)*1.25)}}
+body.barp #ov-panel{top:62px;padding-top:10px}
 </style>
 </head>
 <body>
@@ -356,7 +357,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">48</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">49</b></p>
 </div></div>
 
 
@@ -597,12 +598,13 @@ var SYL_KAMATZ=[['אָ','אוֹ'],['בָּ','בּוֹ',1],['בָ','ווֹ',1],['
 /* [האות, שם האות, שם האות בקריאה] */
 var LETTERS=[['א','אָלֶף','אַלֶף'],['בּ','בֵּית','בֵּייס'],['ב','בֵית','בֵייס'],['ג','גִימֶל','גִימֶל'],['ד','דָלֶת','דַלֶד'],
 ['ה','הֵא','הֵי'],['ו','וָו','ווֹב'],['ז','זַיִן','זַיִן'],['ח','חֵית','חֶס'],['ט','טֵית','טֶס'],['י','יוֹד','יוּד'],
-['כּ','כַּף','כּוֹף'],['כ','כַף','כוֹף'],['ך','כַף סוֹפִית','כוֹף סוֹפִית'],['ל','לָמֶד','לַמֶד'],['מ','מֵם','מֶם'],['ם','מֵם סוֹפִית','מֶם סוֹפִית'],
+['כּ','כַּף','כּוֹף'],['כ','כַף','כוֹף'],['ך','כַף סוֹפִית','כוֹף סוֹפִית'],['ל','לָמֶד','לַמֶד'],['מ','מֵם','מֶם'],['ם','מֵם סוֹפִית','שְׁלָאס מֶם'],
 ['נ','נוּן','נוּן'],['ן','נוּן סוֹפִית','נוּן סוֹפִית'],['ס','סָמֶךְ','סַמֶךְ'],['ע','עַיִן','עַיִן'],
 ['פּ','פֵּא','פֵּיי'],['פ','פֵא','פֵיי'],['ף','פֵא סוֹפִית','פֵיי סוֹפִית'],['צ','צַדִּי','צַדִיק'],['ץ','צַדִּי סוֹפִית','צַדִיק סוֹפִית'],
 ['ק','קוֹף','קוּף'],['ר','רֵישׁ','רֵיישׁ'],['שׁ','שִׁין','שִׁין'],['שׂ','שִׂין','שִׂין'],['תּ','תָּו','תּוֹף'],['ת','תָו','סוֹף']];
 /* אות סופית: „לַאיִנְגֶע נוּן” או „נוּן סוֹפִית”, לפי בחירת ההורה */
 function letterSay(l){var n=pron==='chabad'?l[2]:l[1];
+ if(l[0]==='ם'&&pron==='chabad')return finalName==='lange'?n:'מֶם סוֹפִית';
  return finalName==='lange'&&/ סוֹפִית$/.test(n)?'לַאיִנְגֶע '+n.replace(' סוֹפִית',''):n}
 /* ===== שערי הנקודות ===== */
 /* gate = שלב ב„מבוא לקריאה” (0..23) */
@@ -1138,14 +1140,14 @@ var mBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,16,24,1,true),
 mBeam.position.y=8;marker.add(mBeam);
 marker.visible=false;
 orbs=[];
-function freeAt(x,z){return Math.hypot(x,z)<42&&!(Math.abs(x)>28&&Math.abs(z)<4.5)&&colliders.every(function(c){return Math.hypot(c.x-x,c.z-z)>c.r+1.5})}
+function freeAt(x,z){var r=Math.hypot(x,z);return(r<42||r>50.5)&&!(Math.abs(x)>28&&Math.abs(x)<64&&Math.abs(z)<4.5)&&colliders.every(function(c){return Math.hypot(c.x-x,c.z-z)>c.r+1.5})}
 var findHint=false,findRow=null;
 var FISH={x:-15.5,z:-33},TREE={x:20,z:-23.5};
 collide(-22,-31,5.2);collide(24,-29,4.4);
 INTERACTS.push({x:FISH.x,z:FISH.z,r:4.6,label:'🎣 ▶',open:function(){GAMES.fish()}},{x:TREE.x,z:TREE.z,r:4.4,label:'🍎 ▶',open:function(){GAMES.fruit()}});
 function spawnOrbs(m){clearOrbs();findHint=false;findRow=null;
  var it=m.items[0],off=Math.max(0,missionIdx);
- var spots=[[-14,6],[14,6],[-12,-15],[12,-15],[-20,22],[20,22],[0,26],[-26,-6],[26,-6],[0,-33],[-9,30],[9,30],[-32,6],[32,6]];
+ var spots=[[-14,6],[14,6],[-12,-15],[12,-15],[-20,22],[20,22],[0,26],[-26,-6],[26,-6],[0,-33],[-9,30],[9,30],[-32,6],[32,6],[-62,16],[60,-14],[-60,-18],[-24,-58],[22,58]];
  /* הרבה אפשרויות, רק ממה שנלמד: שלוש פעמים האות הנכונה (תמונה: פעם אחת), והשאר אחרות. אם נלמדו מעט, הן חוזרות */
  var used={},goodN=it.pic?1:3,ok=[],bad=[];used[it.pic||soundKey(it.say)]=1;
  shuffle(m.pool||[]).forEach(function(x){var k=x.pic||soundKey(x.say);if(!!x.pic!==!!it.pic)return;
@@ -1168,12 +1170,14 @@ function orbSpots(cx,cz,st,n){var L=[];for(var i=0;i<150&&L.length<n;i++){var a=
 function roam(o,i,dt){var near=Math.hypot(o.x-playerPos.x,o.z-playerPos.z),mine=walkTarget&&walkTarget.orb===o,sp=(MISSIONS[missionIdx]&&MISSIONS[missionIdx].run?2.7:1.7);
  o.v=o.v||0;var go=playing&&!uiBlocked()&&!mine&&near>4.6;
  if(go){if(o.rest>0){o.rest-=dt;go=false}
-  else{if(!o.to){for(var k=0;k<8&&!o.to;k++){var a=Math.random()*6.283,q=ROAM*Math.sqrt(Math.random()),x=findRow.cx+Math.cos(a)*q,z=findRow.cz+Math.sin(a)*q;if(freeAt(x,z)&&Math.hypot(x-playerPos.x,z-playerPos.z)>5.5)o.to=[x,z]}o.tt=0}
-   if(!o.to)go=false;else{var dx=o.to[0]-o.x,dz=o.to[1]-o.z,d=Math.hypot(dx,dz);o.tt+=dt;if(d<.4||o.tt>9){o.to=null;o.rest=.5+Math.random()*1.8;go=false}
+  else{if(!o.to&&!o.far&&Math.random()<.13&&Math.abs(Math.abs(o.x)-45)<26&&Math.abs(o.z)<24&&!orbs.some(function(p){return p.far})){var fs=o.x<0?-1:1,fo=Math.hypot(o.x,o.z)>45;for(k=0;k<9&&!o.far;k++){x=fs*(fo?20+Math.random()*12:54+Math.random()*12);z=(Math.random()-.5)*34;if(freeAt(x,z))o.far={x:x,z:z}}if(o.far)o.br=false}
+   if(o.far){}else if(!o.to){for(var k=0;k<8&&!o.to;k++){var a=Math.random()*6.283,q=ROAM*Math.sqrt(Math.random()),x=(o.home||{x:findRow.cx}).x+Math.cos(a)*q*(o.home?.5:1),z=(o.home||{z:findRow.cz}).z+Math.sin(a)*q*(o.home?.5:1);if(freeAt(x,z)&&Math.hypot(x,z)>45===Math.hypot(o.x,o.z)>45&&Math.hypot(x-playerPos.x,z-playerPos.z)>5.5)o.to=[x,z]}o.tt=0}
+   if(o.far){var fx=o.x,fz=o.z;o.v=softTo(o.v,sp*1.25,6,dt);var fd=stroll(o,o.far,o.v*dt);o.dx=fd[0];o.dz=fd[1];o.gy=o.y;o.ft=(o.ft||0)+dt;if(Math.hypot(o.far.x-o.x,o.far.z-o.z)<1||o.ft>60){if(!o.br){o.far=null;o.ft=0;o.home={x:o.x,z:o.z}}}go=false}
+   else if(!o.to)go=false;else{var dx=o.to[0]-o.x,dz=o.to[1]-o.z,d=Math.hypot(dx,dz);o.tt+=dt;if(d<.4||o.tt>9){o.to=null;o.rest=.5+Math.random()*1.8;go=false}
     else{dx/=d;dz/=d;orbs.forEach(function(p){if(p===o||p.taken)return;var ex=o.x-p.x,ez=o.z-p.z,e=Math.hypot(ex,ez)||1;if(e<4.4){var w=(4.4-e)*.8;dx+=ex/e*w-ez/e*w*.6;dz+=ez/e*w+ex/e*w*.6}});
      var l=Math.hypot(dx,dz)||1;o.dx=softTo(o.dx||0,dx/l,5,dt);o.dz=softTo(o.dz||0,dz/l,5,dt)}}}}
- o.v=softTo(o.v,go?sp:0,6,dt);if(o.v>.03&&o.dx!==undefined){var nx=o.x+o.dx*o.v*dt,nz=o.z+o.dz*o.v*dt;if(freeAt(nx,nz)&&(near>4||Math.hypot(nx-playerPos.x,nz-playerPos.z)>near)){o.x=nx;o.z=nz}else{o.to=null;o.v=0}}
- o.ph=(o.ph||i*1.3)+o.v*dt*4.6;var w=Math.min(1,o.v/1.2);o.g.position.set(o.x,o.baseY+Math.abs(Math.sin(o.ph))*.16*w+Math.sin(elapsed*1.7+i*1.3)*.04,o.z);o.g.rotation.z=Math.sin(o.ph)*.07*w;
+ if(!o.far)o.v=softTo(o.v,go?sp:0,6,dt);if(!o.far&&o.v>.03&&o.dx!==undefined){var nx=o.x+o.dx*o.v*dt,nz=o.z+o.dz*o.v*dt;if(freeAt(nx,nz)&&(near>4||Math.hypot(nx-playerPos.x,nz-playerPos.z)>near)){o.x=nx;o.z=nz}else{o.to=null;o.v=0}}
+ o.ph=(o.ph||i*1.3)+o.v*dt*4.6;var w=Math.min(1,o.v/1.2);o.g.position.set(o.x,(o.far&&o.gy||0)+o.baseY+Math.abs(Math.sin(o.ph))*.16*w+Math.sin(elapsed*1.7+i*1.3)*.04,o.z);o.g.rotation.z=Math.sin(o.ph)*.07*w;
  if(o.legs)o.legs.forEach(function(g,k){g.rotation.x=Math.sin(o.ph+k*Math.PI)*.65*w})}
 function makeOrb(it,p){
   var g=new THREE.Group();g.position.set(p[0],2.1,p[1]);scene.add(g);
@@ -1558,19 +1562,21 @@ function openParent(){$('stageSel').value=gate;menuOpen=false;panelOpen=false;co
 var letterTapped={},letterPt='',ALLSYL=null;
 function openLetters(ret){letterTapped={};letterPt='';var ord=LETTERS.map(function(l){return l[0]});ALLSYL=stageSyl(STAGES.length-1).slice().sort(function(a,b){return ord.indexOf(a[3])-ord.indexOf(b[3])});
  openPanel(panelHead('א')+'<div class="ptTabs" id="ptTabs"></div><div class="board" id="lBoard"></div>'+
-  '<p class="feedback" id="letterFb">☆☆☆☆☆☆</p>'+
+  '<p class="feedback" id="letterFb"></p>'+
   '<button class="doneBtn" id="letterDone" disabled data-act="closePanel">▶ ⭐</button>',ret);
  drawLetters();speak('לִחְצוּ עַל כָּל אוֹת וְתִשְׁמְעוּ!');coach('#ltile0','ltile')}
 function drawLetters(){$('ptTabs').innerHTML=[''].concat(Object.keys(POINTS)).map(function(p){return '<button data-act="letterPt" data-arg="'+p+'" class="'+(p===letterPt?'sel':'')+'" aria-label="'+(p?POINTS[p][pron==='chabad'?1:2]:'אותיות')+'">'+(p&&window.POINT?POINT.svg(p):'<b class="serif">א</b>')+'</button>'}).join('');
  $('lBoard').innerHTML=(letterPt?ALLSYL.map(function(x,i){return x[4]===letterPt?[i,x[0]]:0}).filter(Boolean):LETTERS.map(function(l,i){return[i,l[0]]})).map(function(q){
-  return '<button class="tile" id="ltile'+q[0]+'" data-act="tapLetter" data-arg="'+q[0]+'" aria-label="'+q[1]+'"><span class="L">'+q[1]+'</span></button>'}).join('')}
+  return '<button class="tile" id="ltile'+q[0]+'" data-act="tapLetter" data-arg="'+q[0]+'" aria-label="'+q[1]+'"><span class="L">'+q[1]+'</span></button>'}).join('');Object.keys(heard[letterPt]||{}).forEach(function(k){var t=$('ltile'+k);if(t)t.classList.add('hit','ok')});hearBar()}
 function pickPt(p){letterPt=p;drawLetters();$('panelCard').scrollTop=0;speak(p?POINTS[p][pron==='chabad'?1:2]+'!':'לִחְצוּ עַל כָּל אוֹת וְתִשְׁמְעוּ!')}
-function tapLetter(i){var x=letterPt?ALLSYL[i]:null;speak(x?rowSay(x):letterSay(LETTERS[i]));$('ltile'+i).classList.add('hit');letterTapped[letterPt+i]=1;
+/* מטבעות על הקשבה: רק כשהקשיבו לכל האותיות בלוח הזה, וכל אחת עד הסוף */
+var heard={};
+function heardAll(i,p){if(!$('lBoard')||letterPt!==p)return;var t=$('ltile'+i);if(!t||t.classList.contains('ok'))return;t.classList.add('ok');(heard[p]=heard[p]||{})[i]=1;hearBar();var T=$('lBoard').children.length;if(Object.keys(heard[p]).length<T)return;
+ heard[p]={};earn(5);confetti();if(window.TR)TR.stars(14);chime([523,659,784,1046]);speak('כָּל הַכָּבוֹד! חָמֵשׁ מַטְבְּעוֹת!');setTimeout(function(){if(!$('lBoard')||letterPt!==p)return;[].forEach.call($('lBoard').children,function(b){b.classList.remove('ok','hit')});hearBar()},2600)}
+function hearBar(){var e=$('letterFb');if(!e||!$('lBoard'))return;var T=$('lBoard').children.length,n=Object.keys(heard[letterPt]||{}).length;e.innerHTML='<span class="hb"><i style="width:'+n/T*100+'%"></i><b>👂 '+n+' / '+T+'</b></span> 🪙 5'}
+function tapLetter(i){var x=letterPt?ALLSYL[i]:null,p0=letterPt;speak(x?rowSay(x):letterSay(LETTERS[i]),function(){heardAll(i,p0)});$('ltile'+i).classList.add('hit');letterTapped[letterPt+i]=1;
  if(!x)learn(LETTERS[i][0]);
- var n=Math.min(6,Object.keys(letterTapped).length),st='';
- for(var k=0;k<6;k++)st+=k<n?'⭐':'☆';
- $('letterFb').textContent=st;
- if(n>=6)$('letterDone').disabled=false}
+ if(Object.keys(letterTapped).length>=6)$('letterDone').disabled=false}
 function startStage(v,keep){
  if(shabbatLocked(new Date())){showRest(true);return}
  if(restShown)return;
@@ -1603,6 +1609,7 @@ function openCollection(){
   '<div class="statRow"><span class="pill">🪙 '+coins+'</span><span class="pill">⭐ '+doneN+'/'+total+'</span></div>'+
   '<div class="album">'+trips.map(function(t){return '<button class="stk'+(t.done?'':' no')+'" data-act="tripGo" data-arg="'+t.id+'" style="background-image:url(assets/bg/'+t.scene+'-p.webp)"><img src="assets/bg/'+t.host+'.webp" alt=""><b>'+t.letter+'</b></button>'}).join('')+'</div>'+
   '<div class="album">'+(window.BUILD&&BUILD.album?BUILD.album():[]).map(function(h){return '<button class="stk h'+(h.have?'':' no')+'" data-act="sayHouse" data-arg="'+h.kind+'">'+houseImg(h.kind)+'<b>'+h.letter+'</b></button>'}).join('')+'</div>'+
+  (window.PRIZE?PRIZE.album():'')+
   (letters.length?'<div class="chips">'+letters.map(function(l){return '<span class="chip">'+l+'</span>'}).join('')+'</div>':''),'menu');
  speak('אֹסֶף!')}
 
@@ -1839,12 +1846,19 @@ function animateIntro(dt){if(intro.film)return;var I=intro,now=performance.now()
 
 var onBridge=false;
 /* הדרך ליעד שמעבר לפסים: אל רגל הגשר, מעליו, ולאורך כביש הטבעת */
-function viaBridge(t){var x=playerPos.x,z=playerPos.z,o=Math.hypot(x,z)>45,to=Math.hypot(t.x,t.z)>45,s;
- if(onBridge){s=x<0?-1:1;return[s*(to?60:30),0]}
+function viaBridge(t,e){var x=e?e.x:playerPos.x,z=e?e.z:playerPos.z,o=Math.hypot(x,z)>45,to=Math.hypot(t.x,t.z)>45,s;
+ if(e?e.br:onBridge){s=x<0?-1:1;return[s*(to?60:30),0]}
  if(o===to&&!o)return null;
  var g=t;if(o!==to){s=(o?x:x+t.x)<0?-1:1;if(Math.abs(z)<1.3&&x*s>(o?55:28)&&x*s<(o?62.5:34))return[s*45,0];g={x:s*(o?60:31),z:0};if(!o)return[g.x,0]}
+ /* שניהם מעבר לפסים והדרך הישרה לא חוצה את העיר: הולכים ישר */
+ else{var ux=t.x-x,uz=t.z-z,ul=ux*ux+uz*uz||1,uk=Math.max(0,Math.min(1,-(x*ux+z*uz)/ul));if(Math.hypot(x+ux*uk,z+uz*uk)>50)return null}
  var a=Math.atan2(z,x),d=Math.atan2(g.z,g.x)-a;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;
  if(Math.abs(d)<.3)return[g.x,g.z];a+=d>0?.22:-.22;return[Math.cos(a)*61.2,Math.sin(a)*61.2]}
+/* צעד אחד של מישהו שמטייל בעיר (ילד, אות): עוקף בניינים, ועובר את הפסים רק בגשר */
+function stroll(e,t,step){var w=viaBridge(t,e)||[t.x,t.z],dx=w[0]-e.x,dz=w[1]-e.z,d=Math.hypot(dx,dz)||1,m=Math.min(step,d);dx/=d;dz/=d;e.x+=dx*m;e.z+=dz*m;var a=Math.abs(e.x),b=Math.abs(e.z);
+ if(e.br){if(a<=33||a>=57)e.br=false;else e.z=Math.max(-1.4,Math.min(1.4,e.z))}else if(a>33&&a<57&&b<2.4)e.br=true;
+ if(!e.br)colliders.forEach(function(c){var cx=e.x-c.x,cz=e.z-c.z,q=Math.hypot(cx,cz),R=c.r+.7;if(q<R&&q>.001){e.x=c.x+cx/q*R;e.z=c.z+cz/q*R;var s=dx*cz-dz*cx>=0?1:-1;e.x+=cz/q*s*m*.9;e.z-=cx/q*s*m*.9}});
+ e.y=e.br?groundY(e.x,e.z):0;return[dx,dz]}
 function groundY(x,z){return Math.abs(z)<2.6&&Math.abs(Math.abs(x)-45)<12?bridgeY(x):0}
 var clock=new THREE.Clock(),elapsed=0,distTick=0,restTick=0,frameNo=0;
 function animate(){requestAnimationFrame(animate);
@@ -2042,6 +2056,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="places.js"></script>
 <script src="amb.js"></script>
 <script src="cmenu.js"></script>
+<script src="prize.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){

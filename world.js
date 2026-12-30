@@ -152,9 +152,11 @@ window.worldTick=function(dt){T+=dt;tune();gush=Math.max(0,gush-dt*.5);tickFount
  kids.forEach(function(k){k.rest=Math.max(0,k.rest-dt);k.joy=Math.max(0,k.joy-dt);if(!k.rest)k.b.visible=true;
   k.g.visible=!intro;var near=playing&&Math.hypot(playerPos.x-k.x,playerPos.z-k.z)<4.2,u=k.g.userData,mv=false;
   if(near){k.g.rotation.y=Math.atan2(playerPos.x-k.x,playerPos.z-k.z);if(!k.rest){KI.kid=k;KI.x=k.x;KI.z=k.z;KI.r=4.2}}
-  else{var q=k.p[(k.k+1)%k.p.length],dx=q[0]-k.x,dz=q[1]-k.z,d=Math.hypot(dx,dz);if(d<.3)k.k++;else{mv=true;k.x+=dx/d*dt*2.1;k.z+=dz/d*dt*2.1;k.g.rotation.y=Math.atan2(dx,dz)}}
+  else{ /* מטיילים בכל העיר, גם מעבר לפסים, ועוברים בגשר */
+   if(k.pause>0)k.pause-=dt;else{if(!k.go||k.gt>70){k.gt=0;var out=Math.random()<(Math.hypot(k.x,k.z)>45?.55:.35);for(var n=0;n<12;n++){var a=Math.random()*6.283,r=out?52+Math.random()*16:12+Math.random()*25,x=Math.cos(a)*r,z=Math.sin(a)*r;if(freeAt(x,z)){k.go={x:x,z:z};break}}}
+   if(k.go){k.gt+=dt;mv=true;var v=stroll(k,k.go,dt*2.3);k.g.rotation.y=turnTo(k.g.rotation.y,Math.atan2(v[0],v[1]),8,dt);if(Math.hypot(k.go.x-k.x,k.go.z-k.z)<.6){k.go=null;k.pause=1+Math.random()*4}}}}
   var s=mv?Math.sin(T*8+k.i)*.6:0;u.armL.rotation.x=s;u.armR.rotation.x=-s;u.legL.rotation.x=-s;u.legR.rotation.x=s;u.armR.rotation.z=near?2.5+Math.sin(T*8)*.35:.16;
-  k.g.position.set(k.x,k.joy?Math.abs(Math.sin(k.joy*7))*1.1:(mv?Math.abs(Math.sin(T*8+k.i))*.1:0),k.z);k.b.position.y=4.7+Math.sin(T*3+k.i)*.15});
+  k.g.position.set(k.x,(k.br?groundY(k.x,k.z):0)+(k.joy?Math.abs(Math.sin(k.joy*7))*1.1:(mv?Math.abs(Math.sin(T*8+k.i))*.1:0)),k.z);k.b.position.y=4.7+Math.sin(T*3+k.i)*.15});
  for(var i=react.length-1;i>=0;i--){var r=react[i];r.t+=dt*1.3;if(r.t>=1){r.g.scale.set(1,1,1);r.g.rotation.z=0;react.splice(i,1);continue}
   var w=Math.sin(r.t*18)*(1-r.t);if(r.k==='raashan'||r.k==='shofar')r.g.rotation.z=w*.13;else r.g.scale.set(1+w*.09,1-w*.12,1+w*.09)}
  for(i=parts.length-1;i>=0;i--){var p=parts[i];p.t+=dt;p.vy-=dt*9;p.s.position.x+=p.vx*dt;p.s.position.y+=p.vy*dt;p.s.position.z+=p.vz*dt;if(p.t>1.5){scene.remove(p.s);pool.push(p.s);parts.splice(i,1)}}

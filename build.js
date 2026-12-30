@@ -55,7 +55,7 @@ setInterval(function(){ham.style.display=started&&!uiBlocked()&&!intro&&!window.
 
 var loaded=0,mode=null,cam=new THREE.PerspectiveCamera(42,1,.1,400),rc=new THREE.Raycaster(),run=0,room=null,cur=null,list=[],items=[],sel=null,drag=null,kid=null,walk=null,back='menu',T0=0,play=null,look={x:0,z:0,d:1},ring;
 function need(f){if(loaded===2){f();return}var r=++run;if(!loaded){loaded=1;MD.load('assets/home.dat').then(function(){loaded=2;f&&f()}).catch(function(e){try{console.error('build',e&&e.stack||e)}catch(_){}if(loaded!==2)loaded=0;hide()})}else{var t=setInterval(function(){if(loaded===2){clearInterval(t);f()}else if(!loaded)clearInterval(t)},120)}}
-function model(id){var g=new THREE.Group(),n=OWNG[id]?id:MD.G['q_'+id]&&id.charAt(0)==='@'?'q_'+id.slice(1):id.charAt(0)==='@'?'q_'+id.slice(1):'f_'+id;if(MD.G[id])n=id;if(!MD.G[n])return null;g.add(MD.mesh(n));if(id==='mill'&&MD.G.f_millw){var w=MD.mesh('f_millw');w.position.set(0,3.35,1.36);g.add(w);g.userData.w=w}return g}
+function model(id){var g=new THREE.Group(),n=OWNG[id]?id:MD.G['q_'+id]&&id.charAt(0)==='@'?'q_'+id.slice(1):id.charAt(0)==='@'?'q_'+id.slice(1):'f_'+id;if(MD.G[id]&&!MD.G[n])n=id;if(!MD.G[n])return null;g.add(MD.mesh(n));if(id==='mill'&&MD.G.f_millw){var w=MD.mesh('f_millw');w.position.set(0,3.35,1.36);g.add(w);g.userData.w=w}return g}
 function def(id){return list.filter(function(x){return x[0]===id})[0]}
 function nameSay(n){return n.split(' ').map(wordSay).join(' ')}
 /* תמונה קטנה של כל דגם, מצולמת מהדגם עצמו */

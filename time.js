@@ -58,7 +58,7 @@ var css=document.createElement('style');css.textContent='#info{position:fixed;z-
 function cls(e,c,v){if(e.classList.contains(c)!==!!v)e.classList.toggle(c,!!v)}
 function paint(){var c=document.body.classList,m=window.BUILD&&BUILD.state().mode,k=window.MARKET&&MARKET.state().mode,trip=window.tripOn&&!m&&!k,land=innerHeight<=500,p=on('ov-panel'),
  vis=started&&!restShown&&!intro&&!c.contains('splash')&&!on('ov-parent')&&!on('ov-friend')&&(!menuOpen||m||k||p)&&!on('ov-menu');
- bar.style.display=vis?'flex':'none';if(!vis)return;var solo=trip||p&&land;cls(bar,'solo',solo);cls(bar,'fly',trip);cls(bar,'room',!solo&&(m||k));cls(bar,'empty',solo&&!limited());
+ bar.style.display=vis?'flex':'none';var solo=trip||p&&land;c.toggle('barp',vis&&p&&!solo);if(!vis)return;cls(bar,'solo',solo);cls(bar,'fly',trip);cls(bar,'room',!solo&&(m||k));cls(bar,'empty',solo&&!limited());
  var im=bar.querySelector('img');if(im.__g!==gate){im.__g=gate;im.src='assets/st/'+gate+'.webp';bar.querySelector('.st b').textContent=gate+1}
  cls(ck,'none',!limited());if(limited()){var s=Math.ceil(left()),t=Math.floor(s/60)+':'+('0'+s%60).slice(-2);if(ck.lastChild.textContent!==t)ck.lastChild.textContent=t;ck.style.setProperty('--p',Math.min(1,s/total()).toFixed(3));cls(ck,'last',s<=60)}}
 /* סופרים רק זמן שבאמת משחקים בו: לא כשהמסך כבוי ולא בעמוד ההורים. נשמר לכל היום, גם אחרי סגירה */
