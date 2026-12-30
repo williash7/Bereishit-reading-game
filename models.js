@@ -33,7 +33,9 @@ function apply(){
  /* צל מתעדכן פעם בשתי תמונות: חוסך עבודה בטלפון */
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;var n=0,r=renderer.render.bind(renderer);
  renderer.render=function(s,c){if(!(n++%(LOWEND?4:2)))renderer.shadowMap.needsUpdate=true;r(s,c)};window.modelsReady=true}
-function load(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(parse)}
+/* כמה כבר ירד, בשביל האחוזים במסך הטעינה */
+function count(r,u){var L=window.LOADP;if(!L||!L.f[u])return r.body;var q=L.f[u],n=+r.headers.get('content-length');if(n>1e5&&!r.headers.get('content-encoding'))q[1]=n;return r.body.pipeThrough(new TransformStream({transform:function(c,k){q[0]+=c.byteLength;k.enqueue(c)}}))}
+function load(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return new Response(count(r,u).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(parse)}
 window.MD={G:G,M:M,mesh:mesh,load:load};
 load('assets/models.dat').then(function(){apply();if(window.onModels)onModels()}).catch(function(e){try{console.warn('models',e)}catch(_){}});
 })();

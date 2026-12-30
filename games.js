@@ -2,7 +2,7 @@
    כל משחק משתמש רק באותיות ובנקודות שכבר נלמדו. טעות = רמז עדין, אף פעם לא עונש. */
 var GAMES=(function(){
 var css=document.createElement('style');css.textContent=
-'.sky{position:relative;height:min(58vh,470px);overflow:hidden;border-radius:24px;border:3px solid #17324a;background:linear-gradient(#6fcdf5,#c9f0ff 60%,#b6e89a 60%,#8fd66f);touch-action:manipulation}'+
+'.sky{position:relative;height:max(210px,min(58vh,470px,100vh - 350px));overflow:hidden;border-radius:24px;border:3px solid #17324a;background:linear-gradient(#6fcdf5,#c9f0ff 60%,#b6e89a 60%,#8fd66f);touch-action:manipulation}'+
 '.sky:after{content:"";position:absolute;left:8%;top:9%;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#fff6c2 35%,#ffd75e);box-shadow:0 0 44px #ffe9a8}'+
 '.bal{position:absolute;bottom:-150px;width:104px;height:124px;min-height:0;border:0;padding:0 0 10px;border-radius:50% 50% 48% 48%/46% 46% 54% 54%;font:700 58px/1.3 "Frank Ruhl Libre","Heebo",serif;color:#17324a;z-index:2;animation:rise linear infinite;box-shadow:inset -10px -14px 22px #0002,inset 12px 14px 20px #ffffffa8,0 8px 16px #17324a33}'+
 '.bal:after{content:"";position:absolute;left:50%;top:100%;width:2px;height:46px;background:#17324a66}'+
