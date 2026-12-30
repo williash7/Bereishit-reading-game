@@ -356,7 +356,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">גרסה <b id="verN">43</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">גרסה <b id="verN">44</b></p>
 </div></div>
 
 
@@ -826,7 +826,7 @@ var skyMesh=null;
  scene.add(dome);skyMesh=dome})();
 var ground=new THREE.Mesh(new THREE.CircleGeometry(110,56),mat(0x63c74d,.9));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-[[-95,-40,34],[95,-30,40],[-80,55,30],[85,60,36],[0,-115,44]].forEach(function(h){
+[[-95,-40,34],[116,-40,40],[-80,55,30],[104,78,36],[0,-115,44]].forEach(function(h){
  var hill=sph(h[2],0x5da85d,h[0],-h[2]*.72,h[1]);hill.castShadow=false});
 function street(w,l,x,z,rot){var s=new THREE.Mesh(new THREE.PlaneGeometry(w,l),mat(0xecd9a8,1));
  s.rotation.x=-Math.PI/2;s.rotation.z=rot||0;s.position.set(x,.02,z);s.receiveShadow=true;scene.add(s)}
@@ -1138,7 +1138,7 @@ var mBeam=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,16,24,1,true),
 mBeam.position.y=8;marker.add(mBeam);
 marker.visible=false;
 orbs=[];
-function freeAt(x,z){return Math.hypot(x,z)<42&&colliders.every(function(c){return Math.hypot(c.x-x,c.z-z)>c.r+1.5})}
+function freeAt(x,z){return Math.hypot(x,z)<42&&!(Math.abs(x)>28&&Math.abs(z)<4.5)&&colliders.every(function(c){return Math.hypot(c.x-x,c.z-z)>c.r+1.5})}
 var findHint=false,findRow=null;
 var FISH={x:-15.5,z:-33},TREE={x:20,z:-23.5};
 collide(-22,-31,5.2);collide(24,-29,4.4);
@@ -1296,7 +1296,7 @@ function closePanel(){$('ov-panel').classList.remove('on');panelOpen=false;
 function panelHead(title){return '<div class="panelNav"><button class="back" data-act="closePanel" aria-label="חזרה">▶</button>'+
  '<button class="back homeNav" data-act="menu" aria-label="תפריט">🏠</button></div><h2 class="center">'+title+'</h2>'}
 
-function uiBlocked(){return panelOpen||menuOpen||restShown||
+function uiBlocked(){return !!window.CINE||panelOpen||menuOpen||restShown||
  $('ov-parent').classList.contains('on')||$('ov-friend').classList.contains('on')}
 var REVIEW=0,boardTapped={};
 function openKamatz(ret){boardTapped={};
@@ -1857,7 +1857,7 @@ var clock=new THREE.Clock(),elapsed=0,distTick=0,restTick=0,frameNo=0;
 function animate(){requestAnimationFrame(animate);
  try{
  var dt=Math.min(clock.getDelta(),.12);elapsed+=dt;
- if(!intro)trainAngle+=dt*.055;
+ if(!intro)trainAngle+=window.SPOTS?SPOTS.train(dt):dt*.055;
  trainCars.forEach(function(car,i){var a=trainAngle-i*.145;
   car.position.set(Math.cos(a)*TRAIN_R,.25+Math.sin(elapsed*2.6+i*1.4)*.045,Math.sin(a)*TRAIN_R);
   car.rotation.y=-a-Math.PI/2});
@@ -1879,6 +1879,7 @@ function animate(){requestAnimationFrame(animate);
   var t=missionTarget();if(t)marker.position.set(t.x,0,t.z)}
  coachPlace();if(window.worldTick)worldTick(dt);
  if(intro)animateIntro(dt);
+ else if(window.CINE)CINE(dt);
  else if(playing&&player){
   restTick+=dt;
   if(restTick>5&&!restShown){restTick=0;
@@ -1975,8 +1976,8 @@ function animate(){requestAnimationFrame(animate);
    }
   }
   nearInteract=null;
-  if(!uiBlocked()){for(var ii=0;ii<INTERACTS.length;ii++){var it=INTERACTS[ii];
-   if(Math.hypot(playerPos.x-it.x,playerPos.z-it.z)<it.r){nearInteract=it;break}}}
+  if(!uiBlocked()){var nb=1e9;for(var ii=0;ii<INTERACTS.length;ii++){var it=INTERACTS[ii],nd=Math.hypot(playerPos.x-it.x,playerPos.z-it.z);
+   if(nd<it.r&&(it.top?-1:nd)<nb){nearInteract=it;nb=it.top?-1:nd}}}
   var cur=MISSIONS[missionIdx];
   var showPrompt=!!nearInteract;
   $('prompt').style.display=showPrompt?'flex':'none';
@@ -2016,8 +2017,8 @@ function animate(){requestAnimationFrame(animate);
   camera.lookAt(0,3,-4)}
  }
  frameNo++;
- if(window.fxAfter&&!window.tripOn)fxAfter(dt);if(window.fxCam&&playing&&!intro)fxCam(dt);
- if(!window.tripOn&&!/splash|fresh|film/.test(document.body.className)&&(intro||!uiBlocked()||frameNo%3===0))renderer.render(scene,camera);
+ if(window.fxAfter&&!window.tripOn)fxAfter(dt);if(window.fxCam&&playing&&!intro&&!window.CINE)fxCam(dt);
+ if(!window.tripOn&&!/splash|fresh|film/.test(document.body.className)&&(intro||window.CINE||!uiBlocked()||frameNo%3===0))renderer.render(scene,camera);
  }catch(err){var el=$('err');el.style.display='block';el.textContent='אופס: '+err.message}
 }
 animate();
@@ -2044,6 +2045,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="surp.js"></script>
 <script src="point.js"></script>
 <script src="time.js"></script>
+<script src="places.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){

@@ -104,7 +104,7 @@ function city(cb){if(shabbatLocked(new Date())||restShown)return;var from=menuOp
 function hopIcon(){var b=box.querySelector('.hop'),c=b&&pic('bridge');if(c)b.appendChild(c)}
 function hopSide(){var out=Math.hypot(look.x,look.z)>43;look.x=out?0:57;look.z=out?8:-12;fit();chime([392,523,659]);speak(out?'עִיר!':'הַשְּׁכוּנָה הַחֲדָשָׁה!')}
 var KEYP=[[26,9],[17,-5],[-10,17],[0,21],[0,16],[7.5,8.4],[-10,11.6],[0,8]];
-function okCity(x,z,big,self){var q=Math.hypot(x,z);
+function okCity(x,z,big,self){var q=Math.hypot(x,z);if(window.SPOTS&&SPOTS.near(x,z,big))return false;
  if(q>44){if(q<(big?52.2:48.8)||q>(big?71.5:73))return false;if(q>(big?56:59)&&q<(big?66.4:63.5))return false;if(Math.abs(z)<(big?6.6:3.4)&&Math.abs(x)<66)return false}
  else{if(q>41-(big?2.5:0))return false;if(Math.abs(x)>31&&Math.abs(z)<(big?6.4:3.2))return false;if(Math.abs(x)<(big?7:4.2)&&z>-12)return false;if(Math.abs(z+2.2)<(big?5.5:2.6))return false;if(q<(big?17:13.2))return false;if(Math.hypot(x+22,z+31)<(big?9:5.6)||Math.hypot(x-24,z+29)<(big?8:4.4))return false;if(Math.hypot(x,z+19)<(big?13:9.8)||Math.hypot(x,z+38)<(big?8:4.6))return false;
   if(big&&KEYP.some(function(k){return Math.hypot(k[0]-x,k[1]-z)<6}))return false}
