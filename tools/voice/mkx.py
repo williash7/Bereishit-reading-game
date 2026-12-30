@@ -1,0 +1,22 @@
+# קבצים נוספים: xw/*.wav + x.json (טקסט → קובץ)
+from splice import *
+import subprocess
+V='/home/claude/bereishit-reading-game/assets/voice/';L=json.load(open(V+'list.json'))['k'];os.makedirs('xw',exist_ok=True);X={}
+def clip(t):
+    subprocess.run(['ffmpeg','-v','error','-y','-i',V+L[t]+'.mp3','-ar',str(SR),'-ac','1','/tmp/c.wav']);a=sf.read('/tmp/c.wav')[0];e=np.convolve(np.abs(a),np.ones(240)/240,'same');on=np.where(e>.03*e.max())[0];return fade(a[max(0,on[0]-300):on[-1]+500],o=.03)
+def put(t,z,lvl=.13):f=f'xw/{len(X):02d}.wav';sf.write(f,np.concatenate([lv(fade(z,o=.04),lvl),np.zeros(int(.03*SR))]),SR);X[t]=f
+def join(*w):
+    z=clip(w[0]);z=fade(z[:int(.24*SR)],o=.03) if len(w)==2 else z
+    return np.concatenate([lv(z)]+[lv(clip(q)) for q in w[1:]])
+for t,w in {'הַחַלּוֹ':('הַ','חַלּוֹ'),'הַיּוֹינוֹ':('הַ','יוֹינוֹ'),'הַתַּפּוּחַ':('הַ','תַּפּוּחַ'),'הוֹרַכֶּבֶס':('הוֹ','רַכֶּבֶס'),'הַיֶּלֶד':('הַ','יֶלֶד'),'בּוֹאוֹ':('בּוֹ','אוֹ'),'לַבַּיִס':('לַ','בַּיִס')}.items():put(t,join(*w))
+for t,f in {'בַּחַג':'wd200_0','בַּגַּן':'wd204_1','שׁוֹר':'wd305_1','חוֹדוֹשׁ':'wd306_2','לְשַׁבּוֹס':'wd207_1','גְּדוֹילוֹ':'wd208_2','קְדוֹישׁוֹ':'wd209_1','לַגַּן':'wd214_1'}.items():put(t,sf.read(f'wc/{f}.wav')[0])
+z,s=sf.read('ts/s176.wav');put('זֶה',z[int(.02*s):int(.47*s)])
+for t,r in json.load(open('rd.json')).items():
+    if r[0]>=.74:put(t,sf.read(r[1])[0],.12)
+    else:print('skip',t,r)
+json.dump(X,open('x.json','w'),ensure_ascii=False)
+a=sf.read('nmz/טֵיס.wav')[0];b=sf.read('nmz/חֶס.wav')[0];c=int(.105*SR);d=int(.172*SR);n=int(.012*SR);k=np.linspace(0,1,n)
+T=np.concatenate([a[:c-n],a[c-n:c]*(1-k)+b[d-n:d]*k,b[d:]]);sf.write('tes.wav',T,SR);put('_t',T);y=sf.read(X['_t'])[0]
+print('tes',''.join(q for q,_ in ht(np.concatenate([np.zeros(2400),y]),SR)),len(T)/SR)
+for t,f in X.items():
+    y=sf.read(f)[0];print(t,''.join(q for q,_ in ht(np.concatenate([np.zeros(2400),y]),SR)),round(len(y)/SR,2)) if ' ' not in t else 0

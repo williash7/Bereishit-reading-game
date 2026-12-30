@@ -173,7 +173,7 @@ select{width:100%;font-size:16px;padding:12px;border-radius:12px;border:2px soli
  #walkBtn{font-size:15px;padding:8px 12px}
  #joy{width:150px;height:150px;left:14px}
  #joyKnob{width:68px;height:68px;font-size:27px}
- #bubbleWrap{top:calc(182px + env(safe-area-inset-top,0px));bottom:auto;padding:0 10px}
+ #bubbleWrap{top:calc(182px + env(safe-area-inset-top,0px));bottom:auto;padding:0 10px 0 78px;z-index:30;direction:ltr}#bubble{direction:rtl}
  #bubble{font-size:19px;padding:9px 14px}
  #prompt{bottom:calc(184px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #prompt button{font-size:22px;padding:14px 28px}
@@ -356,7 +356,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">גרסה <b id="verN">45</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">גרסה <b id="verN">46</b></p>
 </div></div>
 
 
@@ -596,7 +596,7 @@ var SYL_KAMATZ=[['אָ','אוֹ'],['בָּ','בּוֹ',1],['בָ','ווֹ',1],['
 ['קָ','קוֹ'],['רָ','רוֹ'],['שָׁ','שׁוֹ',1],['שָׂ','סוֹ',1],['תָּ','תּוֹ',1],['תָ','סוֹ',1]];
 /* [האות, שם האות, שם האות בקריאה] */
 var LETTERS=[['א','אָלֶף','אַלֶף'],['בּ','בֵּית','בֵּייס'],['ב','בֵית','בֵייס'],['ג','גִימֶל','גִימֶל'],['ד','דָלֶת','דַלֶד'],
-['ה','הֵא','הֵי'],['ו','וָו','ווֹב'],['ז','זַיִן','זַיִן'],['ח','חֵית','חֶס'],['ט','טֵית','טֵיס'],['י','יוֹד','יוּד'],
+['ה','הֵא','הֵי'],['ו','וָו','ווֹב'],['ז','זַיִן','זַיִן'],['ח','חֵית','חֶס'],['ט','טֵית','טֶס'],['י','יוֹד','יוּד'],
 ['כּ','כַּף','כּוֹף'],['כ','כַף','כוֹף'],['ך','כַף סוֹפִית','כוֹף סוֹפִית'],['ל','לָמֶד','לַמֶד'],['מ','מֵם','מֶם'],['ם','מֵם סוֹפִית','מֶם סוֹפִית'],
 ['נ','נוּן','נוּן'],['ן','נוּן סוֹפִית','נוּן סוֹפִית'],['ס','סָמֶךְ','סַמֶךְ'],['ע','עַיִן','עַיִן'],
 ['פּ','פֵּא','פֵּיי'],['פ','פֵא','פֵיי'],['ף','פֵא סוֹפִית','פֵיי סוֹפִית'],['צ','צַדִּי','צַדִיק'],['ץ','צַדִּי סוֹפִית','צַדִיק סוֹפִית'],
@@ -1685,9 +1685,11 @@ function rearm(){var m=MISSIONS[missionIdx];if(m)m.held=false}
 /* תמיד יש מה לעשות: כשהשלב נגמר, אותו כפתור (וגם החבר) ממשיך לשלב הבא, ואחרי השלב האחרון למשחקים */
 function nextStep(){if(!started||MISSIONS[missionIdx])return false;if(gate+1<GATE_CFG.length){gatesOpen=Math.max(gatesOpen,gate+2);openGate(gate+1)}else if(window.GAMES)GAMES.act('games');return true}
 /* מסבירים בקול ובכתב מה עושים עכשיו, מצביעים לאן, והכפתור קופץ */
+/* על המסך כותבים רק כתיב נכון. ההגייה (קוֹמַץ חֶס, חוֹ) היא לקול בלבד: אחרי „מצא” מופיעה האות עצמה */
+function shown(m){return m.say.replace(/(^|! )(מִצְאִי|מְצָא) [^!]*!/,function(a,q,b){return q+b+' '+(m.lb||(m.items&&m.items[0]&&!m.items[0].pic?m.items[0].label:'')||m.short.replace(/^[^\u05d0-\u05ea]+/,''))+'!'})}
 function explain(){var m=MISSIONS[missionIdx];if(!m){nextStep();return}
  var go=m.type!=='find'&&m.type!=='collect';findHint=true;marker.visible=true;var t=missionTarget();if(t&&window.sparkTo)sparkTo(t);
- say('<span>'+m.short+'</span><small class="ex2">'+m.say+(go?' לִחְצוּ, וְנֵלֵךְ!':'')+'</small>',m.say+(go?' לִחְצוּ, וְנֵלֵךְ!':''),8000);
+ say('<span>'+m.short+'</span><small class="ex2">'+shown(m)+(go?' לִחְצוּ, וְנֵלֵךְ!':'')+'</small>',m.say+(go?' לִחְצוּ, וְנֵלֵךְ!':''),8000);
  var w=$('walkBtn');w.classList.remove('pls');void w.offsetWidth;w.classList.add('pls')}
 $('mission').addEventListener('click',function(e){if(!e.target.closest('#walkBtn')&&!uiBlocked())explain()});
 /* ילד שעומד ולא יודע מה לעשות: החבר מזכיר. ואם השלב נגמר ולא קרה כלום, עוברים הלאה לבד */

@@ -99,7 +99,7 @@ function train(){open('train','🚂','<div class="bigpic" id="gPic"></div><div c
 function sent(){open('sent','🚂','<div class="bigpic" id="gPic"></div><div class="center"><button class="listen" data-act="gSay">🔊</button></div><div class="track" id="gTr" dir="rtl"></div><div class="pcs" id="gPc" dir="rtl"></div>',
   'שִׁמְעוּ אֶת הַמִּשְׁפָּט, וּבְנוּ אוֹתוֹ בַּקְּרוֹנוֹת!',function(){sayT()});
  var a=stageSentences(gate),n=a.filter(function(x){return gate>0&&!allowedWord(x.w.replace(/ /g,''),gate-1)});st.list=shuffle(n).concat(shuffle(a.filter(function(x){return n.indexOf(x)<0}))).slice(0,3);trainRound()}
-function sentSay(t){return t.split(' ').map(wordSay).join(' ')}
+function sentSay(t){return t.split(' ').map(wordSay).join('. ')}
 function trainRound(){var w=st.list[st.n];st.t={label:w.w,say:sentSay(w.w)};st.w=w;st.at=0;st.miss=0;
  st.parts=w.s.map(function(x){return{t:x,say:wordSay(x)}});
  $('gPic').textContent=w.pic||'🔊';$('gPic').style.display=w.pic?'':'none';
