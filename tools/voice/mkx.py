@@ -23,6 +23,7 @@ for t,r in json.load(open('rn.json')).items():
 for t,r in json.load(open('ro.json')).items():put(t,sf.read(r[1])[0],.12)
 for t,r in json.load(open('rp.json')).items():
     f={'שַׁיִשׁ':'sh1.wav','פַּח':'pach25.wav'}.get(t,r[1]);put(t,sf.read(f)[0],.12)
+for t,r in json.load(open('ru.json')).items():put(t,sf.read(r[1])[0],.12)
 for t,r in json.load(open('rs.json')).items():put(t,sf.read(r[1])[0],.12)
 put('כְּלֵי מִטְבּוֹח',sf.read('vc/rq300_em_alex.wav')[0],.12)
 _s=sf.read('tes.wav')[0];_h=clip('חִי');_t=clip('טַ');_n=int(.03*SR);_t=fade(_t[:int(.26*SR)],o=.03);_e=_s[-int(.17*SR):]

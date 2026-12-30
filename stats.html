@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>בראשית: נתוני שימוש</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700;900&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#191919;font:16px/1.5 Rubik,Heebo,sans-serif}main{max-width:1080px;margin:0 auto;padding:18px 14px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:16px}h1{font-size:26px;margin:0;flex:1 1 220px;line-height:1.2}h1 small{display:block;font-size:15px;font-weight:400;color:#666}
+.seg{display:flex;background:#fff;border-radius:12px;padding:4px}.seg button,.pl{border:0;background:none;font:600 15px Rubik,sans-serif;padding:8px 14px;border-radius:9px;color:#191919;cursor:pointer;min-height:40px}.seg button.on{background:#17324a;color:#fff}.pl{background:#fff}
+.ti{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}.ti div{background:#fff;border-radius:16px;padding:14px 16px}.ti span{display:block;color:#666;font-size:15px}.ti b{display:block;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}.ti small{color:#666;font-size:14px}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:12px}section{background:#fff;border-radius:16px;padding:16px 18px;min-width:0}section.w{grid-column:1/-1}h2{font-size:18px;margin:0 0 2px}section p{margin:0 0 12px;color:#666;font-size:14px}.he .chb b{font:700 26px/1.4 "Frank Ruhl Libre",serif}ul{margin:0;padding:0 20px 0 0;font-size:17px;line-height:1.65}
+form{background:#fff;border-radius:20px;padding:22px;max-width:420px;margin:8vh auto;display:grid;gap:12px}form h1{font-size:24px;flex:none}input{font:600 20px Rubik,sans-serif;padding:12px;border:2px solid #b9c7d1;border-radius:12px;width:100%}form button{font:700 19px Rubik,sans-serif;border:0;border-radius:12px;background:#17324a;color:#fff;padding:13px;cursor:pointer}.er{color:#b3261e;min-height:1.5em}
+@media(max-width:720px){.ti{grid-template-columns:1fr 1fr}.gr{grid-template-columns:1fr}.ti b{font-size:27px}}
+</style></head><body><main id="m"></main>
+<script src="charts.js"></script>
+<script>
+(function(){
+var M=document.getElementById('m'),days=30,A=null,tok=(location.hash.match(/^#own=([a-z0-9]{20,60})$/)||[])[1]||'',E=CH.esc;if(tok)history.replaceState(null,'',location.pathname);
+try{A=JSON.parse(sessionStorage.getItem('brsown')||'null')}catch(e){}
+if(!A)try{var F=JSON.parse(localStorage.getItem('brsfam')||'null');if(F&&F.code&&F.key)A={code:F.code,key:F.key}}catch(e){}
+function user(s){return s.normalize('NFC').replace(/[\u0591-\u05c7\u200e\u200f\s]/g,'').toLowerCase()}
+function derive(p,cd){var e=new TextEncoder();return crypto.subtle.importKey('raw',e.encode(p.trim().normalize('NFC')),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('bereishit|'+cd),iterations:210000},k,256)}).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return('0'+x.toString(16)).slice(-2)}).join('')})}
+var ER={none:'אין חשבון בשם הזה.',pass:'הסיסמה לא נכונה.',slow:'יותר מדי ניסיונות. נסו שוב בעוד שעה.',owner:'החשבון הזה לא מוגדר כבעל המשחק.',token:'הקישור כבר נוצל או לא תקין. צריך קישור חדש.',net:'אין חיבור לאינטרנט.',code:'כתבו את שם המשתמש.'};
+function login(er){M.innerHTML='<form><h1>נתוני השימוש במשחק</h1><div>'+(tok?'נכנסים פעם אחת עם החשבון שפתחתם במשחק, והוא יוגדר כבעל המשחק.':'נכנסים עם החשבון של בעל המשחק.')+'</div><input name="username" placeholder="שם משתמש" autocomplete="username" autocapitalize="off"><input name="password" type="password" placeholder="סיסמה" autocomplete="current-password"><button>כניסה</button><div class="er">'+(er||'')+'</div></form>';
+ M.firstChild.onsubmit=function(e){e.preventDefault();var u=user(this.username.value),p=this.password.value,b=this.querySelector('button');if(/^[\d-]+$/.test(u))u=u.replace(/\D/g,'');if(!u||!p)return;b.textContent='רגע…';derive(p,u).then(function(k){A={code:u,key:k};get()})}}
+function get(){if(!A){login();return}if(!M.querySelector('.ti')&&!M.querySelector('form'))M.textContent='טוען…';fetch('api/stat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:tok?'claim':'report',token:tok||undefined,code:A.code,key:A.key,days:days})}).then(function(r){return r.json()}).catch(function(){return{err:'net'}}).then(function(j){if(!j.ok){login(ER[j.err]||'משהו השתבש. נסו שוב.');return}tok='';try{sessionStorage.setItem('brsown',JSON.stringify(A))}catch(e){}draw(j)})}
+function num(n){return Math.round(n).toLocaleString('en')}
+function dur(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+':'+('0'+m).slice(-2)+' שעות':s<60?s+' שניות':m+' דקות'}
+function vs(a,b){if(!b)return'';var c=Math.round(100*(a-b)/b);return(c>0?'▲ '+c+'%':c<0?'▼ '+-c+'%':'ללא שינוי')+' מהתקופה הקודמת'}
+var RG;try{RG=new Intl.DisplayNames(['he'],{type:'region'})}catch(e){}function land(c){if(c==='XX'||c==='T1')return'לא ידוע';try{return RG.of(c)}catch(e){return c}}
+var LEN=['עד 2 דק׳','2–5','5–10','10–15','15–20','20–30','מעל 30'];
+/* משפטי סיכום: רק מה שהמספרים מראים, ורק כשיש מספיק */
+function words(j){var t=j.tot,o=[];if(t.plays<5)return['עוד אין מספיק משחקים כדי להסיק משהו. כדאי לחזור אחרי כמה ימים.'];
+ var top=j.country[0];if(top)o.push((top.n/t.devs>.5?'רוב המכשירים מגיעים מ':'הכי הרבה מכשירים מגיעים מ')+land(top.c)+' ('+Math.round(100*top.n/t.devs)+'%).');
+ o.push('משחק רצוף טיפוסי נמשך '+dur(j.median)+'.');
+ if(t.players>=5)o.push(Math.round(100*j.back/t.players)+'% מהמכשירים ששיחקו חזרו גם ביום אחר.');
+ var lost=t.devs-t.players;if(t.devs>=10&&lost/t.devs>.3)o.push(Math.round(100*lost/t.devs)+'% מהנכנסים יצאו לפני חצי דקה של משחק. כדאי לבדוק את הפתיחה.');
+ var n=j.stage.reduce(function(a,x){return a+x.n},0),f=j.stage.filter(function(x){return x.m===0})[0];if(n>=10&&f&&f.n/n>.5)o.push(Math.round(100*f.n/n)+'% מהשחקנים עוד לא עברו את שלב 1.');
+ if(t.ok+t.bad>=50)o.push(Math.round(100*t.ok/(t.ok+t.bad))+'% מהתשובות נכונות.');if(j.letters[0])o.push('הצלילים שהכי מבלבלים: '+j.letters.slice(0,3).map(function(x){return x.l}).join(' , ')+'.');return o}
+function draw(j){var t=j.tot,p=j.prev,has=p.visits>0;
+ M.innerHTML='<header><h1>בראשית: נתוני שימוש<small>'+(j.all.since?'נספר מאז '+j.all.since.split('-').reverse().join('.'):'עוד לא נספרו כניסות')+' · '+num(j.all.fams)+' חשבונות פתוחים</small></h1><div class="seg">'+[[7,'שבוע'],[30,'חודש'],[90,'3 חודשים'],[365,'שנה']].map(function(d){return'<button data-d="'+d[0]+'"'+(d[0]===days?' class="on"':'')+'>'+d[1]+'</button>'}).join('')+'</div><button class="pl" data-x="me"></button><button class="pl" data-x="out">יציאה</button></header>'+
+ '<div class="ti">'+[['מכשירים שנכנסו',num(t.devs),has?vs(t.devs,p.devs):''],['מכשירים ששיחקו',num(t.players),has?vs(t.players,p.players):''],['זמן משחק בסך הכול',dur(t.secs),has?vs(t.secs,p.secs):''],['משחק רצוף ממוצע',t.plays?dur(t.secs/t.plays):'–','הכי ארוך: '+dur(t.longest)]].map(function(x){return'<div><span>'+x[0]+'</span><b>'+x[1]+'</b><small>'+x[2]+'</small></div>'}).join('')+'</div>'+
+ '<div class="gr"><section class="w"><h2>סיכום</h2><ul>'+words(j).map(function(x){return'<li>'+E(x)+'</li>'}).join('')+'</ul></section>'+
+ [['w','a',days>90?'מכשירים ששיחקו בכל שבוע':'מכשירים ששיחקו בכל יום','לפחות חצי דקה של משחק'],['','c','מאיזו מדינה','מכשירים. נגיעה מראה גם זמן משחק'],['','l','כמה זמן משחקים ברצף','מספר המשחקים לפי אורך'],['','g','גיל הילדים','מכשירים לפי הגיל שנבחר במשחק'],['','s','עד איזה שלב הגיעו','מכשירים לפי השלב הגבוה ביותר בתקופה'],['he','t','צלילים שמבלבלים','אחוז הטעויות, מכל התשובות'],['','h','באיזו שעה משחקים','לפי שעון ישראל']].map(function(x){return'<section class="'+x[0]+'"><h2>'+x[2]+'</h2><p>'+x[3]+'</p><div id="'+x[1]+'"></div></section>'}).join('')+'</div>';
+ function $(i){return document.getElementById(i)}function none(i){$(i).textContent='עוד אין נתונים.'}
+ var by={};j.byday.forEach(function(x){by[x.day]=x});var L=[],n=j.days,z=new Date(j.to+'T12:00:00Z');for(var i=n-1;i>=0;i--){var d=new Date(z-i*864e5).toISOString().slice(0,10);L.push([d,by[d]||{players:0,visitors:0,secs:0}])}
+ var C;if(days>90){C=[];for(i=0;i<L.length;i+=7){var g=L.slice(i,i+7),q=g[0][0].split('-');C.push({l:+q[2]+'.'+ +q[1],v:Math.max.apply(null,g.map(function(x){return x[1].players})),t:'שבוע מ־'+(+q[2])+'.'+(+q[1])+': עד '+Math.max.apply(null,g.map(function(x){return x[1].players}))+' ביום, '+dur(g.reduce(function(a,x){return a+(x[1].secs||0)},0))})}$('a').parentNode.querySelector('h2').textContent='שיא יומי של מכשירים בכל שבוע'}
+ else C=L.map(function(x){var q=x[0].split('-'),l=+q[2]+'.'+ +q[1];return{l:l,v:x[1].players,t:l+': '+x[1].players+' שיחקו, '+x[1].visitors+' נכנסו, '+dur(x[1].secs||0)}});
+ CH.cols($('a'),C,{h:220,name:'מכשירים ששיחקו'});CH.table($('a').parentNode,['יום','נכנסו','שיחקו','דקות'],L.filter(function(x){return x[1].visitors}).reverse().map(function(x){return[x[0].split('-').reverse().join('.'),x[1].visitors,x[1].players,Math.round(x[1].secs/60)]}));
+ if(j.country.length){CH.bars($('c'),j.country.slice(0,10).map(function(x){return{l:land(x.c),v:x.n,t:dur(x.secs)}}));CH.table($('c').parentNode,['מדינה','מכשירים','דקות'],j.country.map(function(x){return[land(x.c),x.n,Math.round(x.secs/60)]}))}else none('c');
+ function full(R,k,a,b,f){var o=[];for(var i=a;i<=b;i++){var r=R.filter(function(x){return x[k]===i})[0];o.push({l:f(i),v:r?r.n:0})}return o}
+ if(t.plays)CH.cols($('l'),full(j.len,'b',0,6,function(i){return LEN[i]}).map(function(x){x.t=x.l+(/דק/.test(x.l)?'':' דקות')+': '+x.v+' משחקים';return x}),{all:1,name:'אורך משחק'});else none('l');
+ var ag=j.age.filter(function(x){return x.a>0});if(ag.length)CH.cols($('g'),full(j.age.map(function(x){return{a:Math.min(x.a,10),n:x.n}}).reduce(function(a,x){var q=a.filter(function(y){return y.a===x.a})[0];if(q)q.n+=x.n;else a.push(x);return a},[]),'a',3,10,function(i){return i===10?'10+':''+i}).map(function(x){x.t='גיל '+x.l+': '+x.v+' מכשירים';return x}),{all:1,name:'גיל'});else none('g');
+ if(j.stage.length)CH.cols($('s'),full(j.stage,'m',0,23,function(i){return''+(i+1)}).map(function(x){x.t='שלב '+x.l+': '+x.v+' מכשירים';return x}),{name:'שלב'});else none('s');
+ if(j.letters.length)CH.bars($('t'),j.letters.map(function(x){var r=Math.round(100*x.bad/(x.ok+x.bad));return{l:x.l,v:r,s:r+'%',t:x.bad+' טעויות מתוך '+(x.ok+x.bad)}}),{max:100});else none('t');
+ var off=-Math.round((new Date(new Date().toLocaleString('en-US',{timeZone:'UTC'}))-new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Jerusalem'})))/36e5);if(t.plays)CH.cols($('h'),full(j.hour.map(function(x){return{h:(x.h+off+24)%24,n:x.n}}),'h',0,23,function(i){return''+i}).map(function(x){x.t='שעה '+x.l+':00: '+x.v+' משחקים';return x}),{name:'שעות'});else none('h');
+ function me(){var o=0;try{o=localStorage.getItem('brsnostat')==='1'}catch(e){}M.querySelector('[data-x=me]').textContent=o?'המכשיר הזה לא נספר':'לא לספור את המכשיר הזה'}me();
+ M.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.d){days=+b.dataset.d;get()}else if(b.dataset.x==='out'){sessionStorage.removeItem('brsown');A=null;login()}else if(b.dataset.x==='me'){try{if(localStorage.getItem('brsnostat')==='1')localStorage.removeItem('brsnostat');else localStorage.setItem('brsnostat','1')}catch(x){}me()}}}
+get()})();
+</script></body></html>
