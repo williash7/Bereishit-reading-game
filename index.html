@@ -357,7 +357,7 @@ body.barp #ov-panel{top:62px;padding-top:10px}
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">51</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">52</b></p>
 </div></div>
 
 
@@ -1857,7 +1857,8 @@ function animateIntro(dt){if(intro.film)return;var I=intro,now=performance.now()
 var onBridge=false;
 /* הדרך ליעד שמעבר לפסים: אל רגל הגשר, מעליו, ולאורך כביש הטבעת */
 function viaBridge(t,e){var x=e?e.x:playerPos.x,z=e?e.z:playerPos.z,o=Math.hypot(x,z)>45,to=Math.hypot(t.x,t.z)>45,s;
- if(e?e.br:onBridge){s=x<0?-1:1;return[s*(to?60:30),0]}
+ if(e?e.br:onBridge){if(Math.abs(t.z)<2.6&&Math.abs(t.x)>32&&Math.abs(t.x)<58&&t.x*x>0)return null; /* היעד עצמו על הגשר */
+  s=x<0?-1:1;return[s*(to?60:30),0]}
  if(o===to&&!o)return null;
  var g=t;if(o!==to){s=(o?x:x+t.x)<0?-1:1;if(Math.abs(z)<1.3&&x*s>(o?55:28)&&x*s<(o?62.5:34))return[s*45,0];g={x:s*(o?60:31),z:0};if(!o)return[g.x,0]}
  /* שניהם מעבר לפסים והדרך הישרה לא חוצה את העיר: הולכים ישר */
@@ -1949,7 +1950,7 @@ function animate(){requestAnimationFrame(animate);
   player.rotation.y=playerAngle;
   walkW=softTo(walkW,moving&&!uiBlocked()?1:0,10,dt);var swing=Math.sin(walkPhase)*.95*walkW+Math.sin(elapsed*1.8)*.05*(1-walkW);player.rotation.x=.1*walkW;
   var u=player.userData;
-  u.armL.rotation.x=swing;u.armR.rotation.x=u.hold?-.6:-swing;
+  u.armL.rotation.x=u.holdL?-.6:swing;u.armR.rotation.x=u.hold?-.6:-swing;
   u.legL.rotation.x=-swing;u.legR.rotation.x=swing;
   /* החבר רץ לצד הילד, כדי שלא יסתיר את הדרך */
   var back={x:playerPos.x+Math.sin(playerAngle)*.4+Math.cos(playerAngle)*2.9,
@@ -2068,6 +2069,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="cmenu.js"></script>
 <script src="prize.js"></script>
 <script src="xw.js"></script>
+<script src="carry.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){

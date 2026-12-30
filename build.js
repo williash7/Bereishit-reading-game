@@ -185,6 +185,7 @@ function tray(){var t=box.querySelector('.tray'),L=list.filter(function(x){retur
 function buzz(b){if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}chime([240,200])}
 /* בוחרים חפץ במגש, ואז נוגעים במקום: הוא מונח שם. גם חפץ שכבר נבחר עובר למקום שנוגעים בו. אפשר גם לגרור */
 var arm=null;
+function armHand(id,done){armUp(id);if(arm)arm.hand=done}
 function armUp(id,h){if(arm&&arm.id===id&&arm.h===h){armOff();return}select(null);armOff();arm={id:id,h:h};var t=box.querySelector('.tray [data-arg="'+(h||id)+'"]');if(t)t.classList.add('arm');
  var a=document.createElement('div');a.className='armh';var c=h?null:pic(id);if(c)a.appendChild(c);else if(h)a.innerHTML='<img src="assets/bg/h_'+h+'.webp" alt="">';a.insertAdjacentHTML('beforeend','<i>👆</i>');box.appendChild(a);chime([523,659]);
  var n=h?LIVE.name(h):null;speak((h?(n?(pron==='chabad'?n[1]:n[0]):''):nameSay(def(id)[2]))+'! גְּעוּ בַּמָּקוֹם שֶׁבּוֹ נָשִׂים!')}
@@ -199,7 +200,7 @@ function spotAt(e,x,me){var p=floorAt(e);
 function no(e){chime([240,200]);var b=box.querySelector('.armh');if(b){b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}}
 function tapPlace(e){var p,q;
  if(arm){if(arm.h){p=floorAt(e);var h=houses.filter(function(q){return q.kind===arm.h})[0];if(!p||!h||!okCity(p.x,p.z,1,h)){no();return true}houseAt(h,p.x,p.z);armOff();return true}
-  q=spotAt(e,def(arm.id));if(!q){no();return true}var id=arm.id;armOff();add(id,null,q);return true}
+  q=spotAt(e,def(arm.id));if(!q){no();return true}var id=arm.id,hd=arm.hand;armOff();if(hd){S.inv[id]=(S.inv[id]||0)+1;add(id,null,q);hd()}else add(id,null,q);return true}
  if(!sel||giftK&&!sel.h)return false;
  if(sel.h){p=floorAt(e);if(!p||!okCity(p.x,p.z,1,sel.h)){no();return true}houseAt(sel.h,p.x,p.z);return true}
  q=spotAt(e,sel.df,sel);if(!q){if(mode==='room')return false;no();return true}sel.d.x=q.x;sel.d.z=q.z;if(q.y!=null)sel.d.y=q.y;if(q.r!=null)sel.d.r=q.r;place(sel);items.forEach(rest);mezFix();sel.pop=0;chime([523,659]);save();return true}
@@ -306,7 +307,9 @@ function synTap(e){if(cur!=='mikdash')return false;var R=ray(e),b=null;synT.forE
  if(b.q.p||b.q.n.indexOf('אֲרוֹן')===0){parG=parG?0:1;sfx(300,620,0,.5,.05);speak(nameSay(parG?'אֲרוֹן הַקֹּדֶשׁ':'פָּרוֹכֶת'));if(parG)walk={x:0,z:-RZ+4.3}}else{speak(nameSay(b.q.n));chime([660])}return true}
 /* מרימים חפץ והולכים איתו */
 var carry=null;
-function hold(it){if(carry){drop();return}if(!it||it.df[5]!=='s'&&it.d.i!=='balloon')return;carry=it;select(null);sfx(420,760,0,.18,.07)}
+function hold(it){if(carry){drop();return}if(!it||it.df[5]!=='s'&&it.d.i!=='balloon')return;
+ if(window.HANDS&&it.d.i!=='balloon'){if(HANDS.take(it.d.i)){var A=S.rooms[cur];A.splice(A.indexOf(it.d),1);items.splice(items.indexOf(it),1);it.g.parent.remove(it.g);items.forEach(rest);select(null);save()}return}
+ carry=it;select(null);sfx(420,760,0,.18,.07)}
 function drop(){if(!carry)return;var it=carry;carry=null;it.d.x=Math.max(-RX+.6,Math.min(RX-.6,it.d.x));it.d.z=Math.max(-RZ+.6,Math.min(RZ-.6,it.d.z));it.d.y=0;place(it);if(it.df[5]==='s')rest(it);save();sfx(520,300,0,.16,.07)}
 function carryTick(dt){par.forEach(function(p){parO+=((parG?1:0)-parO)*Math.min(1,dt*2.4);p.g.scale.x=p.s*(1-.74*parO)});
  if(!carry||!kid)return;var a=kid.rotation.y,u=kid.userData;carry.d.x=kid.position.x+Math.sin(a)*.95;carry.d.z=kid.position.z+Math.cos(a)*.95;carry.d.y=1.45;if(carry.d.i==='balloon'){carry.d.y=2.5;carry.d.x+=Math.cos(a)*.95;carry.d.z-=Math.sin(a)*.95}place(carry);u.armL.rotation.x=u.armR.rotation.x=-1.25}
@@ -316,4 +319,4 @@ function act(a,arg,b){if(a==='bCity'){city();return true}if(a==='bEnter'){enter(
 var IN={x:999,z:0,r:6.4,label:'🚪 ▶',open:function(){var k=this.k;if(k)flyIn(this.x,this.z,'door',function(){enter(k)})}};INTERACTS.push(IN);
 setInterval(function(){IN.x=999;if(!started||mode)return;var b=null;houses.forEach(function(h){if(h.g.userData.off)return;var d=Math.hypot(h.x-playerPos.x,h.z-playerPos.z);if(d<6.2&&(!b||d<b.d))b={d:d,h:h}});if(Math.hypot(playerPos.x,playerPos.z+9)<3.2)b={h:{kind:'mikdash',x:0,z:-9}};if(Math.hypot(playerPos.x,playerPos.z+34)<3.6)b={h:{kind:'cave',x:0,z:-34}};if(b){IN.k=b.h.kind;IN.x=b.h.x;IN.z=b.h.z}},250);
 applyHouses();window.onModels=function(){cityLoad()};if(window.modelsReady)cityLoad();
-return{portrait:portrait,shot:model,homeDef:homeDef,sound:function(id){if(!SF[id])return false;SF[id]();return true},addInv:addInv,paid:paid,gift:gift,gifts:gifts,houseOf:houseOf,goods:goods,seen:seen,pic:pic,need:need,bought:bought,sayItem:sayItem,album:album,taps:taps,waiting:waiting,cityG:function(){return cityG},ok:okCity,apply:applyHouses,ready:function(){return !!window.modelsReady},enter:enter,city:city,exit:exit,act:act,state:function(){return{mode:mode,items:items,S:S,sel:sel,A:A,cam:cam,look:look}}}})();
+return{portrait:portrait,shot:model,homeDef:homeDef,armHand:armHand,kid:function(){return kid},sound:function(id){if(!SF[id])return false;SF[id]();return true},addInv:addInv,paid:paid,gift:gift,gifts:gifts,houseOf:houseOf,goods:goods,seen:seen,pic:pic,need:need,bought:bought,sayItem:sayItem,album:album,taps:taps,waiting:waiting,cityG:function(){return cityG},ok:okCity,apply:applyHouses,ready:function(){return !!window.modelsReady},enter:enter,city:city,exit:exit,act:act,state:function(){return{mode:mode,items:items,S:S,sel:sel,A:A,cam:cam,look:look}}}})();

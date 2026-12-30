@@ -20,6 +20,7 @@ for t,r in json.load(open('rd.json')).items():
     else:print('skip',t,r)
 for t,r in json.load(open('rn.json')).items():
     if r[0]>=.7:put(t,sf.read(r[1])[0],.12)
+for t,r in json.load(open('ro.json')).items():put(t,sf.read(r[1])[0],.12)
 _s=sf.read('tes.wav')[0];_h=clip('חִי');_t=clip('טַ');_n=int(.03*SR);_t=fade(_t[:int(.26*SR)],o=.03);_e=_s[-int(.17*SR):]
 _z=np.concatenate([lv(fade(_h[:int(.3*SR)],o=.03)),np.zeros(int(.03*SR)),lv(_t)[:-_n],lv(_t)[-_n:]*np.linspace(1,0,_n)+_e[:_n]*np.linspace(0,1,_n)*.6,_e[_n:]*.6]);put('חִתַּס',_z)
 for t,r in json.load(open('sdr2.json')).items():
