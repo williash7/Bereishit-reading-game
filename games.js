@@ -84,7 +84,7 @@ function katchRound(){var p=syllables(),t=target(p),o=shuffle([t].concat(distinc
  $('gFb').textContent=dots(st.n,st.goal)}
 /* כשהמשימה היא אות מסוימת — דווקא היא המטרה */
 function target(p){if(!st.fix)return pickWeak(p);var h=p.filter(function(x){return x.label===st.fix.label})[0];if(!h){h=st.fix;p.push(h)}return h}
-function sayT(){if(st&&st.t)speak(st.t.say)}
+function sayT(){if(st&&st.t)speak(st.kind==='pics'&&!st.lock?READ:st.t.say)}
 function doCatch(ok,b){if(b.classList.contains('pop')||st.lock)return;
  if(ok==='1'){st.lock=true;b.classList.add('pop');chime([660,880]);st.n++;goodAnswer(st.t.label);speak(st.t.say);$('gFb').textContent=dots(st.n,st.goal);
   if(st.n>=st.goal)finish(5);else after(1100,function(){st.lock=false;katchRound();sayT()})}
@@ -132,6 +132,8 @@ function flip(i,b){if(st.lock||b.classList.contains('up'))return;var x=st.c[i];b
  else after(1300,function(){a.forEach(function(q){q[1].classList.remove('up');q[1].textContent='⭐'});st.lock=false})}
 
 /* 5. קוראים מילה ובוחרים תמונה */
+/* הילד קורא לבד: את המילה שומעים רק אחרי שבחר בתמונה הנכונה */
+var READ='קִרְאוּ אֶת הַמִּלָּה, וּמִצְאוּ אֶת הַתְּמוּנָה!';
 function pics(){open('pics','🖼️','<div class="verse" id="gW"></div><div class="pick" id="gP"></div>','קִרְאוּ אֶת הַמִּלָּה, וּמִצְאוּ אֶת הַתְּמוּנָה!',function(){});
  st.list=words().filter(function(w){return w.pic}).slice(0,5);picRound()}
 function picRound(){var w=st.list[st.n],u={};u[w.pic]=1;st.miss=0;st.t={label:w.w,say:wordSay(w.w)};
@@ -140,7 +142,7 @@ function picRound(){var w=st.list[st.n],u={};u[w.pic]=1;st.miss=0;st.t={label:w.
 function pic(ok,b){if(st.lock)return;
  if(ok==='1'){if(window.DAY)DAY.hit('word');st.lock=true;st.n++;chime([660,880]);speak(st.t.say);b.style.background='#b9ecc6';goodAnswer(st.t.label);$('gFb').textContent=dots(st.n,st.list.length);
   if(st.n>=st.list.length)finish(5);else after(1500,function(){st.lock=false;picRound()})}
- else{b.classList.add('no');st.miss++;badAnswer(st.t.label);speak(st.t.say);if(st.miss>=2)document.querySelector('#gP [data-arg="1"]').classList.add('hint')}}
+ else{b.classList.add('no');st.miss++;badAnswer(st.t.label);speak(READ);if(st.miss>=2)document.querySelector('#gP [data-arg="1"]').classList.add('hint')}}
 
 /* 6. מקליטים ושומעים את עצמנו: נשאר בזיכרון בלבד ונמחק מיד */
 var recd=null,stream=null,url=null;

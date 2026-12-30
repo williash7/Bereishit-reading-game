@@ -1184,7 +1184,7 @@ function buildMissions(){
  MISSIONS=[];
 function find(key,label,sayName,pool,pic,upto){
   MISSIONS.push({key:key,type:'find',short:pic?label:'🔍 '+label,pool:pool||[],pic:pic||null,upto:upto,
-   say:(pic?'נֵלֵךְ לִמְצֹא אֶת הַתְּמוּנָה!':/^L/.test(key)?'נֵלֵךְ לִמְצֹא אֶת הָאוֹת!':'נֵלֵךְ לְחַפֵּשׂ בָּעִיר!')+' '+seek(label,sayName),items:[{label:label,say:sayName,pic:pic}]})}
+   say:(pic?'נֵלֵךְ לִמְצֹא אֶת הַתְּמוּנָה!':/^L/.test(key)?'נֵלֵךְ לִמְצֹא אֶת הָאוֹת!':'נֵלֵךְ לְחַפֵּשׂ בָּעִיר!')+(pic?'':' '+seek(label,sayName)),items:[{label:label,say:sayName,pic:pic}]})}
  function go(key,x,z,short,say,open,more){var m={key:key,type:'go',x:x,z:z,r:4.4,short:short,say:say,open:open};
   for(var k in more||{})m[k]=more[k];MISSIONS.push(m)}
  /* נבנה לפעמים לפני ש־games.js נטען (המשך משחק שמור), לכן מחפשים את המשחק רק ברגע שנכנסים אליו */
