@@ -169,6 +169,78 @@ def r_open(p): # קרון סיור פתוח, עם ספסלים וגגון
         for y in(-1.25,1.25):cone(.08,.08,3.9,WH,(x,y,3.6),p,seg=10)
     for i in range(9):o=box(.6,3.3,.16,[RD,WH][i%2],(-2.4+i*.6,0,5.6),p,bev=.04);[ball(.3,[RD,WH][i%2],(-2.4+i*.6,q*1.66,5.5),p,(1,.3,.85),seg=10) for q in(-1,1)]
     o=cone(.12,.12,1.2,NV2,(2.85,0,.95),p,seg=8);rotY(o);[wh(p,x,q*1.35) for x in(-1.5,1.5) for q in(-1,1)]
+def roof(p,w,d,z,h,c,cy=0): # גג רעפים משופע
+    for q in(-1,1):
+        l=math.hypot(w/2,h);o=box(l+.35,d,.28,c,(q*w/4,cy,z+h/2),p,bev=.09);o.rotation_euler.y=q*math.atan2(h,w/2)
+        for k in range(4):o=box(.12,d+.06,.1,'FFFFFF' if 0 else 'C94F3D',(q*w/2*(.2+.24*k),cy,z+h*(1-(.2+.24*k))+.17),p,bev=.03);o.rotation_euler.y=q*math.atan2(h,w/2)
+    box(.4,d+.1,.3,YL,(0,cy,z+h+.08),p,bev=.1)
+@m
+def r_home(p): # הבית של הילד
+    base(p,4.1);box(5.2,4,3.3,'FFF1D6',(0,.3,1.75),p,bev=.16);poly([(-2.6,3.35),(2.6,3.35),(0,5.35)],1.85,'FFF1D6',E((0,.3,0),p=p),.05);roof(p,6.2,4.9,3.25,2.25,'F0705A',.2)
+    box(5.3,4.1,.3,'E8743B',(0,.3,.3),p,bev=.08);door(p,0,-1.72,2.35,c='3F9BE8');[win(p,q*1.75,-1.72,1.85,.85) for q in(-1,1)];rwin(p,0,-1.68,4.05,.42,0,0,WH,fl=False);chim(p,1.6,1.2,4.1,1.5)
+    for q in(-1,1):
+        for i in range(3):box(.16,.14,.9,WH,(q*(1.5+i*.55),-3.3,.5),p,bev=.05)
+        box(1.5,.1,.14,WH,(q*2.05,-3.3,.62),p,bev=.03)
+    for i in range(3):cone(.42,.42,.1,'E2DCD0',((-1)**i*.12,-2.6-i*.55,.24),p,seg=14)
+@m
+def r_tent(p): # אוהל המשחקים
+    base(p,3.9);n=48
+    def seg(r0,z0,r1,z1,N=12):
+        for q in range(N):
+            me=bpy.data.meshes.new('g');k=n//N;v=[];f=[]
+            for r_,z in((r0,z0),(r1,z1)):
+                for i in range(k+1):u=(q+i/k)*2*math.pi/N;v.append((r_*math.cos(u),r_*math.sin(u),z))
+            for i in range(k):f.append((i,i+1,i+k+2,i+k+1))
+            me.from_pydata(v,[],f);me.materials.append(mat([RD,WH][q%2]));link(bpy.data.objects.new('g',me),p)
+    seg(3,.2,3.1,2.9);seg(3.5,2.8,.12,5.9);ring(p,3.5,2.8,.13,YL)
+    for i in range(16):a=i*math.pi/8;ball(.3,[YL,BL][i%2],(math.cos(a)*3.45,math.sin(a)*3.45,2.62),p,(1,1,.9),seg=8)
+    poly([(-.95,.2),(.95,.2),(.75,2.2),(0,2.7),(-.75,2.2)],.12,'7A2F6E',E((0,-3.0,0),p=p));[tube([(q*.95,-3.15,.2),(q*.8,-3.2,1.6),(q*.1,-3.2,2.7)],.16,YL,p) for q in(-1,1)]
+    cone(.07,.07,1.6,WD,(0,0,6.5),p,seg=8);poly([(0,6.7),(0,7.4),(1.2,7.05)],.04,BL,p,.03);ball(.16,YL,(0,0,7.4),p,seg=8)
+    for x,c in((-2.4,BL),(2.4,YL)):ball(.55,c,(x,-3.5,.75),p,seg=16);tube([(x-.5,-3.55,.8),(x,-4.05,.85),(x+.5,-3.55,.8)],.07,WH,p)
+@m
+def r_tower(p): # מגדל השלבים: מדרגות צבעוניות שעולות אל כוכב
+    base(p,3.3);C=[RD,'FF9A3D',YL,GR,BL,PU]
+    for i in range(6):h=.7+i*.72;box(1.0,1.9,h,C[i],(-2.35+i*.86,0,h/2+.15),p,bev=.12);cone(.26,.26,.08,WH,(-2.35+i*.86,-.2,h+.2),p,seg=14)
+    e=E((2.0,-.1,5.35),p=p);pts=[(1.15*(1 if k%2==0 else .46)*math.sin(k*math.pi/5),1.15*(1 if k%2==0 else .46)*math.cos(k*math.pi/5)) for k in range(10)];poly(pts,.2,'FFC21F',e,.12)
+@m
+def r_work(p): # בית הבנאי
+    base(p,3.8);box(4.6,3.2,2.9,'BFE3F7',(0,.5,1.6),p,bev=.16);roof(p,5.4,4.1,3.0,1.7,'3F9BE8',.4);poly([(-2.3,3.0),(2.3,3.0),(0,4.6)],1.5,'BFE3F7',E((0,.5,0),p=p),.05);box(2.3,.3,2.2,WL,(-.4,-1.12,1.25),p,bev=.1);[box(2.1,.1,.1,WD,(-.4,-1.3,z),p,bev=.03) for z in(.6,1.2,1.8)]
+    e=E((1.75,-1.35,3.2),p=p);e.rotation_euler.y=.5;box(.28,.28,2.8,WD,(0,0,0),e,bev=.08);box(1.5,.6,.7,NV2,(0,0,1.5),e,bev=.14);box(.3,.64,.74,YL,(.55,0,1.5),e,bev=.06)
+    for i,(x,z,c) in enumerate(((1.6,.45,RD),(2.5,.45,YL),(2.05,1.2,GR))):box(.8,.8,.72,c,(x,-2.3,z+.1),p,bev=.1)
+    for i in range(3):o=cone(.2,.2,2.4,['C98A55','B9783F'][i%2],(-1.9,-2.3,.35+.0*i),p,seg=12);o.location=(-1.9,-2.1-.42*(i%2),.35+.36*(i//2));o.rotation_euler.y=math.pi/2
+@m
+def r_board(p): # לוח המשימות
+    base(p,2.7);[cone(.17,.17,4.9,WD,(q*1.9,0,2.45),p,seg=12) for q in(-1,1)];box(4.4,.3,3.0,'C98A55',(0,0,3.1),p,bev=.14);box(4.0,.2,2.6,'F3DDB0',(0,-.12,3.1),p,bev=.06);roof(p,5.2,1.3,4.7,.9,'5CBB4C')
+    for i,(x,z,c) in enumerate(((-1.25,3.65,WH),(.05,3.7,'FFE08A'),(1.3,3.6,'BFE3F7'),(-1.2,2.45,'FFC1D0'),(.1,2.45,WH),(1.3,2.4,'AEE5B7'))):
+        o=box(1.0,.08,.95,c,(x,-.27,z),p,bev=.03);o.rotation_euler.y=[-.06,.05,-.04,.06,-.03,.05][i];ball(.1,RD,(x,-.36,z+.4),p,seg=8)
+        if i<4:tube([(x-.24,-.36,z),(x-.07,-.36,z-.18),(x+.27,-.36,z+.2)],.06,'2E9E5B',p)
+@m
+def r_chest(p): # אוצר האוסף
+    base(p,3.1);box(4,2.6,1.7,'B9743C',(0,.1,1.05),p,bev=.16);[box(.36,2.72,1.8,YL,(x,.1,1.05),p,bev=.07) for x in(-1.55,0,1.55)];e=E((0,1.35,1.95),p=p);e.rotation_euler.x=-1.05
+    o=cone(1.3,1.3,3.9,'9A5E2E',(0,-1.3,.05),e,seg=24);o.rotation_euler.y=math.pi/2;[setattr(o2,'rotation_euler',(0,math.pi/2,0)) for o2 in[cone(1.36,1.36,.34,YL,(x,-1.3,.05),e,seg=24) for x in(-1.55,0,1.55)]]
+    rr=random.Random(4)
+    for i in range(26):o=cone(.34,.34,.1,'FFD34D',(rr.uniform(-1.6,1.6),rr.uniform(-.9,.6),1.95+rr.uniform(0,.35)),p,seg=14);o.rotation_euler=(rr.uniform(-.7,.7),rr.uniform(-.7,.7),0)
+    for x,y,c in((-1.1,-.6,RD),(.2,-.75,BL),(1.2,-.4,PU)):ball(.34,c,(x,y,2.3),p,seg=8)
+    text('א',1.1,YL,(-.0,-1.32,1.05),p,depth=.05,bevel=0)
+@m
+def r_gaz(p): # סוכת החברים
+    base(p,3.7);cone(3.1,3.1,.3,'E8C48A',(0,0,.35),p,seg=8)
+    for i in range(6):
+        a=i*math.pi/3+math.pi/6;x,y=math.cos(a)*2.6,math.sin(a)*2.6;cone(.15,.15,3.2,WH,(x,y,2.0),p,seg=12);ball(.22,YL,(x,y,3.6),p,seg=8)
+        if i not in(4,):
+            b=a+math.pi/3;tube([(x,y,1.2),(math.cos(b)*2.6,math.sin(b)*2.6,1.2)],.09,WH,p)
+    cone(3.3,.15,1.9,PU,(0,0,4.5),p,seg=6);ring(p,3.15,3.65,.12,YL,25);ball(.3,YL,(0,0,5.55),p,seg=12)
+    for q,c,h in((-1,BL,HB),(1,PK,'8A4B2A')):
+        e=E((q*.85,-.6,.5),p=p);cone(.5,.32,1.1,c,(0,0,.85),e,seg=18);ball(.58,SK,(0,0,1.85),e,seg=18);ball(.6,h,(0,.1,1.98),e,(1,1,.85),seg=16);(ball(.42,NV,(0,.05,2.36),e,(1,1,.45),seg=14) if q<0 else ball(.17,RD,(0,-.1,2.55),e,seg=8));[ball(.08,'16203A',(x,-.53,1.85),e,seg=8) for x in(-.2,.2)];tube([(-.16,-.55,1.62),(0,-.58,1.55),(.16,-.55,1.62)],.035,'A33B3B',e);tube([(q*-.4,0,1.2),(q*-.75,-.2,1.5)],.12,c,e)
+@m
+def r_book(p): # ספר הסיפור
+    base(p,3.3)
+    e=E((0,.2,.5),p=p);e.rotation_euler.x=.62
+    for q in(-1,1):
+        o=box(2.6,3.3,.22,'7A2F6E',(q*1.3,0,.0),e,bev=.07);o.rotation_euler.y=-q*.12
+        for k in range(3):o=box(2.35-.05*k,3.0,.14,'FFF8E6',(q*1.25,0,.2+.13*k),e,bev=.05);o.rotation_euler.y=-q*(.12+.03*k)
+    for k in range(4):box(1.6-.3*(k==3),.14,.05,'8FA3B8',(1.3,.95-k*.55,.72),e,bev=.02)
+    ball(.62,YL,(-1.3,.55,.72),e,(1,1,.12),seg=20);[tube([(-1.3+math.cos(a)*.75,.55+math.sin(a)*.75,.72),(-1.3+math.cos(a)*1.0,.55+math.sin(a)*1.0,.72)],.05,YL,e) for a in[i*math.pi/4 for i in range(8)]];tube([(-2.2,-.9,.7),(-1.6,-.5,.74),(-1.0,-.85,.74),(-.4,-.5,.7)],.14,GR,e);box(.3,3.6,.05,RD,(0,-.1,.62),e,bev=.02)
 ALL.update(R)
 if __name__=='__main__':
     import numpy as np,os,time;os.makedirs('mdl5',exist_ok=True)

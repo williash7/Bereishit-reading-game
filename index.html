@@ -303,7 +303,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
 .wp:active img{transform:scale(1.12,1.06) translateY(-5px)}.wp-play{width:calc(var(--s)*1.18);height:calc(var(--s)*1.18);z-index:4}
 .wp-play img{animation:wmHop 2.6s ease-in-out infinite}.wp-play span{margin-top:-8px;font-size:calc(var(--s)*.2);background:linear-gradient(#5fd57f,#2e9e5b);border-color:#17324a;color:#fff;border-radius:999px;padding:3px 24px 5px;box-shadow:0 6px 0 #17324a;animation:wmGlow 1.6s ease-in-out infinite alternate}.wp-play span:before{content:"";display:inline-block;border:solid transparent;border-width:.34em 0 .34em .56em;border-left-color:#fff;margin-right:.4em;vertical-align:-.02em}
 @keyframes wmHop{0%,62%,100%{transform:none}72%{transform:translateY(-9%) scale(.97,1.05)}82%{transform:scale(1.05,.94)}}@keyframes wmGlow{to{box-shadow:0 6px 0 #17324a,0 0 0 9px #ffffff88}}
-.wp-coll,.wp-friend,.wp-voice,.wp-story{width:calc(var(--s)*.86);height:calc(var(--s)*.86)}.wp-airb{width:calc(var(--s)*1.12);height:calc(var(--s)*1.25)}.wp-airb img{animation:wmFloat 4s ease-in-out infinite alternate}@keyframes wmFloat{from{transform:translateY(-5px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
+[hidden]{display:none!important}.wp-coll,.wp-friend,.wp-story{width:calc(var(--s)*.86);height:calc(var(--s)*.86)}.wp-airb{width:calc(var(--s)*1.12);height:calc(var(--s)*1.25)}.wp-airb img{animation:wmFloat 4s ease-in-out infinite alternate}@keyframes wmFloat{from{transform:translateY(-5px) rotate(-2deg)}to{transform:translateY(7px) rotate(2deg)}}
 .wmTitle{position:absolute;left:64%;top:8%;width:min(62vw,44vh);transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 7px 5px #17324a33);pointer-events:none}
 .wmPlane{position:absolute;top:15.5%;left:0;width:calc(var(--s)*.42);z-index:3;pointer-events:none;animation:wmFly 26s linear infinite}@keyframes wmFly{from{transform:translateX(105vw)}to{transform:translateX(-40vw)}}
 #menuParentBtn{position:absolute!important;right:8px;top:12.6%;width:auto!important;min-height:40px!important;margin:0!important;padding:.35em 1em;font-size:max(14px,calc(var(--s)*.1))!important;z-index:5;border:2px solid #ffffffaa;background:#ffffffc4;border-radius:15px}
@@ -313,7 +313,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
 <body>
 <div id="gl" aria-label="עיר מצוות בתלת־ממד"></div>
 <div id="err"></div>
-<button id="homeBtn" data-act="menu" aria-label="תפריט">🏠</button>
+<button id="homeBtn" data-act="menu" aria-label="מפת העיר">🗺️</button>
 <div id="hud">
  <div class="row">
   <span class="pill">🪙 <span id="coinCount">6</span></span>
@@ -342,7 +342,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
   <fieldset><legend>אותיות סופיות</legend><div class="seg" id="seg-final">
     <button data-v="lange" class="sel">לַאיִנְגֶע</button><button data-v="sofit">סוֹפִית</button></div>
     <button class="back" style="margin-top:10px" data-act="speakFinal">🔊 ן</button></fieldset>
-  <fieldset><legend>קול ההדרכה והקריאה</legend>
+  <fieldset hidden><legend>קול</legend>
     <select id="voiceSel"><option value="">הקול של המשחק</option><option value="device">הקול של המכשיר</option></select>
     <div class="seg" style="margin-top:8px" id="seg-pitch">
       <button data-v="1.6" class="sel">קול ילדי</button><button data-v="1.25">קול צעיר</button><button data-v="1">קול רגיל</button></div></fieldset>
@@ -356,7 +356,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
     <p class="note">ננעל בשבת וביום טוב לפי המיקום.</p></fieldset>
  </div>
  <button class="bigstart" id="parentStartBtn" data-act="parentStart">▶ מתחילים</button>
- <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">47</b></p>
+ <button id="resetBtn" data-act="resetAll" style="width:100%;margin-top:16px;min-height:54px;border:2px solid #c0392b;border-radius:16px;background:#fff;color:#c0392b;font-weight:900;font-size:17px;padding:8px">התחלה מחדש: מחיקת כל ההתקדמות וניקוי המטמון</button><p class="note" style="text-align:center">אות אמיתית בספר התורה של ילדי ישראל, דולר אחד לכל ילד לפני גיל מצוות: <a href="https://he.chabad.org/1074174" target="_blank" rel="noopener">לרישום באתר חב״ד</a></p><p class="note" style="text-align:center">גרסה <b id="verN">48</b></p>
 </div></div>
 
 
@@ -384,7 +384,7 @@ body:has(#ov-menu.on) #homeBtn{display:none}
  <button class="wp wp-missions" data-act="missions" aria-label="משימות" style="--px:19%;--py:75.5%;--lx:48%;--ly:86%"><img src="assets/bg/v_missions.webp" alt="" draggable="false"><span>משימות</span></button>
  <button class="wp wp-coll" data-act="collection" aria-label="אוסף" style="--px:86%;--py:90%;--lx:61%;--ly:85%"><img src="assets/bg/v_coll.webp" alt="" draggable="false"><span>אוסף</span></button>
  <button class="wp wp-friend" data-act="changeFriend" aria-label="חבר" style="--px:62%;--py:90%;--lx:73%;--ly:85%"><img src="assets/bg/v_friend.webp" alt="" draggable="false"><span>חבר</span></button>
- <button class="wp wp-voice" data-act="voice" aria-label="קול" style="--px:38%;--py:90%;--lx:85%;--ly:85%"><img src="assets/bg/v_voice.webp" alt="" draggable="false"><span>קול</span></button>
+ <button class="wp wp-voice" hidden data-act="none" aria-label="קול" style="--px:38%;--py:90%;--lx:85%;--ly:85%"><img src="assets/bg/v_voice.webp" alt="" draggable="false"><span>קול</span></button>
  <button class="wp wp-story" data-act="intro" aria-label="סיפור" style="--px:14%;--py:90%;--lx:96%;--ly:85%"><img src="assets/bg/v_story.webp" alt="" draggable="false"><span>סיפור</span></button>
  <button id="menuParentBtn" aria-label="הורה">👨‍👩‍👧 הורה</button><span id="menuAvatar" hidden></span>
 </div></div>
@@ -460,7 +460,6 @@ document.addEventListener('click',function(e){
   else if(a==='collection')openCollection();
   else if(a==='missions')openMissions();
   else if(a==='changeFriend')changeFriend();
-  else if(a==='voice')openVoiceSettings();
   else if(a==='pickFriend')pickFriend(arg);
   else if(a==='parentStart')startGame();
   else if(a==='resetAll')resetAll(b);
@@ -549,11 +548,12 @@ var spk=null,spkQ=[],lastTap=0,spkN=0;
 function speak(text,done){if(spk&&performance.now()-lastTap>450){spkQ.push([text,done]);if(spkQ.length>2)spkQ.shift();return}spkQ=[];sayNow(text,done)}
 function hush(){spkQ=[];spk=null;spkN++;if(window.VOICE)VOICE.stop();try{speechSynthesis.cancel()}catch(e){}}
 function sayNow(text,done){var id=++spkN,over=false;function next(){if(over||id!==spkN)return;over=true;spk=null;if(done)done();if(!spk&&spkQ.length){var q=spkQ.shift();sayNow(q[0],q[1])}}
- if(window.VOICE&&!$('voiceSel').value){try{speechSynthesis.cancel()}catch(e){}if(VOICE.play(text,next,function(x,cb){if(id===spkN)device(x,cb)})){spk={v:1};setTimeout(next,5000+text.length*190);return}VOICE.stop()}
+ if(window.VOICE){try{speechSynthesis.cancel()}catch(e){}if(VOICE.play(text,next,function(x,cb){if(id===spkN)device(x,cb)})){spk={v:1};setTimeout(next,5000+text.length*190);return}VOICE.stop()}
  device(text,next)}
-/* הקול של המכשיר: רק למה שעוד אין לו קובץ, או אם ההורה בחר בו */
+/* הקול של המכשיר: רק למילות הסידור, עד שיוקלטו */
 var devU=null;
 function device(text,next){var fin=0;function end(){if(fin)return;fin=1;next&&next()}
+ if(!window.__said&&!$('sdp')){setTimeout(end,500);return} /* רק הקול של המשחק */
  text=devText(text);try{var u=new SpeechSynthesisUtterance(text);devU=u;if(!spk||!spk.v)spk=u;u.onend=u.onerror=end;setTimeout(end,2500+text.length*170);u.lang='he-IL';u.rate=pitch>1.4?.82:.74;u.pitch=pitch;
  var vs=speechSynthesis.getVoices(),sel=$('voiceSel').value;
  var v=vs.filter(function(x){return x.name===sel})[0]||vs.filter(function(x){return /^(he|iw)/i.test(x.lang)&&/natural|avri|hila/i.test(x.name)})[0]||vs.filter(function(x){return /^(he|iw)/i.test(x.lang)})[0];
@@ -859,7 +859,7 @@ function tree(x,z,s){var g=new THREE.Group();g.position.set(x,0,z);g.userData={w
  cyl(.22*s,.3*s,1.8*s,0x8a5a33,0,.9*s,0,g);
  sph(1.35*s,0x3f9e4d,0,2.7*s,0,g);sph(.95*s,0x57b368,-.85*s,2.1*s,.3*s,g);sph(.95*s,0x2e8b47,.85*s,2.2*s,-.25*s,g);
  collide(x,z,.7*s);occluders.push({g:g,x:x,z:z,r:1.9*s});return g}
-[[-8,-8],[8,-8],[-8,14],[8,14],[-23,-8],[23,-8],[-14,24],[14,24],[-34,-8],[34,-8],[-24,28],[24,28],[-36,18],[36,18]].forEach(function(p,i){tree(p[0],p[1],1+(i%3)*.22)});
+[[-8,-8],[8,-8],[-23,-8],[23,-8],[-14,24],[14,24],[-34,-8],[34,-8],[-24,28],[24,28],[-36,18],[36,18]].forEach(function(p,i){tree(p[0],p[1],1+(i%3)*.22)});
 var clouds=[];
 for(var ci=0;ci<7;ci++){var cg=new THREE.Group();
  cg.position.set(-70+ci*22,26+(ci%3)*4,-45+(ci%4)*22);scene.add(cg);
@@ -1291,7 +1291,7 @@ function openPanel(html,ret){autoWalk=false;walkTarget=null;panelReturn=ret||'wo
  menuOpen=false;$('ov-menu').classList.remove('on');
  $('panelCard').innerHTML=html;$('ov-panel').classList.add('on');panelOpen=true}
 function closePanel(){$('ov-panel').classList.remove('on');panelOpen=false;
- if(panelReturn==='menu')showMenu();else if(started)resumeWorld()}
+ if(panelReturn==='menu'||!started)showMenu();else resumeWorld()}
 
 function panelHead(title){return '<div class="panelNav"><button class="back" data-act="closePanel" aria-label="חזרה">▶</button>'+
  '<button class="back homeNav" data-act="menu" aria-label="תפריט">🏠</button></div><h2 class="center">'+title+'</h2>'}
@@ -1487,7 +1487,7 @@ function buy(id){var x=BUILD.goods().filter(function(s){return s.id===id})[0];if
 
 /* שביל חול שעובר בין כל המקומות במפה */
 function wmDraw(){var S=$('wmPath'),w=innerWidth,h=innerHeight,land=w>=h,o=land?['train','shop','play','home','games','stages','city','letters'].concat(['airb']):['letters','stages','train','pond','missions','story'],
- R=land?[['train','pond','orch','garden','missions','coll','friend','voice','story','games'],['letters','shop'],['city','home'],['play','missions']]:[['letters','play','games','garden','voice'],['letters','city','shop','home','orch','coll','friend','voice','story'],['train','play','shop'],['pond','games','home'],['missions','garden','orch']];
+ R=land?[['train','pond','orch','garden','missions','coll','friend','story','games'],['letters','shop'],['city','home'],['play','missions']]:[['letters','play','games','garden'],['letters','city','shop','home','orch','coll','friend','story'],['train','play','shop'],['pond','games','home'],['missions','garden','orch']];
  function P(n){var b=document.querySelector('.wp-'+n),c=getComputedStyle(b);return[parseFloat(c.left),parseFloat(c.top)+b.offsetHeight*.26]}
  function D(l){var p=l.map(P),d='M'+p[0].join(' ');for(var i=1;i<p.length;i++){var a=p[i-1],b=p[i],k=(i%2?1:-1)*.12,mx=(a[0]+b[0])/2+(b[1]-a[1])*k,my=(a[1]+b[1])/2-(b[0]-a[0])*k;d+=' Q'+mx+' '+my+' '+b[0]+' '+b[1]}return d}
  var W=Math.min(w,h)*.062;S.setAttribute('viewBox','0 0 '+w+' '+h);var ds=(land?[o]:[o]).concat(R).map(D).join(' ');
@@ -1510,7 +1510,7 @@ function goMenu(){
  if(restShown)return;
  if(intro){endIntro();return}
  if(!introSeen())setDawn(1);
- showMenu();chime([659,523]);speak('תַּפְרִיט!')}
+ showMenu();chime([659,523]);speak('הִנֵּה מַפַּת הָעִיר! לְאָן הוֹלְכִים?')}
 
 
 function resumeWorld(){menuOpen=false;if(started){document.body.classList.remove('fresh');$('vLoop').pause()}
@@ -1630,15 +1630,6 @@ function setPitch(v){pitch=parseFloat(v);syncSeg('seg-pitch',v);
  document.querySelectorAll('[data-pitch]').forEach(function(b){b.classList.toggle('sel',b.dataset.pitch===String(v))});
  speak('שָׁלוֹם!')}
 
-function openVoiceSettings(){
- var voiceOpts='';[].forEach.call($('voiceSel').options,function(o){
-  voiceOpts+='<option value="'+o.value.replace(/"/g,'&quot;')+'"'+(o.value===$('voiceSel').value?' selected':'')+'>'+o.textContent+'</option>'});
- openPanel(panelHead('🔊')+
-  '<select id="voiceSel2" style="margin-top:16px">'+voiceOpts+'</select>'+
-  '<button class="bigChoice'+(pitch===1.6?' sel':'')+'" data-pitch="1.6" data-act="setPitch" data-arg="1.6">🔊 🧒</button>'+
-  '<button class="bigChoice'+(pitch===1.25?' sel':'')+'" data-pitch="1.25" data-act="setPitch" data-arg="1.25">🔊 👧</button>'+
-  '<button class="bigChoice'+(pitch===1?' sel':'')+'" data-pitch="1" data-act="setPitch" data-arg="1">🔊 👨‍👩‍👧</button>','menu');
- speak('קוֹל!')}
 $('menuParentBtn').addEventListener('click',function(){openParent()});
 
 function startGame(){if(shabbatLocked(new Date())){$('ov-parent').classList.remove('on');showRest(true);return}
@@ -1657,7 +1648,7 @@ function startGame(){if(shabbatLocked(new Date())){$('ov-parent').classList.remo
  $('ov-friend').classList.add('on');
  chime([523,659]);speak('מִי הַחָבֵר?')}
 function pickFriend(f){friendKind=f;$('ov-friend').classList.remove('on');
- speak(f==='boy'?'חָבֵר!':f==='girl'?'חֲבֵרָה!':'אָלֶף!');
+ speak(f==='boy'?'חָבֵר!':f==='girl'?'חֲבֵרָה!':'אַלֶף!');
  if(!renderer){started=true;playing=true;buildMissions();missionIdx=0;updateMenu();openKamatz('menu');return}
  var first=!started;
  if(player)scene.remove(player);if(friend)scene.remove(friend);
@@ -1882,6 +1873,7 @@ function animate(){requestAnimationFrame(animate);
  coachPlace();if(window.worldTick)worldTick(dt);
  if(intro)animateIntro(dt);
  else if(window.CINE)CINE(dt);
+ else if(window.CMENU&&CMENU.on())CMENU.cam(dt);
  else if(playing&&player){
   restTick+=dt;
   if(restTick>5&&!restShown){restTick=0;
@@ -2020,7 +2012,7 @@ function animate(){requestAnimationFrame(animate);
  }
  frameNo++;
  if(window.fxAfter&&!window.tripOn)fxAfter(dt);if(window.fxCam&&playing&&!intro&&!window.CINE)fxCam(dt);
- if(!window.tripOn&&!/splash|fresh|film/.test(document.body.className)&&(intro||window.CINE||!uiBlocked()||frameNo%3===0))renderer.render(scene,camera);
+ if(!window.tripOn&&(window.CMENU&&CMENU.on()||!/splash|fresh|film/.test(document.body.className))&&(intro||window.CINE||!uiBlocked()||frameNo%3===0))renderer.render(scene,camera);
  }catch(err){var el=$('err');el.style.display='block';el.textContent='אופס: '+err.message}
 }
 animate();
@@ -2049,6 +2041,7 @@ else{document.body.classList.add('fresh');filmSetup()}
 <script src="time.js"></script>
 <script src="places.js"></script>
 <script src="amb.js"></script>
+<script src="cmenu.js"></script>
 <script>
 /* אפשר לשחק גם בלי אינטרנט אחרי הפעם הראשונה */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||/[?&]sw=1/.test(location.search)))addEventListener('load',function(){

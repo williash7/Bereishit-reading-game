@@ -30,6 +30,7 @@ var VF={lion:function(v){for(var i=0;i<12;i++)sfx(95+i*3,90,i*.1,.1,.06);act(v,1
  moon:function(v){noise(0,1.2,.1,220,500);sfx(60,95,0,1,.07);act(v,1.2,function(k){v.b.position.x=(Math.random()-.5)*.1*(1-k);if(v.fl){v.fl.visible=true;v.fl.scale.set(.8,.25+Math.random()*.2,.8)}},function(){v.b.position.x=0;if(v.fl)v.fl.visible=false})},
  snow:function(v){noise(0,1.5,.07,500,1100);puff(v.x,8,v.z,6,'❄️')},
  monkey:function(v){for(var i=0;i<5;i++)sfx(i%2?620:480,i%2?500:660,i*.13,.12,.07);wob(v.b,1.2,.05)}};
+['stages','missions','bcity','coll','friend','story','trips','home','games'].forEach(function(k,q){STF[k]=function(s){({stages:function(){[392,440,494,523,587,659].forEach(function(f,i){sfx(f,f,i*.09,.13,.06)})},bcity:function(){[0,.28,.56].forEach(function(t){sfx(260,140,t,.08,.16)})},coll:function(){for(var i=0;i<6;i++)sfx(1300+Math.random()*900,1500,i*.07,.1,.05)},home:function(){sfx(784,784,0,.2,.07);sfx(622,622,.22,.4,.07)},games:function(){[523,659,784,1046].forEach(function(f,i){sfx(f,f,i*.11,.14,.06)})},story:function(){noise(0,.25,.08,2500,1400);noise(.3,.25,.08,2500,1400)}}[k]||function(){sfx(660,880,0,.2,.06);sfx(880,1175,.15,.25,.05)})();wob(s.g,.9,.06)}});
 var HF={shofar:1,raashan:1};
 function spots(){var L=[];
  LIVE.sheep.forEach(function(s,i){L.push(['sh'+i,s.g.position.x,s.g.position.z,6,function(){s.hop=1;baa()},9])});

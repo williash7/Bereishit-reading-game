@@ -173,7 +173,7 @@ function qr(){try{var q=qrcode(0,'M');q.addData(link());q.make();var n=q.getModu
 function ago(){if(F.bad==='none')return'⚠️ הקוד הזה כבר לא קיים בענן';if(F.bad==='pass')return'⚠️ הסיסמה הוחלפה במכשיר אחר. ההתקדמות נשמרת כאן במכשיר בלבד';if(F.bad)return'⚠️ אין חיבור כרגע. ההתקדמות נשמרת במכשיר, ותעלה כשיהיה אינטרנט';if(!F.saved)return'';var m=Math.round((Date.now()-F.saved)/6e4);return'✓ נשמר '+(m<1?'עכשיו':m===1?'לפני דקה':m<60?'לפני '+m+' דקות':'היום או קודם')}
 function status(){var e=document.getElementById('famSt');if(e)e.textContent=ago()}
 function ui(){var p=document.getElementById('famP'),c=document.getElementById('famChip'),L=alive(),me=kid(F.active);
- if(c)c.innerHTML=face(me,'<i>🙂</i>')+'<span>'+esc(me.name||'ילדים')+'</span>';
+ if(c)c.innerHTML=face(me,'<i>🙂</i>')+'<span><small style="display:block;font-size:.72em;opacity:.75;line-height:1">מי משחק?</small>'+esc(me.name||'בחירת ילד')+'</span>';
  var r=document.getElementById('resetBtn');if(r&&!r.dataset.sure)r.textContent='התחלה מחדש'+(me.name?' של '+me.name:'')+': מחיקת כל ההתקדמות וניקוי המטמון';
  var s=document.getElementById('famHave');if(s)s.style.display=cloud?'':'none';
  if(!p)return;
