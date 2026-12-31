@@ -52,6 +52,8 @@ for t,w in {'חַד':('חַ','דְ'),'כוֹם':('כוֹ','_m'),'חֶם':('חֶ'
     except KeyError as e:print('chain?',t,e)
 for t,w in {'סֵּיא':'סֵי','בִיא':'וִי','ווֹו':'ווֹב'}.items():put(t,clip(w))
 for t,w in {'בּוֹכוֹ':('בּוֹ','כוֹ')}.items():put(t,join(*w))
+# קול א לכל המשפטים, וקול ב לילדים הבוכים
+for t,r in json.load(open('ka.json')).items():put(t,sf.read(r[1])[0],.12)
 json.dump(X,open('x.json','w'),ensure_ascii=False)
 a=sf.read('nmz/טֵיס.wav')[0];b=sf.read('nmz/חֶס.wav')[0];c=int(.105*SR);d=int(.172*SR);n=int(.012*SR);k=np.linspace(0,1,n)
 T=np.concatenate([a[:c-n],a[c-n:c]*(1-k)+b[d-n:d]*k,b[d:]]);sf.write('tes.wav',T,SR);put('_t',T);y=sf.read(X['_t'])[0]
